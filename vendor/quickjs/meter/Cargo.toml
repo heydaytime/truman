@@ -1,0 +1,9 @@
+[package]
+name = "meter"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+wasm-encoder = { version = "=0.240.0", features = ["wasmparser"] }
+wasmparser = "=0.240.0"

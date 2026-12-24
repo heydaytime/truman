@@ -1,0 +1,11 @@
+quickjs-wasi 3.6.0, https://github.com/vercel-labs/quickjs-wasi (MIT)
+QuickJS-NG, https://github.com/quickjs-ng/quickjs (MIT)
+LICENSE holds both licences.
+
+quickjs.wasm is that package's quickjs.wasm with fuel added by the program in
+meter/. This makes the same bytes again, from the root of the repository:
+
+  cargo +1.94.1 run --release --manifest-path vendor/quickjs/meter/Cargo.toml -- \
+    node_modules/quickjs-wasi/quickjs.wasm vendor/quickjs/quickjs.wasm 1073741824
+
+The npm package must be the same version as the one named above.
