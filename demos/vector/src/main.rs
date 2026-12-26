@@ -89,7 +89,7 @@ fn search(
     k: usize,
     gpu: Result<gpu::Gpu, String>,
 ) -> Result<Value, String> {
-    if matches!(mode, "gpu" | "verify")
+    if matches!(mode, "gpu" | "verify" | "measure")
         && let Err(reason) = &gpu
     {
         return Err(format!("GPU required: {reason}"));
@@ -102,6 +102,10 @@ fn search(
         .get()
         .min(32)
         .min(n) as u32;
+    let index = gpu
+        .as_ref()
+        .ok()
+        .map(|g| gpu::Index::new(g, rows, batch, k));
     let mut dispatch = Dispatcher::new(Constraints {
         local_only: true,
         ..Default::default()
@@ -118,27 +122,22 @@ fn search(
         },
         |input, ctx| cpu(rows, input, k, ctx),
     )?;
-    if let Ok(gpu) = &gpu {
-        dispatch.register(
-            Candidate {
-                gpus: 1,
-                required_gpus: 1,
-                required_memory_mib: (rows.len() + queries.len() + 4 * work).div_ceil(1 << 20)
-                    as u32,
-                startup_ms: 8.0,
-                ms_per_unit: 0.000001,
-                ..Candidate::new("opencl", "gpu", true, gpu.memory_mib)
-            },
-            |input, _| {
-                let scores = gpu
-                    .score(rows, input)
-                    .map_err(|e| format!("OpenCL execution: {e}"))?;
-                Ok(scores
-                    .chunks_exact(n)
-                    .map(|chunk| top(chunk.iter().copied().enumerate(), k))
-                    .collect())
-            },
-        )?;
+    let mut accelerator = None;
+    if let (Ok(gpu), Some(index)) = (&gpu, &index) {
+        let profile = Candidate {
+            gpus: 1,
+            required_gpus: 1,
+            required_memory_mib: gpu::required(n, batch, k).div_ceil(1 << 20) as u32,
+            startup_ms: 130.,
+            ms_per_unit: 0.000001,
+            ..Candidate::new("opencl", "gpu", true, gpu.memory_mib)
+        };
+        dispatch.register(profile.clone(), |input, _| {
+            index
+                .search(input)
+                .map_err(|e| format!("OpenCL execution: {e}"))
+        })?;
+        accelerator = Some(profile);
     }
     let run = |pin: &str| {
         dispatch.run_bytes(
@@ -151,13 +150,17 @@ fn search(
             },
         )
     };
-    let selected = run(if mode == "verify" { "gpu" } else { mode })?;
+    let selected = run(if matches!(mode, "verify" | "measure") {
+        "gpu"
+    } else {
+        mode
+    })?;
     let mut report = json!({
         "rows": n, "queries": batch, "dimensions": DIM, "k": k,
         "gpu": gpu.as_ref().ok().map(|g| &g.name), "gpuUnavailable": gpu.as_ref().err(),
         "plan": selected.plan, "elapsedMs": selected.elapsed_ms, "rankings": selected.value
     });
-    if mode == "verify" {
+    if matches!(mode, "verify" | "measure") {
         let reference = run("cpu")?;
         if let Some(q) = selected
             .value
@@ -177,13 +180,46 @@ fn search(
         report["cpuPlan"] = json!(reference.plan);
         report["cpuElapsedMs"] = json!(reference.elapsed_ms);
     }
+    if mode == "measure" {
+        let repeat: usize = env::var("BENCH_N")
+            .unwrap_or_else(|_| "101".into())
+            .parse()
+            .map_err(|_| "invalid BENCH_N")?;
+        if !(1..=1001).contains(&repeat) {
+            return Err("BENCH_N must be 1–1001".into());
+        }
+        let mut active = accelerator.unwrap();
+        active.warm = true;
+        dispatch.refresh(active)?;
+        let mut trials = [Vec::new(), Vec::new()];
+        for round in 0..repeat + 4 {
+            for lane in [round % 2, 1 - round % 2] {
+                let result = run(["cpu", "gpu"][lane])?;
+                if result.value != selected.value {
+                    return Err("inconsistent repeated query".into());
+                }
+                if round >= 4 {
+                    trials[lane].push(result.elapsed_ms);
+                }
+            }
+        }
+        let automatic = run("auto")?;
+        if automatic.value != selected.value {
+            return Err("automatic result mismatch".into());
+        }
+        report["automatic"] = json!(automatic.plan);
+        report["warmCpuMs"] = json!(trials[0]);
+        report["warmGpuMs"] = json!(trials[1]);
+    }
     Ok(report)
 }
 
 fn execute(args: &[String]) -> Result<Value, String> {
     let mode = args.first().map_or("auto", String::as_str);
-    if args.len() > 4 || !matches!(mode, "cpu" | "gpu" | "auto" | "verify") {
-        return Err("usage: truman-vector [auto|cpu|gpu|verify] [rows] [queries] [k]".into());
+    if args.len() > 4 || !matches!(mode, "cpu" | "gpu" | "auto" | "verify" | "measure") {
+        return Err(
+            "usage: truman-vector [auto|cpu|gpu|verify|measure] [rows] [queries] [k]".into(),
+        );
     }
     let number = |i: usize, default: usize, max: usize| {
         let value = args
@@ -202,7 +238,7 @@ fn execute(args: &[String]) -> Result<Value, String> {
     let gpu = if mode == "cpu" {
         Err("not probed in CPU mode".into())
     } else {
-        gpu::discover(n, batch)
+        gpu::discover(n, batch, k)
     };
     let (rows, queries) = vectors(n, batch);
     search(mode, &rows, &queries, k, gpu)

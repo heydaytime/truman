@@ -32,7 +32,7 @@ fn main() -> anyhow::Result<()> {
 }
 ```
 
-Use a clone of one compiled `Sandbox` across handles. `TrumanBox::open(path)` compiles a sandbox for one handle. `run(code, limits)` grants no tools. Give `run_with_tools` only the names and implementations this run may use. A registered callback can dispatch an [approved task](../router/PLANNER.md). The embedding application owns authorization, destination choice, disclosure checks, credential handling, host-side limits and callback timeouts.
+`TrumanBox::open(path)` shares the prepared default sandbox across live handles. The last owner releases it. Each run starts with separate guest memory and globals. `run(code, limits)` grants no tools. Give `run_with_tools` only the names and implementations this run may use. A registered callback can dispatch an [approved task](../router/PLANNER.md). The embedding application owns authorization, destination choice, disclosure checks, credential handling, host-side limits and callback timeouts.
 
 ## Persistence
 
@@ -56,4 +56,4 @@ Build the `truman-box` binary with `cargo build --locked -p truman-box`. Use `tr
 | `fork <destination-db> [name]` | Copy to a new database |
 | `destroy` | Remove files and snapshots and invalidate prior handles |
 
-For application integration, prefer a retained handle. Each CLI `run` starts a fresh process and recompiles the interpreter.
+For application integration, prefer a retained handle. Each CLI `run` starts a fresh process and loads the precompiled interpreter.

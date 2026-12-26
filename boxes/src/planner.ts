@@ -1,3 +1,4 @@
+import { Timings } from "./history.js";
 import { bind, MAX_BYTES, readBounded } from "./abi.mjs";
 import { cancellable, deadline, decode, elapsed, encode, integer, unpack } from "./common.js";
 
@@ -121,7 +122,8 @@ export interface TaskResult<T> {
 /** One operation, one customer. No retry, speculation, or data-dependent network probing. */
 export class Task {
   readonly #handlers: Handler[];
-  readonly #history: Measurement[] = [];
+  readonly #history = new Timings();
+  #generation = 0;
   readonly #origin = performance.now();
   readonly #policy: Constraints;
   readonly #timeout: number;
@@ -156,10 +158,11 @@ export class Task {
     return this.#policy.localOnly === true || this.#handlers.every((h) => h.profile.local);
   }
   diagnostics() {
-    return structuredClone(this.#history);
+    return this.#history.diagnostics();
   }
   resetHistory() {
-    this.#history.length = 0;
+    this.#generation++;
+    this.#history.clear();
   }
   #candidates(): Candidate[] {
     return this.#handlers.map(({ profile, resources }) => {
@@ -253,7 +256,7 @@ export class Task {
       policy: { ...this.#policy, deadlineMs: remaining },
       candidates,
       maxParallelism: Math.min(items.length, integer("maxParallelism", maxParallelism, 1, 256)),
-      history: this.#history,
+      history: this.#history.matching(bytes, workUnits, items.length),
       nowMs: this.#now(),
       ttlMs: this.#ttl,
     });
@@ -272,6 +275,7 @@ export class Task {
   }
   async #execute(values: readonly unknown[], maxParallelism: number, options: RunOptions) {
     const start = performance.now();
+    const generation = this.#generation;
     const { decision, duration, items, bytes, workUnits, chosen, invoke } = this.#prepare(
       values,
       maxParallelism,
@@ -321,8 +325,8 @@ export class Task {
       if (elapsed(start) > duration) throw timeout();
       const overhead =
         (chosen.queueMs ?? 0) + (chosen.local ? 0 : (bytes * 0.008) / (chosen.uploadMbps ?? 20));
-      if (elapsedMs >= overhead && this.#ttl !== 0) {
-        this.#history.push({
+      if (generation === this.#generation && elapsedMs > overhead && this.#ttl !== 0) {
+        this.#history.record({
           target: decision.target,
           implementation: decision.implementation,
           invocations: items.length,
@@ -333,7 +337,6 @@ export class Task {
           warm: chosen.warm ?? false,
           finishedMs: this.#now(),
         });
-        if (this.#history.length > 64) this.#history.shift();
       }
       return {
         value: result,

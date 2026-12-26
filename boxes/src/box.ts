@@ -1,7 +1,8 @@
+import { Timings } from "./history.js";
 import { broker, grants, type Grants, type CallRecord } from "./capabilities.js";
 import { cancellable, deadline, integer, elapsed, utf8, MiB } from "./common.js";
 import type { ScriptEngine } from "./engine.js";
-import type { Constraints, Decision, Measurement, Planner, RunOptions } from "./planner.js";
+import type { Constraints, Decision, Planner, RunOptions } from "./planner.js";
 import type { EngineRequest, EngineResult } from "./protocol.js";
 import { memoryWorkspace, validatePath, type Workspace } from "./workspace/index.js";
 
@@ -110,7 +111,7 @@ class Session {
   readonly #tools;
   readonly #hardBudget: boolean;
   readonly #origin = performance.now();
-  readonly #samples: { key: string; measurement: Measurement }[] = [];
+  readonly #samples = new Timings();
   constructor(options: SandboxOptions, storage = defaultLimits.storageBytes) {
     this.#planner = options.planner;
     this.shutdown = options.shutdown;
@@ -188,9 +189,7 @@ class Session {
       policy: { ...this.#policy, deadlineMs: remaining },
       candidates,
       history:
-        workload === undefined
-          ? []
-          : this.#samples.filter((s) => s.key === workload).map((s) => s.measurement),
+        workload === undefined ? [] : this.#samples.matching(bytes, workUnits ?? 1, undefined, workload),
       nowMs: Math.floor(elapsed(this.#origin)),
     });
     state.decision = decision;
@@ -221,9 +220,8 @@ class Session {
       if (response.fuelUsed !== undefined) integer("fuelUsed", response.fuelUsed, 0, this.limits.fuel);
       // Coarse clocks may report zero. Never train the compute estimate on time spent waiting for tools.
       if (workload !== undefined && runtime > 0 && tools.calls.length === 0) {
-        this.#samples.push({
-          key: workload,
-          measurement: {
+        this.#samples.record(
+          {
             target: decision.target,
             implementation: decision.implementation,
             bytes,
@@ -233,8 +231,8 @@ class Session {
             elapsedMs: runtime,
             finishedMs: Math.floor(elapsed(this.#origin)),
           },
-        });
-        if (this.#samples.length > 64) this.#samples.shift();
+          workload,
+        );
       }
       return {
         id: state.id,

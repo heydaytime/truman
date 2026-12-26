@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BoxClient } from "@truman/box/client";
 import { startBoxServer } from "@truman/box/server";
-import { createTruman } from "@truman/box/node";
+import { createTruman, scriptHandler } from "@truman/box/node";
 import { application, summarize } from "../examples/application.mjs";
 
 test("stateless placement offloads only the app's explicit projection, with no implicit retry", async (t) => {
@@ -17,11 +17,20 @@ test("stateless placement offloads only the app's explicit projection, with no i
   const remote = new BoxClient({ url: service.url, token });
   const sent = [];
   const client = {
+    implementation: remote.implementation,
     evaluate(req, signal) {
       sent.push(structuredClone(req));
       return remote.evaluate(req, signal);
     },
   };
+  assert.throws(
+    () =>
+      scriptHandler(
+        { target: "home", implementation: "v8", memoryMiB: 128, local: false },
+        { client: remote },
+      ),
+    /must agree/,
+  );
   const { box, task, agent } = application(host, client);
   const privateApp = application(host, client, { localOnly: true });
   t.after(async () => {

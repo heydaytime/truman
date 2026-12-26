@@ -29,10 +29,6 @@ try {
     copyFile("../web/abi.mjs", dir + "/abi.mjs"),
     copyFile("../LICENSE", dir + "/LICENSE"),
     copyFile("vendor/quickjs/LICENSE", dir + "/LICENSE-quickjs"),
-    writeFile(
-      dir + "/digests.mjs",
-      `export const routerDigest = "${routerDigest}";\nexport const interpreterDigest = "${interpreterDigest}";\n`,
-    ),
     copyFile("src/abi.d.mts", dir + "/abi.d.mts"),
     copyFile("src/digests.d.mts", dir + "/digests.d.mts"),
     build({
@@ -55,6 +51,13 @@ try {
     outfile: "browser-worker.js",
     allowOverwrite: true,
   });
+  const workerDigest = hash(await readFile(dir + "/browser-worker.js"));
+  await writeFile(
+    dir + "/digests.mjs",
+    Object.entries({ routerDigest, interpreterDigest, workerDigest })
+      .map(([name, digest]) => `export const ${name} = "${digest}";\n`)
+      .join(""),
+  );
 
   try {
     await rename("dist", stage + "/old");

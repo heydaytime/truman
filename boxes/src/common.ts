@@ -67,10 +67,14 @@ export function deadline(ms: number, ...parents: (AbortSignal | undefined)[]) {
   };
 }
 
-export async function verifiedModule(bytes: Uint8Array<ArrayBuffer>, expected: string) {
+export async function verifiedBytes(bytes: Uint8Array<ArrayBuffer>, expected: string) {
   const actual = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (n) =>
     n.toString(16).padStart(2, "0"),
   ).join("");
   if (actual !== expected) throw new Error("Truman artifact digest mismatch");
-  return WebAssembly.compile(bytes);
+  return bytes;
+}
+
+export async function verifiedModule(bytes: Uint8Array<ArrayBuffer>, expected: string) {
+  return WebAssembly.compile(await verifiedBytes(bytes, expected));
 }

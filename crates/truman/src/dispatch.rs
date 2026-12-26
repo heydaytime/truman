@@ -131,6 +131,37 @@ struct State {
     generation: u64,
 }
 
+impl State {
+    fn record(&mut self, sample: Measurement) {
+        // The planner consults at most the five newest measurements per bucket.
+        // Evict a redundant sample before losing the timings of another target.
+        let size = |n: u64| n.max(1024).next_power_of_two();
+        let work = |n: u32| u64::from(n).next_power_of_two();
+        let same = |m: &Measurement| {
+            m.target == sample.target
+                && m.implementation == sample.implementation
+                && m.warm == sample.warm
+                && m.parallelism == sample.parallelism
+                && m.invocations == sample.invocations
+                && size(m.bytes) == size(sample.bytes)
+                && work(m.work_units) == work(sample.work_units)
+        };
+        if let Some((index, _)) = self
+            .history
+            .iter()
+            .enumerate()
+            .rev()
+            .filter(|(_, m)| same(m))
+            .nth(4)
+        {
+            self.history.remove(index);
+        } else if self.history.len() == HISTORY_LIMIT {
+            self.history.remove(0);
+        }
+        self.history.push(sample);
+    }
+}
+
 struct Permit<'a> {
     state: &'a Mutex<State>,
     target: String,
@@ -341,10 +372,7 @@ impl<'a, T> Dispatcher<'a, T> {
                 elapsed_ms: elapsed_ms - overhead,
                 finished_ms: self.now_ms(),
             };
-            if state.history.len() == HISTORY_LIMIT {
-                state.history.remove(0);
-            }
-            state.history.push(measurement);
+            state.record(measurement);
         }
         drop(state);
         Ok(Outcome {

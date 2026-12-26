@@ -8,6 +8,8 @@ export interface ScriptRequest {
 }
 
 export interface ScriptService {
+  /** The service must execute this implementation or fail the request. */
+  readonly implementation: string;
   evaluate(request: ScriptRequest, signal?: AbortSignal): Promise<{ output: string }>;
 }
 
@@ -54,6 +56,8 @@ export function scriptHandler(
   }
   if (profile.local !== false) throw new Error("Declare a script service remote");
   const { client } = destination;
+  if (client.implementation !== profile.implementation)
+    throw new Error("The script service and registered implementation must agree");
   return {
     profile: structuredClone(profile),
     async invoke(request, signal) {
