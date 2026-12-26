@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Truman, in plain English</title>
+  <meta name="description" content="How Truman runs work on your device or a trusted server, what an AI helper can do, and what ships in the pilot.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: var(--foreground, light-dark(#182e34, #edf6f5));
+      --quiet: color-mix(in srgb, var(--ink) 78%, var(--paper));
+      --line: var(--border, light-dark(#d3dfdf, #394b50));
+      --paper: var(--background, light-dark(white, #172022));
+      --teal: light-dark(#006959, #74dec7);
+      --rust: light-dark(#b33913, #ff9e75);
+      --wash: color-mix(in srgb, var(--teal) 6%, var(--paper));
+      --curve: var(--radius, 12px);
+      --mono: var(--font-mono, ui-monospace, "SF Mono", monospace);
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 16px/1.52 var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 760px; margin: 0 auto }
+    h1, h2, h3, p, dl, dd, figure, fieldset { margin: 0 }
+    h1, h2, h3 { line-height: 1.17; text-wrap: balance }
+    h1 { font-size: clamp(31px, 6vw, 46px); letter-spacing: -.047em; margin: 12px 0 }
+    h2 { font-size: 24px; letter-spacing: -.03em; margin-bottom: 12px }
+    h3 { font-size: 17px; margin: 18px 0 5px }
+    a { color: var(--teal); text-underline-offset: 3px; text-decoration-thickness: 1px }
+    a:hover { text-decoration-thickness: 2px }
+    a:focus-visible, summary:focus-visible, input:focus-visible + label {
+      outline: 3px solid var(--ring, var(--teal));
+      outline-offset: 3px;
+    }
+    .meta, footer, .key, .result-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px }
+    .meta, footer { justify-content: space-between; color: var(--quiet); font-size: 13px }
+    .meta { padding-top: 12px }
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font: 650 12px/1.3 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    .lead { font-size: clamp(18px, 2.9vw, 21px); line-height: 1.44; letter-spacing: -.014em }
+    section, figure { margin-top: 30px }
+    .list { display: grid; grid-template-columns: 124px 1fr; gap: 11px 16px }
+    .routing { margin-top: 15px }
+    dt { font-weight: 650; color: var(--teal) }
+    dd, td { min-width: 0; overflow-wrap: anywhere }
+    .story { background: var(--wash); border-radius: var(--curve); padding: 16px }
+    .story h2 { margin-top: 6px; margin-bottom: 7px }
+    .story .intro { font-size: 15px }
+    .key { justify-content: center; margin: 13px 0 8px; font-size: 13px; color: var(--quiet) }
+    .key span { display: flex; align-items: center; gap: 6px }
+    .pass { fill: var(--teal) }
+    .fail { stroke: var(--rust); stroke-linecap: round; stroke-width: 2.3 }
+    .groups { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 544px; margin: auto }
+    .group { text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums }
+    .group svg { width: 88%; max-width: 116px; display: block; margin: 0 auto 4px }
+    .group:nth-child(3) { border-left: 1px dashed var(--quiet) }
+    .group:nth-child(n+3) { color: var(--rust) }
+    .question { font-weight: 650; font-size: 16px; margin: 0 0 8px; padding: 0 }
+    fieldset { border: 0; padding: 0; margin-top: 17px; min-inline-size: 0 }
+    .choices { display: grid; gap: 5px; grid-template-columns: repeat(3, minmax(0,1fr)) }
+    .choices input, .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+    .choices label {
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 44px;
+      padding: 6px 2px;
+      border-radius: calc(var(--curve) * .7);
+      font-size: 14px;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .choices label:hover { border-color: var(--teal) }
+    .choices input:checked + label { background: var(--teal); border-color: var(--teal); color: var(--paper) }
+    .outcome { display: none; grid-column: 1/-1; margin-top: 10px; font-size: 15px }
+    #free:checked ~ .free, #online:checked ~ .online, #offline:checked ~ .offline { display: block }
+    .result-title { font-weight: 650; justify-content: space-between; margin-bottom: 4px }
+    .bytes { font: 600 13px/1.5 var(--mono); color: var(--teal) }
+    .payload {
+      display: block;
+      font: 13px/1.6 var(--mono);
+      margin-top: 7px;
+      color: var(--teal);
+      overflow-wrap: anywhere;
+    }
+    .print-only { display: none }
+    figcaption, .note, .sources { font-size: 14px; color: var(--quiet); margin-top: 12px }
+    figcaption { border-top: 1px solid var(--line); padding-top: 11px }
+    figcaption strong, .note strong { color: var(--ink) }
+    .reference { margin-top: 26px }
+    .reference > p { margin-bottom: 15px }
+    details { border-top: 1px solid var(--line) }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 620;
+      line-height: 1.36;
+      letter-spacing: -.012em;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; color: var(--teal); font: 22px/1 var(--mono) }
+    details[open] summary::after { content: "−" }
+    summary:hover, details[open] summary { color: var(--teal) }
+    .answer { padding-bottom: 18px }
+    .answer p + p, .answer p + dl, .answer dl + p { margin-top: 11px }
+    .answer .list { grid-template-columns: 145px 1fr }
+    .sources { display: flex; flex-wrap: wrap; gap: 5px 16px }
+    .table { overflow-x: auto }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; text-align: left }
+    th, td { padding: 10px 0; vertical-align: top; border-bottom: 1px solid var(--line) }
+    th { width: 28%; padding-right: 14px; font-weight: 600 }
+    tr:first-child > * { padding-top: 0 }
+    footer { border-top: 1px solid var(--line); padding: 14px 0 18px }
+    @media (max-width: 540px) {
+      .list, .answer .list { display: block }
+      dt:not(:first-child) { margin-top: 13px }
+      dt { margin-bottom: 2px }
+      h2 { font-size: 22px }
+      .group, .choices label { font-size: 13px }
+      .key { font-size: 12px; column-gap: 10px }
+      .result-title { align-items: flex-start; flex-direction: column; row-gap: 0 }
+      .table tr, .table th, .table td { display: block; width: 100% }
+      .table th { border: none; color: var(--teal); padding-bottom: 3px }
+      .table td { padding-top: 0 }
+    }
+    @media print {
+      :root { color-scheme: light; --ink: #132527; --quiet: #35494a; --paper: white; --line: #c7d5d5 }
+      body { font-size: 11pt; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+      main { max-width: none }
+      .choices label, .choices input, summary::after { display: none }
+      .outcome, .print-only, details::details-content { display: block; content-visibility: visible }
+      .choices { display: block }
+      tr, .outcome, .group, .list { break-inside: avoid }
+      h1, h2, h3, .question, summary, dt { break-after: avoid }
+      .table { overflow: visible }
+      .print-only { color: var(--quiet); font-size: 13px }
+      a { color: inherit }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="meta">
+      <span class="stamp">
+        <svg width="25" height="26" viewBox="0 0 25 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9">
+          <path d="M12.5 1.5 23 7.2v11.6l-10.5 5.7L2 18.8V7.2Z"/>
+          <path d="m2 7.2 10.5 5.7L23 7.2M12.5 12.9v11.6M7.25 4.35l10.5 5.7v5.6"/>
+        </svg>
+        Pilot guide
+      </span>
+      <time datetime="2026-12-26">December 26, 2026</time>
+    </div>
+    <h1>Truman, in plain English</h1>
+    <p class="lead">Truman is a toolkit developers put inside an app. It lets the app do work on your device or ask a trusted server for help. The app sets the rules for what can leave your device.</p>
+  </header>
+
+  <section aria-labelledby="pieces">
+    <h2 id="pieces">Three ways to use it</h2>
+    <dl class="list">
+      <dt>Task</dt>
+      <dd>Like a calculator button. Give it a job it knows how to do, such as finding duplicate bills, and it returns the answer.</dd>
+      <dt>Sandbox</dt>
+      <dd>Like scratch paper. An app or AI helper can run a short JavaScript program on the files it’s given. The next run starts fresh.</dd>
+      <dt>Box</dt>
+      <dd>A sandbox with a private folder. It keeps files from successful runs so a helper can pick up where it left off. Programs run wherever the folder lives.</dd>
+    </dl>
+    <p class="routing"><strong>Packaged tasks default to your device.</strong> If the app allows a server, Truman can compare estimated times. A Box can ask for help with one task while keeping its files on your device.</p>
+  </section>
+
+  <figure class="story" aria-labelledby="example">
+    <span class="stamp">A real test with made-up data</span>
+    <h2 id="example">When did our AI helper start failing?</h2>
+    <p class="intro">An app has a private log of 400 jobs in a browser Box. It counts failures on the device in groups of 100. The messages stay in the browser.</p>
+    <div class="key" aria-hidden="true">
+      <span><svg width="8" height="8"><circle class="pass" cx="4" cy="4" r="3.2"/></svg> Success</span>
+      <span><svg width="10" height="10"><path class="fail" d="M2 2l6 6m0-6L2 8"/></svg> Failure</span>
+    </div>
+    <svg width="0" height="0" class="visually-hidden" aria-hidden="true">
+      <defs>
+        <pattern id="successes" patternUnits="userSpaceOnUse" width="10" height="7">
+          <circle cx="5" cy="3.5" r="2.15" class="pass"/>
+        </pattern>
+        <pattern id="failures" patternUnits="userSpaceOnUse" width="10" height="7">
+          <path d="M3.2 1.7l3.6 3.6m0-3.6L3.2 5.3" class="fail"/>
+        </pattern>
+        <g id="later">
+          <rect width="10" height="70" fill="url(#failures)"/>
+          <rect x="10" width="90" height="70" fill="url(#successes)"/>
+        </g>
+      </defs>
+    </svg>
+    <div class="groups" role="img" aria-label="Four consecutive groups of 100 jobs had 0, 0, 10 and 10 failures. The change came after job 200.">
+      <div class="group"><svg viewBox="0 0 100 70"><rect width="100" height="70" fill="url(#successes)"/></svg>0 failed</div>
+      <div class="group"><svg viewBox="0 0 100 70"><rect width="100" height="70" fill="url(#successes)"/></svg>0 failed</div>
+      <div class="group"><svg viewBox="0 0 100 70"><use href="#later"/></svg>10 failed</div>
+      <div class="group"><svg viewBox="0 0 100 70"><use href="#later"/></svg>10 failed</div>
+    </div>
+
+    <fieldset>
+      <legend class="question">Who compares the four counts?</legend>
+      <div class="choices">
+        <input type="radio" id="free" name="case" aria-controls="local-result">
+        <label for="free">Device free</label>
+        <input type="radio" id="online" name="case" aria-controls="remote-result" checked>
+        <label for="online">Busy &amp; online</label>
+        <input type="radio" id="offline" name="case" aria-controls="blocked-result">
+        <label for="offline">Busy &amp; offline</label>
+
+        <div class="outcome free" id="local-result">
+          <span class="print-only">Device free</span>
+          <p class="result-title">The device does both steps. <span class="bytes">0 bytes sent</span></p>
+          <p>Even offline, the browser can compare the counts. It finds that failures rose from 0% to 10% after job 200 and saves the answer in the Box.</p>
+        </div>
+        <div class="outcome online" id="remote-result">
+          <span class="print-only">Busy and online</span>
+          <p class="result-title">Cloudflare compares the counts. <span class="bytes">47 bytes sent</span></p>
+          <p>The server spots the jump from 0% to 10% after job 200. The browser saves the answer in the Box. Here’s the entire request body, with each pair giving jobs and failures.</p>
+          <code class="payload">{"windows":[[100,0],[100,0],[100,10],[100,10]]}</code>
+        </div>
+        <div class="outcome offline" id="blocked-result">
+          <span class="print-only">Busy and offline</span>
+          <p class="result-title">Neither can run the comparison. <span class="bytes">0 bytes sent</span></p>
+          <p>The app marked local comparison unavailable and the server is offline. Truman returns an error. The Box keeps its previous files. The app can try again later.</p>
+        </div>
+      </div>
+    </fieldset>
+    <figcaption><strong>The app protects the log.</strong> It builds the counts itself and rejects any text the helper tries to send through this tool. Truman can’t guess which fields are sensitive. This replay sends nothing. The byte counts measure the task input in the test.</figcaption>
+  </figure>
+
+  <section aria-labelledby="catalog">
+    <h2 id="catalog">What comes built in?</h2>
+    <dl class="list">
+      <dt>Agent logs</dt>
+      <dd>Count jobs, failures and how much text the AI processed, measured in tokens. Spot when the failure rate rose. The counts alone can’t tell you why.</dd>
+      <dt>Invoices</dt>
+      <dd>Find repeat bills. In the sample, “Acme” and “acme” both send bill #42 for $1. Truman flags the second one and reports $1 in duplicates.</dd>
+      <dt>Round trips</dt>
+      <dd>Find the shortest trip through 2–16 points and back to the start. Think city blocks. The sample takes 14 blocks. It has no street maps or traffic data.</dd>
+    </dl>
+    <p class="note"><strong>Developers can add their own tasks.</strong> The separate vector search demo finds the closest matches in a list using either the computer’s main processor (CPU) or a compatible graphics processor (GPU).</p>
+  </section>
+
+  <section class="reference" aria-labelledby="questions">
+    <h2 id="questions">Support and limits</h2>
+    <p>Truman is at the pilot stage. Browsers, Rust, Node.js and Cloudflare support tasks and Boxes. The Swift and Kotlin libraries offer tasks only. Apps supply their own permissions and AI models.</p>
+    <details>
+      <summary>Which features work on each platform?</summary>
+      <div class="answer">
+        <div class="table">
+          <table aria-label="Truman platform support">
+            <tbody>
+              <tr><th scope="row">Web browser</th><td>Packaged tasks run in background workers. JavaScript sandboxes and Boxes work here too. Browser Boxes use local storage called IndexedDB. Once loaded, local work can continue offline. Reopening offline requires the app to cache its own files. The browser can clear stored data.</td></tr>
+              <tr><th scope="row">iPhone, iPad and Mac</th><td>The Swift library includes the three tasks for ARM64 iOS 15+, the iOS Simulator and Apple silicon Macs running macOS 13+.</td></tr>
+              <tr><th scope="row">Android</th><td>The Kotlin library includes the same three tasks for Android API 24+ on arm64-v8a and x86_64.</td></tr>
+              <tr><th scope="row">Rust apps</th><td>Run built-in or custom tasks, choose between implementations, embed a JavaScript sandbox or keep a Box in a SQLite database. These work without Node.js.</td></tr>
+              <tr><th scope="row">Node.js 24+</th><td>JavaScript and TypeScript apps can run tasks, sandboxes and Boxes, grant tools and keep files in memory or SQLite. There’s also a private server for named Boxes.</td></tr>
+              <tr><th scope="row">Your own server</th><td>The Wasmtime host runs packaged tasks. An optional gateway checks customer permissions and quotas. The private Node.js Box service runs separately.</td></tr>
+              <tr><th scope="row">Cloudflare</th><td>One Worker runs packaged tasks. A separate private service runs disposable scripts or saves each owner’s Box in a SQLite-backed Durable Object. Only an app with a service binding can call it.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><strong>Swift and Kotlin expose tasks only.</strong> They run code built into the app and always keep log analysis on the device, even if the app asks for a server. Invoices and routes can use approved servers. Adding a native task requires rebuilding the app.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/web/README.md">Browser</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/mobile/README.md">Swift &amp; Kotlin</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/box/README.md">Rust</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/README.md">Box SDK</a>
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>How does Truman pick a place to run?</summary>
+      <div class="answer">
+        <p>The <strong>router</strong> is the part of Truman that makes the choice. It runs inside the app. It can preview a decision using just the size of the input, an estimate of the work and information about the available machines. A completed task returns its answer along with where it ran and why.</p>
+        <h3>For the three packaged tasks</h3>
+        <p>The standard client starts with the device alone. The app can add trusted servers, allow only certain destinations, cap uploads or require one particular place. A request to use a forbidden destination fails before any upload.</p>
+        <p>In automatic mode, if the device can finish within the app’s time budget, it wins. The default budget is 25 milliseconds. Otherwise Truman picks the quickest estimate, including upload time. The device can still win. The app can also choose to prefer the device whenever it’s available.</p>
+        <p>For example, suppose the phone would take 15 milliseconds and the server 10. Automatic mode keeps it on the phone. If the phone would take 80 and the server 30, it picks the server, provided the rules allow it.</p>
+        <p>Truman can learn from recent successful calls of similar size and account for work waiting in a browser. It never sends an extra copy to test a server. After a temporary server failure, automatic choices normally avoid it for 30 seconds. Truman reports the error without automatically retrying the job elsewhere.</p>
+        <h3>For apps with several ways to do the same job</h3>
+        <p>A separate planner can pick the destination, the version of the calculation and how many independent pieces run together. It can use available memory, processor capacity, queue length, expected cost and time limits. The app chooses whether speed, price or keeping work local matters most.</p>
+        <p>The developer supplies the different versions and tells Truman which work can be split. Truman can’t turn a regular function into GPU code. It doesn’t measure battery or heat, and its time and price predictions can be wrong.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/router/README.md">Routing rules</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/router/PLANNER.md">Resource planner</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/demos/vector/README.md">OpenCL search demo</a>
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>What can an AI helper see or do?</summary>
+      <div class="answer">
+        <p>The app supplies the AI model. Truman gives it a place to run code. With the included agent tool, the model supplies JavaScript and gets back whatever the program prints. The app picks the customer’s Box, decides which tools to grant and can inspect the run record.</p>
+        <p><strong>Inside the Box,</strong> the program can list, read, search, write, edit and remove files. It can do calculations and save results. It gets no command line, access to the rest of your disk or general internet connection by default. It can’t install packages or run a Python or shell script through the JavaScript interface.</p>
+        <p><strong>Outside the Box,</strong> a tool is one action the app explicitly grants. For example, a “compare counts” tool can refuse all arguments and fetch the counts from the app. The optional Node.js web tool supports GET and HEAD requests to approved HTTPS sites. The private Box services ship without host tools.</p>
+        <p><strong>Printed output can contain private data.</strong> A script could print a whole file. If the app passes that output to an online model, the data leaves the device. The app must control both tool inputs and what the model gets back. It must also check important actions before relying on a client’s answer.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/src/agent.ts">Agent interface</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/ENGINE.md">Script commands</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/HTTP.md">Web access</a>
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>What actually goes over the network?</summary>
+      <div class="answer">
+        <dl class="list">
+          <dt>Device only</dt>
+          <dd>No task input goes to a server. A customer’s phone never signs up to run jobs for other customers.</dd>
+          <dt>Remote task</dt>
+          <dd>The server already has the packaged function. It receives the input for that exact version. If the app hands it a whole invoice list, the whole list goes. If the app sends only totals, it sees only those totals as input.</dd>
+          <dt>Remote sandbox</dt>
+          <dd>The service receives the entire script and the input the app submits. It puts the input in one file, runs the script, returns printed text and discards the scratch files.</dd>
+          <dt>Remote Box</dt>
+          <dd>The Box lives on the server. Files written there are already remote. A script running “locally” to that Box runs on that server.</dd>
+        </dl>
+        <p>The device-only rule for logs is built into the mobile libraries. Elsewhere the developer has to enforce it. The general log task can accept raw records as well as counts.</p>
+        <p>For packaged tasks, the app can use a <strong>gateway</strong>, like a ticket checker. After sign-in, the app issues a short-lived pass for one customer, destination and task version. The gateway checks the pass and usage limit, then forwards the input using a server credential. Both the gateway and the execution server can read that input.</p>
+        <p>The gateway can count requests on one machine or share quotas across machines with Redis. Private Boxes have their own access controls. The app assigns a private server credential or a Cloudflare workspace ID to the right customer.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/gateway/README.md">Gateway</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/SERVER.md">Private server</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/cloudflare/worker.mjs">Cloudflare service</a>
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>What survives a mistake or a restart?</summary>
+      <div class="answer">
+        <p>Imagine a Box containing a file that says <strong>42</strong>. A program changes it to 99, then crashes. The next run still sees 42. A successful run saves all its file changes together. Variables disappear after each run either way.</p>
+        <p>Each open Box runs one program at a time. If another copy of the app changed the files first, Truman reports a conflict. It won’t quietly overwrite the newer version or run the job again.</p>
+        <p>In-memory files last until the workspace closes. Database-backed files can survive a restart. The workspace library can save and restore snapshots, make independent copies, transfer checked archives or clear a workspace. Copies are explicit. There’s no automatic sync between devices. Backup retention belongs to the app.</p>
+        <p><strong>Undo stops at the folder.</strong> An outside action a tool already performed can survive a failed run. Cancelling a request can’t recall an upload, and a server may have saved its changes even if its reply never arrived.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/WORKSPACE.md">File and snapshot rules</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/box/tests/interop.mjs">Rust and Node.js sharing test</a>
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>What are the exact rules and size limits?</summary>
+      <div class="answer">
+        <h3>Rules for the three examples</h3>
+        <p><strong>Agent logs.</strong> The scanner reads up to 100 events per block, one JSON record per line. It counts successful and failed runs, total tokens and tokens in failed runs. The detector looks at up to 1,000 blocks and reports the best split with a rise of at least 5 percentage points and at least 200 jobs on each side. It can return no change. The mobile log reader accepts up to 100,000 events and 32 MiB.</p>
+        <p><strong>Invoices.</strong> Each bill needs a unique ID. Matching trims spaces around vendor and number, ignores ASCII letter case for the vendor and requires the same amount in cents. It pairs each repeat with the first bill and adds up the repeated amounts. It doesn’t read PDFs or guess at misspellings.</p>
+        <p><strong>Round trips.</strong> The first point is home. Each stop has two whole-number coordinates between −1,000,000 and 1,000,000. Distance counts horizontal and vertical steps. The result gives the visit order and exact shortest round-trip distance.</p>
+        <h3>How much fits in one run?</h3>
+        <dl class="list">
+          <dt>Packaged task</dt>
+          <dd>1 MiB each way on the task service. Its Wasmtime host gives each call fresh memory, up to 32 MiB, and an instruction budget. Trusted native code runs with the app’s own privileges.</dd>
+          <dt>QuickJS script</dt>
+          <dd>Defaults include 10 seconds, a 32 MiB memory budget, 64 KiB of printed output and up to 32 tool calls. Source code can be up to 1 MiB. The interpreter counts work to stop runaway scripts.</dd>
+          <dt>Workspace</dt>
+          <dd>The embedded defaults are 16 MiB of file contents, 1,024 files and 16 snapshots. The private Node.js and Cloudflare services use 4 MiB for file contents by default.</dd>
+        </dl>
+        <p>Cloudflare also supports a fresh V8 worker for JavaScript. It uses Cloudflare’s execution limits. If the app requires Truman’s own instruction or memory meter, it must use QuickJS. A MiB is 1,048,576 bytes.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/examples/triage/src/lib.rs">Agent logs</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/examples/invoices/src/lib.rs">Invoices</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/examples/itinerary/src/lib.rs">Round trips</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/ENGINE.md">Runtime limits</a>
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>What’s live, and what’s still unproven?</summary>
+      <div class="answer">
+        <p><strong>Checked December 26, 2026.</strong> All three samples gave identical answers on the local Wasmtime host and the authenticated Cloudflare task service. The browser test above sent exactly 47 bytes of counts to the live service. Both QuickJS and V8 returned 42 for a separate test of the private Cloudflare service.</p>
+        <p><strong>Available to developers.</strong> The project includes a local browser playground for invoices and routes, app libraries, command-line tools and server software. There’s no public AI chat app or hosted log viewer. A customer’s device never takes jobs from other customers.</p>
+        <p><strong>Adding a task.</strong> A developer can write a Rust function with one input and one result. Truman can package it as WebAssembly, a portable form that runs in a browser, on your server or on Cloudflare. A signed release lets operators check exactly which code they received. Native apps can build the same Rust source directly into the app.</p>
+        <p><strong>Performance depends on the job.</strong> In an earlier test with 4,800 made-up jobs, four local browser workers finished in 7.2 milliseconds at the median. One local worker plus Cloudflare took 41 milliseconds. Sending fewer bytes can help privacy even when it costs time.</p>
+        <p><strong>Before a wider rollout,</strong> each app needs its own sign-in and access rules, monitoring and data retention choices, a way to roll back releases, and tests under customer workloads. Mobile results so far come from simulators and emulators. Battery use, heat and performance on physical phones remain open questions.</p>
+        <p class="sources">
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/boxes/test/private-trace.test.mjs">400-job browser test</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/PILOT.md">Pilot measurements</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/STACK-MEASUREMENTS.md">Full benchmarks</a>
+          <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/deploy/README.md">Rollout checklist</a>
+        </p>
+      </div>
+    </details>
+  </section>
+  <footer>
+    <span>Truman · Pilot snapshot</span>
+    <a href="https://github.com/heydaytime/truman/tree/50cdd099a757b9e172d2fa4df64e762dc5e106ec">Source code at 50cdd09</a>
+  </footer>
+</main>
+</body>
+</html>
