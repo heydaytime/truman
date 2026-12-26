@@ -80,6 +80,10 @@ function makeTask(host, wasm, digest, origin, grant, workUnits) {
 - App estimates drive the first call. Successful calls can update later estimates. `diagnostics()` and `resetHistory()` inspect or clear the task's bounded in-memory history. A task does not send speculative probes. A destination with stale estimates can remain mispriced. Reset after a major network change.
 - The receipt counts serialized input bytes, excluding transport headers and replies. Cost and deadline admission use estimates. Enforce actual timeouts, budgets and authorization in the handler too. Each task owns its own reservations. Enforce shared capacity at the server or common executor.
 
+### Experimental routing
+
+An optional `routing` property gives a named task a predictor. [The example](examples/learned-routing.mjs) uses verified fixtures, compares predictions in shadow mode, then reopens a saved profile for live decisions. An ordinary task does no calibration. The [API and training notes](../learning/README.md) cover persistent local learning, hard constraints, bounded exploration, outcome logging and GPU inference. [Measured results](../eval/routing/REPORT.html) explain why this is opt-in.
+
 ## Give an agent a tool
 
 `taskTool(task, description, project)` turns an approved task into a tool. Its projection must check the input and construct the exact payload authorized for disclosure. The [example](examples/application.mjs) allows a bounded array of unsigned counts, supplies the program itself and rejects arbitrary text. A projection limits the shape of data. If even encoded values are sensitive, grant only local tools. Never treat the model's output as authority to take an action.

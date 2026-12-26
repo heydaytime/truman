@@ -1,0 +1,1602 @@
+[
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 694.153542,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 62.56654099999999,
+      "selectedMs": 53.790040999999995
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-full-auto-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 748.3406249999999,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 56.22375199999999,
+      "selectedMs": 138.078453
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-full-gpu-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 659.767083,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.162125,
+      "policy": "compact",
+      "preparationMs": 70.328167,
+      "selectedMs": 38.067791
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-full-compact-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 651.200292,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 65.040334,
+      "selectedMs": 35.26987399999998
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-full-cpu-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1102.7156659999998,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 73.68087300000002,
+      "selectedMs": 204.95208400000004
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-1-cpu-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 965.394792,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 32,
+      "gpu": 16,
+      "modelLoadMs": 0.142292,
+      "policy": "compact",
+      "preparationMs": 60.457252,
+      "selectedMs": 93.090332
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-1-compact-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1025.258083,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 65.90274999999997,
+      "selectedMs": 147.925542
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-1-gpu-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 964.3390830000001,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 62.38766699999999,
+      "selectedMs": 93.06991299999997
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-studio-1-auto-41077",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 682.34425,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 71.75529399999998,
+      "selectedMs": 36.391417000000004
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-full-cpu-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 744.130375,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 59.544041,
+      "selectedMs": 138.489667
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-full-gpu-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 645.545291,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 56.731084,
+      "selectedMs": 48.598538000000005
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-full-auto-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 636.954625,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.15291600000000002,
+      "policy": "compact",
+      "preparationMs": 58.59574799999999,
+      "selectedMs": 36.379458000000014
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-full-compact-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 942.796875,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 58.999874000000005,
+      "selectedMs": 99.135168
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-1-auto-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1076.891875,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 70.091625,
+      "selectedMs": 203.94007899999994
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-1-cpu-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 967.151833,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 32,
+      "gpu": 16,
+      "modelLoadMs": 0.142709,
+      "policy": "compact",
+      "preparationMs": 63.290831999999995,
+      "selectedMs": 93.75671
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-1-compact-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1001.624541,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 60.382252,
+      "selectedMs": 150.145458
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-studio-1-gpu-41081",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 733.572167,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 55.74120899999999,
+      "selectedMs": 133.11262399999998
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-full-gpu-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 645.0572500000001,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 58.532624000000006,
+      "selectedMs": 53.519748
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-full-auto-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 662.497208,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.14716600000000002,
+      "policy": "compact",
+      "preparationMs": 74.180291,
+      "selectedMs": 38.388542
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-full-compact-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 634.20625,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 61.476293000000005,
+      "selectedMs": 33.969705999999995
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-full-cpu-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1084.609791,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 64.69891700000001,
+      "selectedMs": 204.69625600000003
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-1-cpu-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 941.532792,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 32,
+      "gpu": 16,
+      "modelLoadMs": 0.154,
+      "policy": "compact",
+      "preparationMs": 62.11066499999999,
+      "selectedMs": 97.34716599999999
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-1-compact-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1022.736042,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 64.358875,
+      "selectedMs": 157.61979
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-1-gpu-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 947.914083,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 63.152250000000016,
+      "selectedMs": 100.39012700000004
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-studio-1-auto-41083",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 650.110958,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 71.34212699999999,
+      "selectedMs": 35.22462399999999
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-full-cpu-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 747.610167,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 56.673581999999996,
+      "selectedMs": 139.733748
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-full-gpu-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 634.506833,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 56.156085000000004,
+      "selectedMs": 46.69270700000001
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-full-auto-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 648.52325,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.151375,
+      "policy": "compact",
+      "preparationMs": 69.421545,
+      "selectedMs": 35.01554300000001
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-full-compact-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 999.032209,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 61.67129500000001,
+      "selectedMs": 138.08362399999996
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-1-gpu-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 946.413084,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 32,
+      "gpu": 16,
+      "modelLoadMs": 0.14475,
+      "policy": "compact",
+      "preparationMs": 64.16316400000001,
+      "selectedMs": 94.68312399999998
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-1-compact-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1090.142625,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 69.964665,
+      "selectedMs": 203.849001
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-1-cpu-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 935.6790000000001,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 57.48854300000001,
+      "selectedMs": 90.843377
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-studio-1-auto-41089",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 643.949167,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.141292,
+      "policy": "compact",
+      "preparationMs": 58.280334999999994,
+      "selectedMs": 37.35150000000001
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-full-compact-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 757.791917,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 58.17533300000001,
+      "selectedMs": 142.24012699999997
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-full-gpu-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 702.321459,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 65.614001,
+      "selectedMs": 53.35512399999999
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-full-auto-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 664.6112079999999,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 64.73137400000002,
+      "selectedMs": 35.323837
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-full-cpu-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1005.46125,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 63.23837700000001,
+      "selectedMs": 146.58950099999998
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-1-gpu-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 1100.7565,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 79.257125,
+      "selectedMs": 208.31529599999993
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-1-cpu-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 966.304583,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 63.52737599999999,
+      "selectedMs": 96.48282799999997
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-1-auto-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 956.533167,
+    "gpu": "Apple M5 Max",
+    "live": {
+      "cpu": 32,
+      "gpu": 16,
+      "modelLoadMs": 0.15545899999999999,
+      "policy": "compact",
+      "preparationMs": 62.902376,
+      "selectedMs": 100.04016700000003
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-studio-1-compact-41093",
+    "source": "studio",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8257.592595,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1748.382614,
+      "selectedMs": 273.0319559999999
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-full-auto-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 10770.364150000001,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1689.7117840000003,
+      "selectedMs": 1825.3553579999998
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-full-gpu-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8319.412674000001,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 28,
+      "gpu": 20,
+      "modelLoadMs": 0.25419,
+      "policy": "compact",
+      "preparationMs": 1759.2194190000002,
+      "selectedMs": 275.8697030000001
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-full-compact-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8414.010276,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1746.0980500000005,
+      "selectedMs": 444.7737499999999
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-full-cpu-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13229.293751000001,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1763.207523,
+      "selectedMs": 2456.7170709999996
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-1-cpu-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11689.542082999998,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.24634499999999998,
+      "policy": "compact",
+      "preparationMs": 1751.761041,
+      "selectedMs": 722.6348210000002
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-1-compact-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13779.516969999999,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1726.702254,
+      "selectedMs": 1880.2560510000003
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-1-gpu-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11927.396915,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1753.4100489999998,
+      "selectedMs": 798.920427
+    },
+    "n": 4,
+    "seed": 41077,
+    "session": "live-linux-1-auto-41077",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8429.920565,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1739.1075460000002,
+      "selectedMs": 425.522223
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-full-cpu-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8266.518678,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 28,
+      "gpu": 20,
+      "modelLoadMs": 0.23946800000000001,
+      "policy": "compact",
+      "preparationMs": 1751.992861,
+      "selectedMs": 273.2948479999999
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-full-compact-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8258.493589,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1734.879462,
+      "selectedMs": 271.649031
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-full-auto-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 10772.090573,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1693.5682549999997,
+      "selectedMs": 1829.4085860000002
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-full-gpu-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11577.695466,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.28686,
+      "policy": "compact",
+      "preparationMs": 1737.4971689999998,
+      "selectedMs": 715.731405
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-1-compact-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13815.605801,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1735.936744,
+      "selectedMs": 1897.5158810000005
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-1-gpu-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13186.40099,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1754.513269,
+      "selectedMs": 2461.3874560000004
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-1-cpu-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11906.305568,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1737.321317,
+      "selectedMs": 797.624179
+    },
+    "n": 4,
+    "seed": 41081,
+    "session": "live-linux-1-auto-41081",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 10832.317448,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1690.7738429999993,
+      "selectedMs": 1848.8312750000005
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-full-gpu-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8242.370818,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 28,
+      "gpu": 20,
+      "modelLoadMs": 0.238352,
+      "policy": "compact",
+      "preparationMs": 1737.187319,
+      "selectedMs": 273.05491599999993
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-full-compact-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8184.641347999999,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1726.1925450000003,
+      "selectedMs": 269.406463
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-full-auto-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8435.958300999999,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1749.0686819999999,
+      "selectedMs": 427.1535830000001
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-full-cpu-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11671.968637,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.235931,
+      "policy": "compact",
+      "preparationMs": 1751.4278840000006,
+      "selectedMs": 727.488724
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-1-compact-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11977.014831,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1756.900422,
+      "selectedMs": 805.689398
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-1-auto-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13582.581675,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1694.8687169999998,
+      "selectedMs": 1847.6988100000003
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-1-gpu-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13230.922418,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1758.3195249999999,
+      "selectedMs": 2459.830119
+    },
+    "n": 4,
+    "seed": 41083,
+    "session": "live-linux-1-cpu-41083",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8399.497161,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1738.2691720000003,
+      "selectedMs": 426.0136899999998
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-full-cpu-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 10698.832242,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1685.5961550000002,
+      "selectedMs": 1830.1701299999997
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-full-gpu-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8186.2296590000005,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1737.2954220000004,
+      "selectedMs": 272.2191559999999
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-full-auto-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8270.977481,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 28,
+      "gpu": 20,
+      "modelLoadMs": 0.303801,
+      "policy": "compact",
+      "preparationMs": 1755.9607509999998,
+      "selectedMs": 273.403687
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-full-compact-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13249.501467,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1765.5634909999997,
+      "selectedMs": 2463.676148
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-1-cpu-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 12014.058725,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1765.7817909999999,
+      "selectedMs": 807.1248039999999
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-1-auto-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13661.999078,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1714.086083,
+      "selectedMs": 1879.148018
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-1-gpu-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11671.717055000001,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.23725800000000002,
+      "policy": "compact",
+      "preparationMs": 1756.7164190000003,
+      "selectedMs": 727.05215
+    },
+    "n": 4,
+    "seed": 41089,
+    "session": "live-linux-1-compact-41089",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 10900.422015,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1716.9011699999999,
+      "selectedMs": 1861.594852
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-full-gpu-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8148.842048,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 28,
+      "gpu": 20,
+      "modelLoadMs": 0.251423,
+      "policy": "compact",
+      "preparationMs": 1722.5771540000003,
+      "selectedMs": 271.265524
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-full-compact-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8196.723476000001,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1734.735741,
+      "selectedMs": 271.99390800000003
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-full-auto-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": null,
+    "elapsedMs": 8464.031186,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1756.708211,
+      "selectedMs": 426.584511
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-full-cpu-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13705.826814,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 0,
+      "gpu": 48,
+      "modelLoadMs": 0.0,
+      "policy": "gpu",
+      "preparationMs": 1721.6911130000003,
+      "selectedMs": 1873.4680899999992
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-1-gpu-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 13213.360218,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 48,
+      "gpu": 0,
+      "modelLoadMs": 0.0,
+      "policy": "cpu",
+      "preparationMs": 1763.14427,
+      "selectedMs": 2464.461402000001
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-1-cpu-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11672.831778999998,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 24,
+      "gpu": 24,
+      "modelLoadMs": 0.244759,
+      "policy": "compact",
+      "preparationMs": 1753.2281229999999,
+      "selectedMs": 719.2705080000002
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-1-compact-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  },
+  {
+    "calibrationPairs": 16,
+    "cpuSlotLimit": 1,
+    "elapsedMs": 11876.568665,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "live": {
+      "cpu": 16,
+      "gpu": 32,
+      "modelLoadMs": 0.0,
+      "policy": "auto",
+      "preparationMs": 1737.5537620000005,
+      "selectedMs": 793.883812
+    },
+    "n": 4,
+    "seed": 41093,
+    "session": "live-linux-1-auto-41093",
+    "source": "linux",
+    "trialPairs": 48,
+    "verified": true
+  }
+]

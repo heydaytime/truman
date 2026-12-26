@@ -1,0 +1,726 @@
+{
+  "1602": {
+    "tiny-19": {
+      "device": "cuda",
+      "size": "tiny",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.003,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 15342,
+      "bestEpoch": 35,
+      "seconds": 6.440583479008637,
+      "validation": {
+        "meanAbsoluteLogError": 0.24573253015692625,
+        "coverage80": 0.8366122840690979,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5483760410158282,
+        "score": 0.07670808659701997
+      }
+    },
+    "tiny-37": {
+      "device": "cuda",
+      "size": "tiny",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.003,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 15342,
+      "bestEpoch": 32,
+      "seconds": 3.290495697990991,
+      "validation": {
+        "meanAbsoluteLogError": 0.2408471723657366,
+        "coverage80": 0.8632437619961613,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5283158312546314,
+        "score": 0.07394870156332879
+      }
+    },
+    "tiny-53": {
+      "device": "cuda",
+      "size": "tiny",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.003,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 15342,
+      "bestEpoch": 35,
+      "seconds": 3.2029651299817488,
+      "validation": {
+        "meanAbsoluteLogError": 0.24305593891913024,
+        "coverage80": 0.8560460652591171,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5165488616690297,
+        "score": 0.07513187041491871
+      }
+    },
+    "small-19": {
+      "device": "cuda",
+      "size": "small",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0015,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 345174,
+      "bestEpoch": 28,
+      "seconds": 5.293559678015299,
+      "validation": {
+        "meanAbsoluteLogError": 0.24760455241330298,
+        "coverage80": 0.8337332053742802,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5347195694119368,
+        "score": 0.07598745253316043
+      }
+    },
+    "small-37": {
+      "device": "cuda",
+      "size": "small",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0015,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 345174,
+      "bestEpoch": 31,
+      "seconds": 5.405828667921014,
+      "validation": {
+        "meanAbsoluteLogError": 0.2525468002575773,
+        "coverage80": 0.8361324376199616,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5344912624576499,
+        "score": 0.07713679906316889
+      }
+    },
+    "small-53": {
+      "device": "cuda",
+      "size": "small",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0015,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 345174,
+      "bestEpoch": 31,
+      "seconds": 5.3181190700270236,
+      "validation": {
+        "meanAbsoluteLogError": 0.24936584537873857,
+        "coverage80": 0.8339731285988484,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5443626319321012,
+        "score": 0.07685034142953706
+      }
+    },
+    "large-19": {
+      "device": "cuda",
+      "size": "large",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0004,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 8941334,
+      "bestEpoch": 35,
+      "seconds": 9.773659439990297,
+      "validation": {
+        "meanAbsoluteLogError": 0.2773722390413656,
+        "coverage80": 0.8565259117082533,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5886530224055109,
+        "score": 0.08737838277897142
+      }
+    },
+    "large-37": {
+      "device": "cuda",
+      "size": "large",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0004,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 8941334,
+      "bestEpoch": 31,
+      "seconds": 9.29417891195044,
+      "validation": {
+        "meanAbsoluteLogError": 0.2583306756459584,
+        "coverage80": 0.8390115163147792,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5397776751680704,
+        "score": 0.07857135043340072
+      }
+    },
+    "large-53": {
+      "device": "cuda",
+      "size": "large",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0004,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 8941334,
+      "bestEpoch": 22,
+      "seconds": 8.320376083021984,
+      "validation": {
+        "meanAbsoluteLogError": 0.264944570339258,
+        "coverage80": 0.8284548944337812,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5746825434367625,
+        "score": 0.08180631084328308
+      }
+    },
+    "xl-19": {
+      "device": "cuda",
+      "size": "xl",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0002,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 56871270,
+      "bestEpoch": 33,
+      "seconds": 42.87262521102093,
+      "validation": {
+        "meanAbsoluteLogError": 0.2907354784932796,
+        "coverage80": 0.838531669865643,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5546964283124499,
+        "score": 0.08660733829647474
+      }
+    },
+    "xl-37": {
+      "device": "cuda",
+      "size": "xl",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0002,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 56871270,
+      "bestEpoch": 34,
+      "seconds": 42.193675381015055,
+      "validation": {
+        "meanAbsoluteLogError": 0.25905722609565607,
+        "coverage80": 0.8704414587332053,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5746825434367625,
+        "score": 0.08062884199456267
+      }
+    },
+    "xl-53": {
+      "device": "cuda",
+      "size": "xl",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0002,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 1602,
+      "augmentedRows": 1309,
+      "validationRows": 2084,
+      "parameters": 56871270,
+      "bestEpoch": 34,
+      "seconds": 44.47424170305021,
+      "validation": {
+        "meanAbsoluteLogError": 0.28157678434639566,
+        "coverage80": 0.8541266794625719,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5802020154850497,
+        "score": 0.08783994620101038
+      }
+    }
+  },
+  "3204": {
+    "tiny-19": {
+      "device": "cuda",
+      "size": "tiny",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.003,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 15342,
+      "bestEpoch": 34,
+      "seconds": 10.940508579020388,
+      "validation": {
+        "meanAbsoluteLogError": 0.24142603530510975,
+        "coverage80": 0.8250959692898272,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.535065404255651,
+        "score": 0.07449459768492092
+      }
+    },
+    "tiny-37": {
+      "device": "cuda",
+      "size": "tiny",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.003,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 15342,
+      "bestEpoch": 19,
+      "seconds": 8.10443785705138,
+      "validation": {
+        "meanAbsoluteLogError": 0.23854608309809155,
+        "coverage80": 0.8502879078694817,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5639839334531389,
+        "score": 0.07546136873638376
+      }
+    },
+    "tiny-53": {
+      "device": "cuda",
+      "size": "tiny",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.003,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 15342,
+      "bestEpoch": 31,
+      "seconds": 8.44511428498663,
+      "validation": {
+        "meanAbsoluteLogError": 0.24120997823953572,
+        "coverage80": 0.8416506717850288,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5175172248122331,
+        "score": 0.07475597790465646
+      }
+    },
+    "small-19": {
+      "device": "cuda",
+      "size": "small",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0015,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 345174,
+      "bestEpoch": 27,
+      "seconds": 13.465027924976312,
+      "validation": {
+        "meanAbsoluteLogError": 0.23635587773300107,
+        "coverage80": 0.8190978886756238,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5267503721185471,
+        "score": 0.07279360696607254
+      }
+    },
+    "small-37": {
+      "device": "cuda",
+      "size": "small",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0015,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 345174,
+      "bestEpoch": 33,
+      "seconds": 11.971252528950572,
+      "validation": {
+        "meanAbsoluteLogError": 0.23506601889181575,
+        "coverage80": 0.8150191938579654,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5081793415054479,
+        "score": 0.07271893646955963
+      }
+    },
+    "small-53": {
+      "device": "cuda",
+      "size": "small",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0015,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 345174,
+      "bestEpoch": 27,
+      "seconds": 12.972382306004874,
+      "validation": {
+        "meanAbsoluteLogError": 0.24700799301953097,
+        "coverage80": 0.8061420345489443,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5374655412106047,
+        "score": 0.07599815646054191
+      }
+    },
+    "large-19": {
+      "device": "cuda",
+      "size": "large",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0004,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 8941334,
+      "bestEpoch": 30,
+      "seconds": 16.07643002702389,
+      "validation": {
+        "meanAbsoluteLogError": 0.2449210481266822,
+        "coverage80": 0.7888675623800384,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5335896591478941,
+        "score": 0.07498562631551213
+      }
+    },
+    "large-37": {
+      "device": "cuda",
+      "size": "large",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0004,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 8941334,
+      "bestEpoch": 35,
+      "seconds": 17.30498486000579,
+      "validation": {
+        "meanAbsoluteLogError": 0.24528581068329083,
+        "coverage80": 0.7768714011516314,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5379928977098208,
+        "score": 0.07541989594842745
+      }
+    },
+    "large-53": {
+      "device": "cuda",
+      "size": "large",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0004,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 8941334,
+      "bestEpoch": 30,
+      "seconds": 18.838779138983227,
+      "validation": {
+        "meanAbsoluteLogError": 0.25338141697918326,
+        "coverage80": 0.7715930902111324,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5390523143269965,
+        "score": 0.07701288714911968
+      }
+    },
+    "xl-19": {
+      "device": "cuda",
+      "size": "xl",
+      "seed": 19,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0002,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 56871270,
+      "bestEpoch": 35,
+      "seconds": 61.20178821007721,
+      "validation": {
+        "meanAbsoluteLogError": 0.2526741751001329,
+        "coverage80": 0.8356525911708254,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5416657793945177,
+        "score": 0.07765440098251325
+      }
+    },
+    "xl-37": {
+      "device": "cuda",
+      "size": "xl",
+      "seed": 37,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0002,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 56871270,
+      "bestEpoch": 34,
+      "seconds": 60.74168290803209,
+      "validation": {
+        "meanAbsoluteLogError": 0.24773270054452207,
+        "coverage80": 0.8258157389635317,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.533285735636206,
+        "score": 0.07609804978177681
+      }
+    },
+    "xl-53": {
+      "device": "cuda",
+      "size": "xl",
+      "seed": 53,
+      "epochs": 35,
+      "batchSize": 256,
+      "lr": 0.0002,
+      "maskedFeatures": [
+        17,
+        22,
+        24,
+        29,
+        30,
+        31,
+        32
+      ],
+      "trainingRows": 3204,
+      "augmentedRows": 2612,
+      "validationRows": 2084,
+      "parameters": 56871270,
+      "bestEpoch": 32,
+      "seconds": 60.70371299702674,
+      "validation": {
+        "meanAbsoluteLogError": 0.24885814567275288,
+        "coverage80": 0.7946257197696737,
+        "failedChoices": 0,
+        "successfulMeanRegretMs": 0.5401240360427956,
+        "score": 0.07637696918073306
+      }
+    }
+  }
+}

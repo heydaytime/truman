@@ -1,0 +1,278 @@
+{
+  "shadow": {
+    "linux": {
+      "source": "linux",
+      "seed": 203971,
+      "mode": "shadow",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 112,
+        "index": 128
+      },
+      "explored": 0
+    },
+    "pi": {
+      "source": "pi",
+      "seed": 203971,
+      "mode": "shadow",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 137,
+        "index": 103
+      },
+      "explored": 0
+    },
+    "server1": {
+      "source": "server1",
+      "seed": 203971,
+      "mode": "shadow",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 115,
+        "index": 125
+      },
+      "explored": 0
+    },
+    "studio": {
+      "source": "studio",
+      "seed": 203971,
+      "mode": "shadow",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 130,
+        "index": 110
+      },
+      "explored": 0
+    }
+  },
+  "stalled": {
+    "linux": {
+      "source": "linux",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 0,
+        "index": 240
+      },
+      "explored": 0
+    },
+    "pi": {
+      "source": "pi",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 0,
+        "index": 240
+      },
+      "explored": 0
+    },
+    "server1": {
+      "source": "server1",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 0,
+        "index": 240
+      },
+      "explored": 0
+    },
+    "studio": {
+      "source": "studio",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 0,
+        "index": 240
+      },
+      "explored": 0
+    }
+  },
+  "explore": {
+    "linux": {
+      "source": "linux",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 122,
+        "index": 118
+      },
+      "explored": 17
+    },
+    "pi": {
+      "source": "pi",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 177,
+        "index": 63
+      },
+      "explored": 17
+    },
+    "server1": {
+      "source": "server1",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 133,
+        "index": 107
+      },
+      "explored": 20
+    },
+    "studio": {
+      "source": "studio",
+      "seed": 203971,
+      "mode": "explore",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 172,
+        "index": 68
+      },
+      "explored": 13
+    }
+  },
+  "balanced": {
+    "linux": {
+      "source": "linux",
+      "seed": 203971,
+      "mode": "balanced",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    },
+    "pi": {
+      "source": "pi",
+      "seed": 203971,
+      "mode": "balanced",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    },
+    "server1": {
+      "source": "server1",
+      "seed": 203971,
+      "mode": "balanced",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    },
+    "studio": {
+      "source": "studio",
+      "seed": 203971,
+      "mode": "balanced",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    }
+  },
+  "practice": {
+    "linux": {
+      "source": "linux",
+      "seed": 203971,
+      "mode": "practice",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 118,
+        "index": 122
+      },
+      "explored": 17
+    },
+    "pi": {
+      "source": "pi",
+      "seed": 203971,
+      "mode": "practice",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 188,
+        "index": 52
+      },
+      "explored": 19
+    },
+    "server1": {
+      "source": "server1",
+      "seed": 203971,
+      "mode": "practice",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 142,
+        "index": 98
+      },
+      "explored": 17
+    },
+    "studio": {
+      "source": "studio",
+      "seed": 203971,
+      "mode": "practice",
+      "sessionRows": 240,
+      "counts": {
+        "scan": 187,
+        "index": 53
+      },
+      "explored": 17
+    }
+  },
+  "test": {
+    "linux": {
+      "source": "linux",
+      "seed": 216277,
+      "mode": "test",
+      "sessionRows": 120,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    },
+    "pi": {
+      "source": "pi",
+      "seed": 216277,
+      "mode": "test",
+      "sessionRows": 120,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    },
+    "server1": {
+      "source": "server1",
+      "seed": 216277,
+      "mode": "test",
+      "sessionRows": 120,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    },
+    "studio": {
+      "source": "studio",
+      "seed": 216277,
+      "mode": "test",
+      "sessionRows": 120,
+      "counts": {
+        "scan": 120,
+        "index": 120
+      },
+      "explored": 0
+    }
+  }
+}

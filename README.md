@@ -20,6 +20,12 @@ The catalog includes [agent trace analysis](examples/triage/src/lib.rs), [invoic
 
 The [application example](boxes/examples/application.mjs) runs a local task, an authenticated server task and an agent with a restricted tool. The [pilot](PILOT.md) and [earlier measurements](MEASUREMENTS.md) cover the catalog clients.
 
+## Routing experiment
+
+The [experimental router](learning/README.md) can score allowed choices in shadow mode, learn from completed jobs, practice with checked synthetic inputs and remember a machine's performance. The [clip lookup example](boxes/examples/learned-routing.mjs) learns when to scan a list and when to build an index. A portable model runs in Rust or JavaScript. Node can also run a project-specific network in process or ask a PyTorch worker to train in the background on CUDA, Metal or CPU.
+
+Rust still chooses by default. With an explicit cost cap, it now rejects a time-metered route without a positive estimate for the time charge. See the [interactive report](eval/routing/REPORT.html) and [reproducible measurements](eval/routing/README.md) for cold starts, new workloads, CPU/GPU decisions and failures.
+
 ## Playground
 
 With rustup, the pinned toolchain, the `wasm32-unknown-unknown` target, Bash, OpenSSL and curl, `./truman demo` builds the three tasks and starts the [playground](http://127.0.0.1:8790). It runs an authenticated Wasmtime host on port 8788 and two loopback gateways on 8791 and 8790. The first release build compiles Wasmtime. The launcher owns the demo processes.
@@ -134,6 +140,6 @@ Choose bounded, reviewed, side-effect-free tasks. Local code and results are und
 
 ## Verification
 
-With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, install development dependencies with `npm ci --prefix web` and `npm ci --ignore-scripts --prefix boxes`. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build, tamper checks, cross-language SQLite tests, CPU checks, Chromium and local workerd. It creates a new development catalog. Run it before signing. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md) and [GPU checks](demos/vector/README.md).
+With the Rust toolchain, rustfmt, Clippy, the Wasm target, Node 24 and Python 3.11+, install development dependencies with `npm ci --prefix web` and `npm ci --ignore-scripts --prefix boxes`. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build, tamper checks, cross-language SQLite tests, CPU checks, routing evidence checks, Chromium and local workerd. It creates a new development catalog. Run it before signing. Set `TRUMAN_TEST_PYTHON` to an interpreter with PyTorch and NumPy for training and service tests. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md) and [GPU checks](demos/vector/README.md).
 
 With the playground running, `node --test web/playground.test.mjs` verifies routing, result agreement, private mode and offline reload. `node web/measure.mjs target/results.json` records timings and validates every output. Both use generated data and exercise the real Worker when configured. See [methods and results](MEASUREMENTS.md).

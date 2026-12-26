@@ -1,0 +1,188 @@
+{
+  "direct-19": {
+    "device": "cuda",
+    "size": "project",
+    "seed": 19,
+    "epochs": 80,
+    "batchSize": 256,
+    "lr": 0.003,
+    "maskedFeatures": [
+      17,
+      22,
+      24,
+      29,
+      30,
+      31,
+      32
+    ],
+    "observedRows": 0,
+    "trainingRows": 7564,
+    "augmentedRows": 5256,
+    "validationRows": 2472,
+    "parameters": 8770,
+    "bestEpoch": 55,
+    "seconds": 35.99225821089931,
+    "validation": {
+      "meanAbsoluteLogError": 0.25390347994710805,
+      "coverage80": 0.7642532795156408,
+      "failedChoices": 0,
+      "successfulMeanRegretMs": 0.963938903521662,
+      "score": 0.1046105456041864
+    }
+  },
+  "pooled-19": {
+    "device": "cuda",
+    "size": "project",
+    "seed": 19,
+    "epochs": 80,
+    "batchSize": 256,
+    "lr": 0.003,
+    "maskedFeatures": [
+      17,
+      22,
+      24,
+      29,
+      30,
+      31,
+      32
+    ],
+    "observedRows": 0,
+    "trainingRows": 7564,
+    "augmentedRows": 5256,
+    "validationRows": 2472,
+    "parameters": 8770,
+    "bestEpoch": 51,
+    "seconds": 47.074341864092276,
+    "validation": {
+      "meanAbsoluteLogError": 0.25157306153763287,
+      "coverage80": 0.552598385469223,
+      "failedChoices": 0,
+      "successfulMeanRegretMs": 1.0051875789212756,
+      "score": 0.10537928215543693
+    }
+  },
+  "direct-37": {
+    "device": "cuda",
+    "size": "project",
+    "seed": 37,
+    "epochs": 80,
+    "batchSize": 256,
+    "lr": 0.003,
+    "maskedFeatures": [
+      17,
+      22,
+      24,
+      29,
+      30,
+      31,
+      32
+    ],
+    "observedRows": 0,
+    "trainingRows": 7564,
+    "augmentedRows": 5256,
+    "validationRows": 2472,
+    "parameters": 8770,
+    "bestEpoch": 75,
+    "seconds": 23.429412275901996,
+    "validation": {
+      "meanAbsoluteLogError": 0.24950019504562937,
+      "coverage80": 0.7602169525731585,
+      "failedChoices": 0,
+      "successfulMeanRegretMs": 0.9913715504857329,
+      "score": 0.10531703428280587
+    }
+  },
+  "pooled-37": {
+    "device": "cuda",
+    "size": "project",
+    "seed": 37,
+    "epochs": 80,
+    "batchSize": 256,
+    "lr": 0.003,
+    "maskedFeatures": [
+      17,
+      22,
+      24,
+      29,
+      30,
+      31,
+      32
+    ],
+    "observedRows": 0,
+    "trainingRows": 7564,
+    "augmentedRows": 5256,
+    "validationRows": 2472,
+    "parameters": 8770,
+    "bestEpoch": 59,
+    "seconds": 23.720829302910715,
+    "validation": {
+      "meanAbsoluteLogError": 0.2518863857911259,
+      "coverage80": 0.5402371342078708,
+      "failedChoices": 0,
+      "successfulMeanRegretMs": 0.9761349295648749,
+      "score": 0.10520340089310705
+    }
+  },
+  "direct-53": {
+    "device": "cuda",
+    "size": "project",
+    "seed": 53,
+    "epochs": 80,
+    "batchSize": 256,
+    "lr": 0.003,
+    "maskedFeatures": [
+      17,
+      22,
+      24,
+      29,
+      30,
+      31,
+      32
+    ],
+    "observedRows": 0,
+    "trainingRows": 7564,
+    "augmentedRows": 5256,
+    "validationRows": 2472,
+    "parameters": 8770,
+    "bestEpoch": 76,
+    "seconds": 13.814202539040707,
+    "validation": {
+      "meanAbsoluteLogError": 0.24910794413746282,
+      "coverage80": 0.7651362260343088,
+      "failedChoices": 0,
+      "successfulMeanRegretMs": 0.9728475153373862,
+      "score": 0.10433957246274714
+    }
+  },
+  "pooled-53": {
+    "device": "cuda",
+    "size": "project",
+    "seed": 53,
+    "epochs": 80,
+    "batchSize": 256,
+    "lr": 0.003,
+    "maskedFeatures": [
+      17,
+      22,
+      24,
+      29,
+      30,
+      31,
+      32
+    ],
+    "observedRows": 0,
+    "trainingRows": 7564,
+    "augmentedRows": 5256,
+    "validationRows": 2472,
+    "parameters": 8770,
+    "bestEpoch": 73,
+    "seconds": 35.845129880006425,
+    "validation": {
+      "meanAbsoluteLogError": 0.2504916027997452,
+      "coverage80": 0.5359485368314834,
+      "failedChoices": 0,
+      "successfulMeanRegretMs": 1.0088713764059312,
+      "score": 0.10436560331590408
+    }
+  }
+}

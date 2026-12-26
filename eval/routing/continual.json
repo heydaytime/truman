@@ -1,0 +1,898 @@
+{
+  "device": "cuda",
+  "every": 48,
+  "window": 192,
+  "epochs": 25,
+  "shadow": {
+    "line": {
+      "48": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 2.2247197562499945,
+        "p95Ms": 6.490204000000176,
+        "sentBytes": 0,
+        "meanRegretMs": 0.002748489583333106,
+        "within5pct": 0.9958333333333333,
+        "scans": 288
+      },
+      "96": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 2.2334133937499945,
+        "p95Ms": 6.490204000000176,
+        "sentBytes": 0,
+        "meanRegretMs": 0.011442127083333305,
+        "within5pct": 0.9854166666666667,
+        "scans": 276
+      },
+      "144": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 2.2334133937499945,
+        "p95Ms": 6.490204000000176,
+        "sentBytes": 0,
+        "meanRegretMs": 0.011442127083333305,
+        "within5pct": 0.9854166666666667,
+        "scans": 276
+      },
+      "192": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 2.2334133937499945,
+        "p95Ms": 6.490204000000176,
+        "sentBytes": 0,
+        "meanRegretMs": 0.011442127083333305,
+        "within5pct": 0.9854166666666667,
+        "scans": 276
+      },
+      "240": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 2.2334133937499945,
+        "p95Ms": 6.490204000000176,
+        "sentBytes": 0,
+        "meanRegretMs": 0.011442127083333305,
+        "within5pct": 0.9854166666666667,
+        "scans": 276
+      }
+    },
+    "runs": {
+      "tiny-19": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.9323875062499947,
+          "p95Ms": 15.025943999999981,
+          "sentBytes": 0,
+          "meanRegretMs": 1.7104162395833329,
+          "within5pct": 0.73125,
+          "scans": 420
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.525403954166661,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 2.3034326874999995,
+          "within5pct": 0.73125,
+          "scans": 420
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.271829468749991,
+          "p95Ms": 11.628166000000022,
+          "sentBytes": 0,
+          "meanRegretMs": 1.0498582020833296,
+          "within5pct": 0.83125,
+          "scans": 372
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.395996295833327,
+          "p95Ms": 15.308814999999868,
+          "sentBytes": 0,
+          "meanRegretMs": 2.1740250291666654,
+          "within5pct": 0.75625,
+          "scans": 408
+        }
+      },
+      "tiny-37": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.525403954166661,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 2.3034326874999995,
+          "within5pct": 0.73125,
+          "scans": 420
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.562482072916664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.3405108062500024,
+          "within5pct": 0.65625,
+          "scans": 456
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.543455604166664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.321484337500003,
+          "within5pct": 0.68125,
+          "scans": 444
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.0634322104166625,
+          "p95Ms": 21.662998999999985,
+          "sentBytes": 0,
+          "meanRegretMs": 2.841460943750001,
+          "within5pct": 0.70625,
+          "scans": 432
+        }
+      },
+      "tiny-53": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.831859385416663,
+          "p95Ms": 21.662998999999985,
+          "sentBytes": 0,
+          "meanRegretMs": 2.6098881187500016,
+          "within5pct": 0.68125,
+          "scans": 444
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.4503596999999937,
+          "p95Ms": 14.187334000000021,
+          "sentBytes": 0,
+          "meanRegretMs": 1.2283884333333321,
+          "within5pct": 0.75625,
+          "scans": 408
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 2.2977261187499924,
+          "p95Ms": 6.7433159999998225,
+          "sentBytes": 0,
+          "meanRegretMs": 0.07575485208333102,
+          "within5pct": 0.9479166666666666,
+          "scans": 312
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 2.8444480124999942,
+          "p95Ms": 9.127407000000062,
+          "sentBytes": 0,
+          "meanRegretMs": 0.6224767458333329,
+          "within5pct": 0.9125,
+          "scans": 312
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 2.87691233541666,
+          "p95Ms": 9.127407000000062,
+          "sentBytes": 0,
+          "meanRegretMs": 0.6549410687499984,
+          "within5pct": 0.8979166666666667,
+          "scans": 336
+        }
+      },
+      "small-19": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.562482072916664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.3405108062500024,
+          "within5pct": 0.65625,
+          "scans": 456
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.001072997916659,
+          "p95Ms": 14.187334000000021,
+          "sentBytes": 0,
+          "meanRegretMs": 1.7791017312499977,
+          "within5pct": 0.80625,
+          "scans": 384
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 2.8357543749999943,
+          "p95Ms": 9.127407000000062,
+          "sentBytes": 0,
+          "meanRegretMs": 0.6137831083333327,
+          "within5pct": 0.9229166666666667,
+          "scans": 324
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.623145170833331,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.4011739041666695,
+          "within5pct": 0.63125,
+          "scans": 468
+        }
+      },
+      "small-37": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.005427347916663,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 2.783456081250001,
+          "within5pct": 0.70625,
+          "scans": 432
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.543455604166664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.321484337500003,
+          "within5pct": 0.68125,
+          "scans": 444
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.9820465291666594,
+          "p95Ms": 14.187334000000021,
+          "sentBytes": 0,
+          "meanRegretMs": 1.7600752624999978,
+          "within5pct": 0.83125,
+          "scans": 372
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.3354833062499947,
+          "p95Ms": 11.628166000000022,
+          "sentBytes": 0,
+          "meanRegretMs": 1.1135120395833331,
+          "within5pct": 0.83125,
+          "scans": 372
+        }
+      },
+      "small-53": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 2.9129138749999917,
+          "p95Ms": 8.285549999999944,
+          "sentBytes": 0,
+          "meanRegretMs": 0.69094260833333,
+          "within5pct": 0.7958333333333333,
+          "scans": 288
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.623145170833331,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.4011739041666695,
+          "within5pct": 0.63125,
+          "scans": 468
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.986400879166663,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 2.764429612500001,
+          "within5pct": 0.73125,
+          "scans": 420
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 2.2786996499999925,
+          "p95Ms": 6.7433159999998225,
+          "sentBytes": 0,
+          "meanRegretMs": 0.056728383333331085,
+          "within5pct": 0.9729166666666667,
+          "scans": 300
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.986558835416661,
+          "p95Ms": 14.187334000000021,
+          "sentBytes": 0,
+          "meanRegretMs": 1.7645875687499994,
+          "within5pct": 0.8291666666666667,
+          "scans": 372
+        }
+      },
+      "large-19": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.562482072916664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.3405108062500024,
+          "within5pct": 0.65625,
+          "scans": 456
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.3761593229166635,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 2.1541880562500024,
+          "within5pct": 0.68125,
+          "scans": 420
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.02934264583333,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 1.807371379166668,
+          "within5pct": 0.73125,
+          "scans": 420
+        }
+      },
+      "large-37": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.005427347916663,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 2.783456081250001,
+          "within5pct": 0.70625,
+          "scans": 432
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.165315814583331,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 1.943344547916669,
+          "within5pct": 0.68125,
+          "scans": 420
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        }
+      },
+      "large-53": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.623145170833331,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.4011739041666695,
+          "within5pct": 0.63125,
+          "scans": 468
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.999162793749997,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 1.7771915270833354,
+          "within5pct": 0.73125,
+          "scans": 396
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.265165947916662,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 2.043194681250001,
+          "within5pct": 0.65625,
+          "scans": 432
+        }
+      },
+      "xl-19": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.562482072916664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.3405108062500024,
+          "within5pct": 0.65625,
+          "scans": 456
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.603109810416663,
+          "p95Ms": 21.662998999999985,
+          "sentBytes": 0,
+          "meanRegretMs": 2.381138543750001,
+          "within5pct": 0.7729166666666667,
+          "scans": 372
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.562482072916664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.3405108062500024,
+          "within5pct": 0.65625,
+          "scans": 456
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        }
+      },
+      "xl-37": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.206308549999995,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 2.9843372833333337,
+          "within5pct": 0.68125,
+          "scans": 444
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.623145170833331,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.4011739041666695,
+          "within5pct": 0.63125,
+          "scans": 468
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.562482072916664,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.3405108062500024,
+          "within5pct": 0.65625,
+          "scans": 456
+        }
+      },
+      "xl-53": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.182913383333327,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 2.960942116666666,
+          "within5pct": 0.6541666666666667,
+          "scans": 384
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.728635093749998,
+          "p95Ms": 23.622972999999945,
+          "sentBytes": 0,
+          "meanRegretMs": 3.5066638270833366,
+          "within5pct": 0.60625,
+          "scans": 480
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 5.012629210416664,
+          "p95Ms": 21.662998999999985,
+          "sentBytes": 0,
+          "meanRegretMs": 2.790657943750003,
+          "within5pct": 0.63125,
+          "scans": 444
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.713009397916662,
+          "p95Ms": 21.662998999999985,
+          "sentBytes": 0,
+          "meanRegretMs": 2.49103813125,
+          "within5pct": 0.7229166666666667,
+          "scans": 420
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 4.059825891666664,
+          "p95Ms": 17.803161999999986,
+          "sentBytes": 0,
+          "meanRegretMs": 1.8378546250000023,
+          "within5pct": 0.70625,
+          "scans": 408
+        }
+      }
+    }
+  },
+  "stalled": {
+    "line": {
+      "48": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 3.774480164583326,
+        "p95Ms": 7.237852000000032,
+        "sentBytes": 0,
+        "meanRegretMs": 1.5525088979166648,
+        "within5pct": 0.4125,
+        "scans": 0
+      },
+      "96": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 3.774480164583326,
+        "p95Ms": 7.237852000000032,
+        "sentBytes": 0,
+        "meanRegretMs": 1.5525088979166648,
+        "within5pct": 0.4125,
+        "scans": 0
+      },
+      "144": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 3.774480164583326,
+        "p95Ms": 7.237852000000032,
+        "sentBytes": 0,
+        "meanRegretMs": 1.5525088979166648,
+        "within5pct": 0.4125,
+        "scans": 0
+      },
+      "192": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 3.774480164583326,
+        "p95Ms": 7.237852000000032,
+        "sentBytes": 0,
+        "meanRegretMs": 1.5525088979166648,
+        "within5pct": 0.4125,
+        "scans": 0
+      },
+      "240": {
+        "trials": 480,
+        "failed": 0,
+        "meanMs": 3.774480164583326,
+        "p95Ms": 7.237852000000032,
+        "sentBytes": 0,
+        "meanRegretMs": 1.5525088979166648,
+        "within5pct": 0.4125,
+        "scans": 0
+      }
+    },
+    "runs": {
+      "tiny-19": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        }
+      },
+      "tiny-37": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        }
+      },
+      "tiny-53": {
+        "48": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "96": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "144": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "192": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        },
+        "240": {
+          "trials": 480,
+          "failed": 0,
+          "meanMs": 3.774480164583326,
+          "p95Ms": 7.237852000000032,
+          "sentBytes": 0,
+          "meanRegretMs": 1.5525088979166648,
+          "within5pct": 0.4125,
+          "scans": 0
+        }
+      }
+    }
+  }
+}

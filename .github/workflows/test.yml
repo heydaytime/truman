@@ -16,6 +16,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Enable CPU tests for the experimental router
+        run: |
+          python -m pip install "numpy>=2,<3"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+          echo "TRUMAN_TEST_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - run: rustup target add wasm32-unknown-unknown
       - run: rustup component add clippy rustfmt
       - run: npm ci --prefix web

@@ -26,7 +26,7 @@
       font: 16px/1.52 var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
       -webkit-font-smoothing: antialiased;
     }
-    main { max-width: 760px; margin: 0 auto }
+    main { max-width: 760px; width: calc(100% - 32px); margin: 0 auto }
     h1, h2, h3, p, dl, dd, figure, fieldset { margin: 0 }
     h1, h2, h3 { line-height: 1.17; text-wrap: balance }
     h1 { font-size: clamp(31px, 6vw, 46px); letter-spacing: -.047em; margin: 12px 0 }
@@ -261,7 +261,7 @@
       <dt>Round trips</dt>
       <dd>Find the shortest trip through 2–16 points and back to the start. Think city blocks. The sample takes 14 blocks. It has no street maps or traffic data.</dd>
     </dl>
-    <p class="note"><strong>Developers can add their own tasks.</strong> The separate vector search demo finds the closest matches in a list using either the computer’s main processor (CPU) or a compatible graphics processor (GPU).</p>
+    <p class="note"><strong>You can add your own tasks.</strong> These three ship with Truman. The router has no special rule for bills. The separate vector search demo finds the closest matches in a list using either the computer’s main processor (CPU) or a compatible graphics processor (GPU).</p>
   </section>
 
   <section class="reference" aria-labelledby="questions">
@@ -293,6 +293,13 @@
       </div>
     </details>
     <details>
+      <summary>Do my projects need Node.js? Can I use Bun?</summary>
+      <div class="answer">
+        <p>Node.js is one way for your JavaScript app to run Truman. That part of the SDK uses worker threads to run tasks, SQLite to remember results and a child process for the optional PyTorch model. The planner itself is written in Rust. The browser, native apps and Rust services don’t need a Node process to make decisions.</p>
+        <p>Version 24 is the minimum the Node package declares and the version tested in continuous integration. Bun 1.4.4 passed all 120 <a href="eval/routing/README.md#runtime-check">routing tests</a> on the Mac, including practice, saving results and training during use. These tests use the built SDK. Building the package and running other parts of Truman, including the private Box server, still need separate testing before claiming full Bun support.</p>
+      </div>
+    </details>
+    <details>
       <summary>How does Truman pick a place to run?</summary>
       <div class="answer">
         <p>The <strong>router</strong> is the part of Truman that makes the choice. It runs inside the app. It can preview a decision using just the size of the input, an estimate of the work and information about the available machines. A completed task returns its answer along with where it ran and why.</p>
@@ -304,6 +311,10 @@
         <h3>For apps with several ways to do the same job</h3>
         <p>A separate planner can pick the destination, the version of the calculation and how many independent pieces run together. It can use available memory, processor capacity, queue length, expected cost and time limits. The app chooses whether speed, price or keeping work local matters most.</p>
         <p>The developer supplies the different versions and tells Truman which work can be split. Truman can’t turn a regular function into GPU code. It doesn’t measure battery or heat, and its time and price predictions can be wrong.</p>
+        <h3>What can it learn?</h3>
+        <p>An optional experiment gives Truman checked practice jobs and lets it learn from each real result. For a clip library, it might learn to scan a list for three lookups and build an index for 700. It sees the size and number of lookups. It doesn’t need the clip IDs. A normal job runs once, so it never learns exactly how long the other choice would have taken.</p>
+        <p>It can also start with an empty memory and train a neural network as jobs finish. While the new model trains, Truman keeps using the last one it finished. You can let it guess in the background and leave the regular planner in charge. If that planner always uses the same method, the model has no evidence about the other method.</p>
+        <p>The experiment stays off by default. <a href="eval/routing/REPORT.html">See which choices worked on four machines</a> and where the predictions missed.</p>
         <p class="sources">
           <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/router/README.md">Routing rules</a>
           <a href="https://github.com/heydaytime/truman/blob/50cdd099a757b9e172d2fa4df64e762dc5e106ec/crates/router/PLANNER.md">Resource planner</a>
@@ -332,7 +343,7 @@
           <dt>Device only</dt>
           <dd>No task input goes to a server. A customer’s phone never signs up to run jobs for other customers.</dd>
           <dt>Remote task</dt>
-          <dd>The server already has the packaged function. It receives the input for that exact version. If the app hands it a whole invoice list, the whole list goes. If the app sends only totals, it sees only those totals as input.</dd>
+          <dd>The server already has the packaged function. It receives the input for that exact version. If the app sends a whole log, the whole log goes. If the app sends only counts, it sees only those counts as input.</dd>
           <dt>Remote sandbox</dt>
           <dd>The service receives the entire script and the input the app submits. It puts the input in one file, runs the script, returns printed text and discards the scratch files.</dd>
           <dt>Remote Box</dt>
@@ -405,7 +416,8 @@
   </section>
   <footer>
     <span>Truman · Pilot snapshot</span>
-    <a href="https://github.com/heydaytime/truman/tree/50cdd099a757b9e172d2fa4df64e762dc5e106ec">Source code at 50cdd09</a>
+    <a href="https://github.com/heydaytime/truman/tree/50cdd099a757b9e172d2fa4df64e762dc5e106ec">Original pilot source</a>
+    <a href="eval/routing/REPORT.html">Routing study</a>
   </footer>
 </main>
 </body>

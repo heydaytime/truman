@@ -1,0 +1,890 @@
+{
+  "1602": {
+    "test": {
+      "large-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.023657329326925,
+        "within5pct": 0.9302884615384616,
+        "meanRegretMs": 0.49205792932692455,
+        "chosenCoverage80": 0.8360576923076923,
+        "calibrationError": 0.028923033739403425
+      },
+      "large-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.986804213461539,
+        "within5pct": 0.9427884615384615,
+        "meanRegretMs": 0.45520481346153957,
+        "chosenCoverage80": 0.83125,
+        "calibrationError": 0.03262436297483351
+      },
+      "large-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.01418729423077,
+        "within5pct": 0.9375,
+        "meanRegretMs": 0.4825878942307707,
+        "chosenCoverage80": 0.8360576923076923,
+        "calibrationError": 0.028087209689411884
+      },
+      "small-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.01418729423077,
+        "within5pct": 0.9375,
+        "meanRegretMs": 0.4825878942307707,
+        "chosenCoverage80": 0.8336538461538462,
+        "calibrationError": 0.025096854182490726
+      },
+      "small-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.978905149519232,
+        "within5pct": 0.9432692307692307,
+        "meanRegretMs": 0.4473057495192322,
+        "chosenCoverage80": 0.8206730769230769,
+        "calibrationError": 0.030189119539637318
+      },
+      "small-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.997596997596154,
+        "within5pct": 0.9389423076923077,
+        "meanRegretMs": 0.4659975975961537,
+        "chosenCoverage80": 0.8302884615384616,
+        "calibrationError": 0.031208767207432972
+      },
+      "tiny-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.978905149519232,
+        "within5pct": 0.9432692307692307,
+        "meanRegretMs": 0.4473057495192322,
+        "chosenCoverage80": 0.8259615384615384,
+        "calibrationError": 0.026502383107815244
+      },
+      "tiny-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.975125271153847,
+        "within5pct": 0.9466346153846154,
+        "meanRegretMs": 0.44352587115384745,
+        "chosenCoverage80": 0.8278846153846153,
+        "calibrationError": 0.03912266605406274
+      },
+      "tiny-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.97636484423077,
+        "within5pct": 0.9451923076923077,
+        "meanRegretMs": 0.4447654442307705,
+        "chosenCoverage80": 0.8408653846153846,
+        "calibrationError": 0.028871409108994207
+      },
+      "xl-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.00380127548077,
+        "within5pct": 0.9355769230769231,
+        "meanRegretMs": 0.47220187548077036,
+        "chosenCoverage80": 0.8177884615384615,
+        "calibrationError": 0.023269011611546746
+      },
+      "xl-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.014018203846155,
+        "within5pct": 0.9370192307692308,
+        "meanRegretMs": 0.4824188038461554,
+        "chosenCoverage80": 0.8317307692307693,
+        "calibrationError": 0.03213215301646442
+      },
+      "xl-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.023657329326925,
+        "within5pct": 0.9302884615384616,
+        "meanRegretMs": 0.49205792932692455,
+        "chosenCoverage80": 0.83125,
+        "calibrationError": 0.031749780362463065
+      }
+    },
+    "unseen": {
+      "large-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.9214064921875,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.059211018229164,
+        "chosenCoverage80": 0.65625,
+        "calibrationError": 0.06275086435873231
+      },
+      "large-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.320388457465283,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.4581929835069467,
+        "chosenCoverage80": 0.6519097222222222,
+        "calibrationError": 0.0778335463741952
+      },
+      "large-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.4071963350694485,
+        "within5pct": 0.8914930555555556,
+        "meanRegretMs": 1.5450008611111126,
+        "chosenCoverage80": 0.6909722222222222,
+        "calibrationError": 0.07286575805903109
+      },
+      "small-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.6927083333333334,
+        "calibrationError": 0.06146545166203258
+      },
+      "small-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.318004324652783,
+        "within5pct": 0.8845486111111112,
+        "meanRegretMs": 1.4558088506944469,
+        "chosenCoverage80": 0.7092013888888888,
+        "calibrationError": 0.056579822234177554
+      },
+      "small-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.855779186631944,
+        "within5pct": 0.8845486111111112,
+        "meanRegretMs": 0.993583712673607,
+        "chosenCoverage80": 0.6840277777777778,
+        "calibrationError": 0.062387753285777184
+      },
+      "tiny-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3818726753472275,
+        "within5pct": 0.8776041666666666,
+        "meanRegretMs": 1.5196772013888906,
+        "chosenCoverage80": 0.6440972222222222,
+        "calibrationError": 0.035259915897719034
+      },
+      "tiny-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.380490650173616,
+        "within5pct": 0.890625,
+        "meanRegretMs": 1.5182951762152797,
+        "chosenCoverage80": 0.6875,
+        "calibrationError": 0.05071542088579878
+      },
+      "tiny-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.6762152777777778,
+        "calibrationError": 0.04636294504082093
+      },
+      "xl-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.305388394965282,
+        "within5pct": 0.8836805555555556,
+        "meanRegretMs": 1.4431929210069456,
+        "chosenCoverage80": 0.7204861111111112,
+        "calibrationError": 0.06790235406221318
+      },
+      "xl-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.473932655381947,
+        "within5pct": 0.8897569444444444,
+        "meanRegretMs": 1.611737181423611,
+        "chosenCoverage80": 0.6857638888888888,
+        "calibrationError": 0.06612114604807687
+      },
+      "xl-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.940969331597221,
+        "within5pct": 0.8888888888888888,
+        "meanRegretMs": 1.0787738576388852,
+        "chosenCoverage80": 0.65625,
+        "calibrationError": 0.07347614411784228
+      }
+    }
+  },
+  "3204": {
+    "test": {
+      "large-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.986791682692309,
+        "within5pct": 0.9466346153846154,
+        "meanRegretMs": 0.455192282692309,
+        "chosenCoverage80": 0.8298076923076924,
+        "calibrationError": 0.038242346377068095
+      },
+      "large-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8298076923076924,
+        "calibrationError": 0.04084626411030583
+      },
+      "large-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.975441486538463,
+        "within5pct": 0.948076923076923,
+        "meanRegretMs": 0.443842086538463,
+        "chosenCoverage80": 0.833173076923077,
+        "calibrationError": 0.04206340543231361
+      },
+      "small-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.989919497115385,
+        "within5pct": 0.9442307692307692,
+        "meanRegretMs": 0.4583200971153857,
+        "chosenCoverage80": 0.8163461538461538,
+        "calibrationError": 0.03358505983336937
+      },
+      "small-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.990448412019231,
+        "within5pct": 0.9432692307692307,
+        "meanRegretMs": 0.4588490120192317,
+        "chosenCoverage80": 0.8168269230769231,
+        "calibrationError": 0.036010168996495076
+      },
+      "small-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.991222651442309,
+        "within5pct": 0.9423076923076923,
+        "meanRegretMs": 0.4596232514423087,
+        "chosenCoverage80": 0.8052884615384616,
+        "calibrationError": 0.030620002131805497
+      },
+      "tiny-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.979074239903847,
+        "within5pct": 0.94375,
+        "meanRegretMs": 0.4474748399038475,
+        "chosenCoverage80": 0.8216346153846154,
+        "calibrationError": 0.032444400265170356
+      },
+      "tiny-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.010722270192309,
+        "within5pct": 0.9394230769230769,
+        "meanRegretMs": 0.4791228701923091,
+        "chosenCoverage80": 0.8317307692307693,
+        "calibrationError": 0.029396573167653664
+      },
+      "tiny-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.977388442788462,
+        "within5pct": 0.9456730769230769,
+        "meanRegretMs": 0.44578904278846315,
+        "chosenCoverage80": 0.8182692307692307,
+        "calibrationError": 0.03341716976884541
+      },
+      "xl-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8341346153846154,
+        "calibrationError": 0.04442310762104972
+      },
+      "xl-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.833173076923077,
+        "calibrationError": 0.04337794476508054
+      },
+      "xl-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.005235673076925,
+        "within5pct": 0.9423076923076923,
+        "meanRegretMs": 0.4736362730769246,
+        "chosenCoverage80": 0.8283653846153847,
+        "calibrationError": 0.03820578988015789
+      }
+    },
+    "unseen": {
+      "large-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.7005208333333334,
+        "calibrationError": 0.07097477844435732
+      },
+      "large-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.316001788194449,
+        "within5pct": 0.890625,
+        "meanRegretMs": 1.4538063142361128,
+        "chosenCoverage80": 0.6753472222222222,
+        "calibrationError": 0.08913636469635794
+      },
+      "large-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.021480944444447,
+        "within5pct": 0.8888888888888888,
+        "meanRegretMs": 1.1592854704861102,
+        "chosenCoverage80": 0.6909722222222222,
+        "calibrationError": 0.07939272881286719
+      },
+      "small-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.37955242100695,
+        "within5pct": 0.8845486111111112,
+        "meanRegretMs": 1.5173569470486132,
+        "chosenCoverage80": 0.7135416666666666,
+        "calibrationError": 0.05605616972287897
+      },
+      "small-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.014499631076387,
+        "within5pct": 0.8810763888888888,
+        "meanRegretMs": 1.1523041571180515,
+        "chosenCoverage80": 0.7118055555555556,
+        "calibrationError": 0.07247796229742838
+      },
+      "small-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.946607575520831,
+        "within5pct": 0.8862847222222222,
+        "meanRegretMs": 1.084412101562495,
+        "chosenCoverage80": 0.6927083333333334,
+        "calibrationError": 0.06921233632797315
+      },
+      "tiny-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.6883680555555556,
+        "calibrationError": 0.05962083457222875
+      },
+      "tiny-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.37831111024306,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.5161156362847243,
+        "chosenCoverage80": 0.6805555555555556,
+        "calibrationError": 0.05455067161318384
+      },
+      "tiny-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.348540319444449,
+        "within5pct": 0.8923611111111112,
+        "meanRegretMs": 1.486344845486113,
+        "chosenCoverage80": 0.6744791666666666,
+        "calibrationError": 0.06605805600229453
+      },
+      "xl-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.368713193576394,
+        "within5pct": 0.8862847222222222,
+        "meanRegretMs": 1.5065177196180572,
+        "chosenCoverage80": 0.7152777777777778,
+        "calibrationError": 0.07357037569748892
+      },
+      "xl-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.016840618055557,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.154645144097221,
+        "chosenCoverage80": 0.6979166666666666,
+        "calibrationError": 0.07154603733133452
+      },
+      "xl-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.980354567708335,
+        "within5pct": 0.8897569444444444,
+        "meanRegretMs": 1.1181590937499981,
+        "chosenCoverage80": 0.7100694444444444,
+        "calibrationError": 0.08425801276130712
+      }
+    }
+  },
+  "6408": {
+    "test": {
+      "large-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.975441486538463,
+        "within5pct": 0.948076923076923,
+        "meanRegretMs": 0.443842086538463,
+        "chosenCoverage80": 0.825,
+        "calibrationError": 0.033493638978249744
+      },
+      "large-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8235576923076923,
+        "calibrationError": 0.03291602003195762
+      },
+      "large-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973829357692309,
+        "within5pct": 0.9461538461538461,
+        "meanRegretMs": 0.44222995769230883,
+        "chosenCoverage80": 0.8346153846153846,
+        "calibrationError": 0.03785603335738382
+      },
+      "small-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8091346153846154,
+        "calibrationError": 0.03158758743434187
+      },
+      "small-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.971151150961539,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.43955175096153953,
+        "chosenCoverage80": 0.8326923076923077,
+        "calibrationError": 0.03577403684973231
+      },
+      "small-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.97729438173077,
+        "within5pct": 0.9442307692307692,
+        "meanRegretMs": 0.44569498173077043,
+        "chosenCoverage80": 0.825,
+        "calibrationError": 0.025050661775005336
+      },
+      "tiny-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.975441486538463,
+        "within5pct": 0.948076923076923,
+        "meanRegretMs": 0.443842086538463,
+        "chosenCoverage80": 0.8206730769230769,
+        "calibrationError": 0.04063233062504308
+      },
+      "tiny-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.975441486538463,
+        "within5pct": 0.948076923076923,
+        "meanRegretMs": 0.443842086538463,
+        "chosenCoverage80": 0.8110576923076923,
+        "calibrationError": 0.03279638676708106
+      },
+      "tiny-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8163461538461538,
+        "calibrationError": 0.032344165916933156
+      },
+      "xl-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8225961538461538,
+        "calibrationError": 0.039878221670303124
+      },
+      "xl-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8283653846153847,
+        "calibrationError": 0.037025356717768715
+      },
+      "xl-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8225961538461538,
+        "calibrationError": 0.038222669277233494
+      }
+    },
+    "unseen": {
+      "large-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.462682715277783,
+        "within5pct": 0.8819444444444444,
+        "meanRegretMs": 1.6004872413194469,
+        "chosenCoverage80": 0.6736111111111112,
+        "calibrationError": 0.057570546155364805
+      },
+      "large-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.282333092881949,
+        "within5pct": 0.8836805555555556,
+        "meanRegretMs": 1.4201376189236123,
+        "chosenCoverage80": 0.7048611111111112,
+        "calibrationError": 0.06345099740345726
+      },
+      "large-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.29097668229167,
+        "within5pct": 0.8828125,
+        "meanRegretMs": 1.4287812083333338,
+        "chosenCoverage80": 0.7326388888888888,
+        "calibrationError": 0.06805706148487192
+      },
+      "small-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.449690177083336,
+        "within5pct": 0.8810763888888888,
+        "meanRegretMs": 1.5874947031249993,
+        "chosenCoverage80": 0.6744791666666666,
+        "calibrationError": 0.05150071236319693
+      },
+      "small-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.439837669270837,
+        "within5pct": 0.8897569444444444,
+        "meanRegretMs": 1.5776421953125004,
+        "chosenCoverage80": 0.7317708333333334,
+        "calibrationError": 0.05827833956114973
+      },
+      "small-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.378702402777783,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.5165069288194468,
+        "chosenCoverage80": 0.7022569444444444,
+        "calibrationError": 0.052996012376142355
+      },
+      "tiny-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.001072559027778,
+        "within5pct": 0.8784722222222222,
+        "meanRegretMs": 1.1388770850694412,
+        "chosenCoverage80": 0.6727430555555556,
+        "calibrationError": 0.06393600185139753
+      },
+      "tiny-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.848744471354168,
+        "within5pct": 0.8828125,
+        "meanRegretMs": 0.9865489973958318,
+        "chosenCoverage80": 0.7178819444444444,
+        "calibrationError": 0.04993063368343656
+      },
+      "tiny-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.379476439236116,
+        "within5pct": 0.8845486111111112,
+        "meanRegretMs": 1.5172809652777797,
+        "chosenCoverage80": 0.6909722222222222,
+        "calibrationError": 0.06111817763582128
+      },
+      "xl-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.341163508680561,
+        "within5pct": 0.8862847222222222,
+        "meanRegretMs": 1.4789680347222243,
+        "chosenCoverage80": 0.7274305555555556,
+        "calibrationError": 0.0695912391444739
+      },
+      "xl-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.454091717013894,
+        "within5pct": 0.8828125,
+        "meanRegretMs": 1.5918962430555572,
+        "chosenCoverage80": 0.7092013888888888,
+        "calibrationError": 0.057665897563434446
+      },
+      "xl-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.6796875,
+        "calibrationError": 0.057792577063890724
+      }
+    }
+  },
+  "7564": {
+    "test": {
+      "large-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.833173076923077,
+        "calibrationError": 0.03739939130294295
+      },
+      "large-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.975441486538463,
+        "within5pct": 0.948076923076923,
+        "meanRegretMs": 0.443842086538463,
+        "chosenCoverage80": 0.8076923076923077,
+        "calibrationError": 0.03328585781128215
+      },
+      "large-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8307692307692308,
+        "calibrationError": 0.030967660542303065
+      },
+      "small-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.80625,
+        "calibrationError": 0.037605822392612585
+      },
+      "small-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.80625,
+        "calibrationError": 0.032367570022441276
+      },
+      "small-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.7903846153846154,
+        "calibrationError": 0.02666583972324651
+      },
+      "tiny-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.98054190048077,
+        "within5pct": 0.9432692307692307,
+        "meanRegretMs": 0.44894250048076983,
+        "chosenCoverage80": 0.8274038461538461,
+        "calibrationError": 0.02213668549380601
+      },
+      "tiny-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.981672836057694,
+        "within5pct": 0.9466346153846154,
+        "meanRegretMs": 0.4500734360576935,
+        "chosenCoverage80": 0.8177884615384615,
+        "calibrationError": 0.027307807598586042
+      },
+      "tiny-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8269230769230769,
+        "calibrationError": 0.02728700988355486
+      },
+      "xl-19": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8240384615384615,
+        "calibrationError": 0.032477228507584305
+      },
+      "xl-37": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.974478936057693,
+        "within5pct": 0.9461538461538461,
+        "meanRegretMs": 0.44287953605769353,
+        "chosenCoverage80": 0.8274038461538461,
+        "calibrationError": 0.026448740838440343
+      },
+      "xl-53": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.973661628365385,
+        "within5pct": 0.9485576923076923,
+        "meanRegretMs": 0.44206222836538595,
+        "chosenCoverage80": 0.8399038461538462,
+        "calibrationError": 0.0327933433212537
+      }
+    },
+    "unseen": {
+      "large-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.373164675347227,
+        "within5pct": 0.8914930555555556,
+        "meanRegretMs": 1.5109692013888907,
+        "chosenCoverage80": 0.7118055555555556,
+        "calibrationError": 0.06836256595946588
+      },
+      "large-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.493321412326393,
+        "within5pct": 0.8828125,
+        "meanRegretMs": 1.6311259383680576,
+        "chosenCoverage80": 0.6545138888888888,
+        "calibrationError": 0.05705347455031535
+      },
+      "large-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.7135416666666666,
+        "calibrationError": 0.07547681388265798
+      },
+      "small-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.406528872395837,
+        "within5pct": 0.8923611111111112,
+        "meanRegretMs": 1.5443333984375014,
+        "chosenCoverage80": 0.7039930555555556,
+        "calibrationError": 0.06509630873921615
+      },
+      "small-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.406528872395837,
+        "within5pct": 0.8923611111111112,
+        "meanRegretMs": 1.5443333984375014,
+        "chosenCoverage80": 0.7135416666666666,
+        "calibrationError": 0.06853826216547362
+      },
+      "small-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.7100694444444444,
+        "calibrationError": 0.0578303635793945
+      },
+      "tiny-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.848761421875001,
+        "within5pct": 0.8828125,
+        "meanRegretMs": 0.9865659479166653,
+        "chosenCoverage80": 0.7465277777777778,
+        "calibrationError": 0.05508874286798126
+      },
+      "tiny-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.841930211805557,
+        "within5pct": 0.8897569444444444,
+        "meanRegretMs": 0.9797347378472201,
+        "chosenCoverage80": 0.7282986111111112,
+        "calibrationError": 0.05643447241241818
+      },
+      "tiny-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.379843085069449,
+        "within5pct": 0.8845486111111112,
+        "meanRegretMs": 1.517647611111113,
+        "chosenCoverage80": 0.6649305555555556,
+        "calibrationError": 0.049272731612048044
+      },
+      "xl-19": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.6649305555555556,
+        "calibrationError": 0.07224124797952089
+      },
+      "xl-37": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 5.861762019097223,
+        "within5pct": 0.8880208333333334,
+        "meanRegretMs": 0.9995665451388867,
+        "chosenCoverage80": 0.7161458333333334,
+        "calibrationError": 0.07000024566735305
+      },
+      "xl-53": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.3783770104166715,
+        "within5pct": 0.8854166666666666,
+        "meanRegretMs": 1.516181536458335,
+        "chosenCoverage80": 0.6875,
+        "calibrationError": 0.07085171962073354
+      }
+    }
+  }
+}

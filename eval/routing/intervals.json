@@ -1,0 +1,114 @@
+{
+  "val": {
+    "sessions": 16,
+    "successes": 1440,
+    "failures": 0,
+    "single": 0,
+    "fixed": {
+      "coverage": 0.7722222222222223,
+      "meanLogRadius": 0.3231256896699564,
+      "meanIntervalScore": 1.3455689288135486
+    },
+    "adjusted": {
+      "coverage": 0.8618055555555556,
+      "meanLogRadius": 0.40702846744773447,
+      "meanIntervalScore": 1.2238395524011487
+    }
+  },
+  "test": {
+    "sessions": 16,
+    "successes": 2080,
+    "failures": 0,
+    "single": 0,
+    "fixed": {
+      "coverage": 0.8225961538461538,
+      "meanLogRadius": 0.3098642459873503,
+      "meanIntervalScore": 1.1335238399064262
+    },
+    "adjusted": {
+      "coverage": 0.8865384615384615,
+      "meanLogRadius": 0.3774988613719663,
+      "meanIntervalScore": 1.0896607502817788
+    }
+  },
+  "unseen": {
+    "sessions": 12,
+    "successes": 1152,
+    "failures": 0,
+    "single": 0,
+    "fixed": {
+      "coverage": 0.6458333333333334,
+      "meanLogRadius": 0.3920161776258718,
+      "meanIntervalScore": 2.26284967105463
+    },
+    "adjusted": {
+      "coverage": 0.7907986111111112,
+      "meanLogRadius": 0.5581620109592056,
+      "meanIntervalScore": 1.8334439824720137
+    }
+  },
+  "stress": {
+    "sessions": 4,
+    "successes": 323,
+    "failures": 13,
+    "single": 48,
+    "fixed": {
+      "coverage": 0.628482972136223,
+      "meanLogRadius": 0.3951601588323161,
+      "meanIntervalScore": 4.0424023534044204
+    },
+    "adjusted": {
+      "coverage": 0.6811145510835913,
+      "meanLogRadius": 0.6072963817425328,
+      "meanIntervalScore": 3.8709189222188582
+    }
+  },
+  "cloud": {
+    "sessions": 1,
+    "successes": 48,
+    "failures": 0,
+    "single": 0,
+    "fixed": {
+      "coverage": 0.7291666666666666,
+      "meanLogRadius": 0.2567076279694713,
+      "meanIntervalScore": 1.2746882203490248
+    },
+    "adjusted": {
+      "coverage": 0.8333333333333334,
+      "meanLogRadius": 0.32545762796947125,
+      "meanIntervalScore": 1.3080140530156827
+    }
+  },
+  "clips": {
+    "sessions": 4,
+    "successes": 384,
+    "failures": 0,
+    "single": 0,
+    "fixed": {
+      "coverage": 0.6927083333333334,
+      "meanLogRadius": 0.7980779629909213,
+      "meanIntervalScore": 3.7254872226542948
+    },
+    "adjusted": {
+      "coverage": 0.8307291666666666,
+      "meanLogRadius": 0.9393800463242544,
+      "meanIntervalScore": 3.3253983441780015
+    }
+  },
+  "shift": {
+    "sessions": 4,
+    "successes": 807,
+    "failures": 33,
+    "single": 120,
+    "fixed": {
+      "coverage": 0.5489467162329615,
+      "meanLogRadius": 0.39224202482873505,
+      "meanIntervalScore": 4.336267115024738
+    },
+    "adjusted": {
+      "coverage": 0.6951672862453532,
+      "meanLogRadius": 0.7414365725362936,
+      "meanIntervalScore": 3.6924399400015284
+    }
+  }
+}

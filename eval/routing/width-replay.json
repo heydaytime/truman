@@ -1,0 +1,889 @@
+{
+  "selected": {
+    "compact": "pooled-19",
+    "large": "large-53",
+    "small": "small-37",
+    "tiny": "tiny-37",
+    "xl": "xl-53",
+    "deep": "xl-53"
+  },
+  "test": {
+    "controls": {
+      "cpu": {
+        "trials": 672,
+        "failed": 0,
+        "meanMs": 16.362379331845236,
+        "p95Ms": 57.508887,
+        "sentBytes": 0,
+        "meanRegretMs": 10.367885308035714,
+        "within5pct": 0.6845238095238095
+      },
+      "gpu": {
+        "trials": 672,
+        "failed": 0,
+        "meanMs": 21.575556595238094,
+        "p95Ms": 81.27675199999999,
+        "sentBytes": 0,
+        "meanRegretMs": 15.581062571428571,
+        "within5pct": 0.32142857142857145
+      },
+      "loopback": {
+        "trials": 352,
+        "failed": 0,
+        "meanMs": 3.0690809886363666,
+        "p95Ms": 9.665125000000216,
+        "sentBytes": 2666352,
+        "meanRegretMs": 0.6602897869318242,
+        "within5pct": 0.20738636363636365
+      },
+      "widestLocal": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 7.716781364903843,
+        "p95Ms": 31.82031300000017,
+        "sentBytes": 0,
+        "meanRegretMs": 2.185181964903843,
+        "within5pct": 0.7836538461538461
+      },
+      "widestRemote": {
+        "trials": 1408,
+        "failed": 0,
+        "meanMs": 9.731154122869327,
+        "p95Ms": 26.93661199999997,
+        "sentBytes": 10665408,
+        "meanRegretMs": 4.420481702414782,
+        "within5pct": 0.23579545454545456
+      },
+      "static": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 6.171996974038463,
+        "p95Ms": 20.433782999999494,
+        "sentBytes": 424256,
+        "meanRegretMs": 0.6403975740384629,
+        "within5pct": 0.8673076923076923
+      },
+      "firstLocal": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 7.486845711538458,
+        "p95Ms": 28.970424999999523,
+        "sentBytes": 0,
+        "meanRegretMs": 1.9552463115384586,
+        "within5pct": 0.7836538461538461
+      },
+      "firstRemote": {
+        "trials": 1408,
+        "failed": 0,
+        "meanMs": 9.731154122869327,
+        "p95Ms": 26.93661199999997,
+        "sentBytes": 10665408,
+        "meanRegretMs": 4.420481702414782,
+        "within5pct": 0.23579545454545456
+      },
+      "observedAuto": {
+        "trials": 1408,
+        "failed": 0,
+        "meanMs": 6.074167211647711,
+        "p95Ms": 16.70452000000023,
+        "sentBytes": 506336,
+        "meanRegretMs": null,
+        "within5pct": null
+      },
+      "oracle": {
+        "trials": 2080,
+        "failed": 0,
+        "meanMs": 5.5315994,
+        "p95Ms": 17.560569999999643,
+        "sentBytes": 1165770,
+        "meanRegretMs": 0.0,
+        "within5pct": 1.0
+      }
+    },
+    "models": {
+      "pooled-53-v1": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 6.038389975000001,
+              "p95Ms": 21.671898000000056,
+              "sentBytes": 429703,
+              "meanRegretMs": 0.5067905750000015,
+              "within5pct": 0.9466346153846154
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.8310096153846154,
+          "chosenCoverage80": 0.8225961538461538,
+          "brier": 0.12976155867964845,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.053340998406593614
+        }
+      },
+      "large-53": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 5.973661628365385,
+              "p95Ms": 20.433782999999494,
+              "sentBytes": 424256,
+              "meanRegretMs": 0.44206222836538595,
+              "within5pct": 0.9485576923076923
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.8329326923076923,
+          "chosenCoverage80": 0.8307692307692308,
+          "brier": 0.11795080597935369,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.030967654554475983
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 6.002016875480773,
+              "p95Ms": 22.24999200000002,
+              "sentBytes": 402843,
+              "meanRegretMs": 0.4704174754807723,
+              "within5pct": 0.9423076923076923
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.8050480769230769,
+          "chosenCoverage80": 0.8461538461538461,
+          "brier": 0.1225575987849482,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.017722713061697183
+        }
+      },
+      "pooled-19": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 6.0487271870192325,
+              "p95Ms": 21.671898000000056,
+              "sentBytes": 452985,
+              "meanRegretMs": 0.5171277870192321,
+              "within5pct": 0.9360576923076923
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.7814903846153847,
+          "chosenCoverage80": 0.7875,
+          "brier": 0.1306789674643989,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.025170806164924914
+        }
+      },
+      "small-37": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 5.973661628365385,
+              "p95Ms": 20.433782999999494,
+              "sentBytes": 424256,
+              "meanRegretMs": 0.44206222836538595,
+              "within5pct": 0.9485576923076923
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.8009615384615385,
+          "chosenCoverage80": 0.80625,
+          "brier": 0.11898530454913067,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.03236756815092453
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 6.023600720192311,
+              "p95Ms": 22.24999200000002,
+              "sentBytes": 399774,
+              "meanRegretMs": 0.49200132019231113,
+              "within5pct": 0.9442307692307692
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.7838942307692308,
+          "chosenCoverage80": 0.8197115384615384,
+          "brier": 0.12175174522730438,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.02799375221052139
+        }
+      },
+      "tiny-37": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 5.981672836057694,
+              "p95Ms": 20.433782999999494,
+              "sentBytes": 425411,
+              "meanRegretMs": 0.4500734360576935,
+              "within5pct": 0.9466346153846154
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.803125,
+          "chosenCoverage80": 0.8177884615384615,
+          "brier": 0.11743995219681991,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.027307807628432833
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 6.027974609134618,
+              "p95Ms": 22.24999200000002,
+              "sentBytes": 392671,
+              "meanRegretMs": 0.4963752091346183,
+              "within5pct": 0.9432692307692307
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.7879807692307692,
+          "chosenCoverage80": 0.8125,
+          "brier": 0.12315736158147063,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.027361093070451495
+        }
+      },
+      "xl-53": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 5.973661628365385,
+              "p95Ms": 20.433782999999494,
+              "sentBytes": 424256,
+              "meanRegretMs": 0.44206222836538595,
+              "within5pct": 0.9485576923076923
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.8463942307692308,
+          "chosenCoverage80": 0.8399038461538462,
+          "brier": 0.11687772687209096,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.03279334303705097
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 2080,
+              "failed": 0,
+              "meanMs": 6.025901150480772,
+              "p95Ms": 22.42193700000007,
+              "sentBytes": 352081,
+              "meanRegretMs": 0.4943017504807722,
+              "within5pct": 0.9408653846153846
+            }
+          },
+          "coverageTrials": 4160,
+          "chosenCoverageTrials": 2080,
+          "coverage80": 0.8307692307692308,
+          "chosenCoverage80": 0.8586538461538461,
+          "brier": 0.12201051701898175,
+          "confidenceTrials": 2080,
+          "calibrationError": 0.01567442614457614
+        }
+      }
+    }
+  },
+  "unseen": {
+    "controls": {
+      "loopback": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 2.017690378472233,
+        "p95Ms": 5.546833000000106,
+        "sentBytes": 2644488,
+        "meanRegretMs": 0.42925942361112646,
+        "within5pct": 0.14583333333333334
+      },
+      "widestLocal": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.6454685876736015,
+        "p95Ms": 27.433155999999144,
+        "sentBytes": 0,
+        "meanRegretMs": 1.783273113715265,
+        "within5pct": 0.8012152777777778
+      },
+      "widestRemote": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 11.426013649305558,
+        "p95Ms": 39.034231999999975,
+        "sentBytes": 10577952,
+        "meanRegretMs": 6.5638181753472225,
+        "within5pct": 0.22916666666666666
+      },
+      "static": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.4483874921875035,
+        "p95Ms": 18.429156000000148,
+        "sentBytes": 100656,
+        "meanRegretMs": 1.5861920182291667,
+        "within5pct": 0.8758680555555556
+      },
+      "firstLocal": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.6454685876736015,
+        "p95Ms": 27.433155999999144,
+        "sentBytes": 0,
+        "meanRegretMs": 1.783273113715265,
+        "within5pct": 0.8012152777777778
+      },
+      "firstRemote": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 11.426013649305558,
+        "p95Ms": 39.034231999999975,
+        "sentBytes": 10577952,
+        "meanRegretMs": 6.5638181753472225,
+        "within5pct": 0.22916666666666666
+      },
+      "observedAuto": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 6.204825315104152,
+        "p95Ms": 17.094156999999996,
+        "sentBytes": 303095,
+        "meanRegretMs": null,
+        "within5pct": null
+      },
+      "oracle": {
+        "trials": 1152,
+        "failed": 0,
+        "meanMs": 4.862195473958336,
+        "p95Ms": 14.191343999999845,
+        "sentBytes": 2203636,
+        "meanRegretMs": 0.0,
+        "within5pct": 1.0
+      }
+    },
+    "models": {
+      "pooled-53-v1": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.4524902144097265,
+              "p95Ms": 18.482571000000007,
+              "sentBytes": 129872,
+              "meanRegretMs": 1.5902947404513905,
+              "within5pct": 0.8723958333333334
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.6605902777777778,
+          "chosenCoverage80": 0.6458333333333334,
+          "brier": 0.22480283420871114,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.05340341721764869
+        }
+      },
+      "large-53": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.3783770104166715,
+              "p95Ms": 18.429156000000148,
+              "sentBytes": 146244,
+              "meanRegretMs": 1.516181536458335,
+              "within5pct": 0.8854166666666666
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.7217881944444444,
+          "chosenCoverage80": 0.7135416666666666,
+          "brier": 0.21900047967570557,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.07547681729624596
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.424602779513894,
+              "p95Ms": 17.14743499999986,
+              "sentBytes": 185441,
+              "meanRegretMs": 1.562407305555557,
+              "within5pct": 0.8550347222222222
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.6401909722222222,
+          "chosenCoverage80": 0.6961805555555556,
+          "brier": 0.23648126953490778,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.048385625308420846
+        }
+      },
+      "pooled-19": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.384027478298616,
+              "p95Ms": 18.429156000000148,
+              "sentBytes": 158857,
+              "meanRegretMs": 1.52183200434028,
+              "within5pct": 0.8758680555555556
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.6705729166666666,
+          "chosenCoverage80": 0.6953125,
+          "brier": 0.2252996239675096,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.05886125109261937
+        }
+      },
+      "small-37": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.406528872395837,
+              "p95Ms": 17.491211999999905,
+              "sentBytes": 157644,
+              "meanRegretMs": 1.5443333984375014,
+              "within5pct": 0.8923611111111112
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.7126736111111112,
+          "chosenCoverage80": 0.7135416666666666,
+          "brier": 0.21297427936617871,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.06853826234819135
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.255828734374992,
+              "p95Ms": 17.826286999999866,
+              "sentBytes": 388605,
+              "meanRegretMs": 1.3936332604166564,
+              "within5pct": 0.8454861111111112
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.7013888888888888,
+          "chosenCoverage80": 0.7708333333333334,
+          "brier": 0.24758343887079512,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.05946319229110627
+        }
+      },
+      "tiny-37": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 5.841930211805557,
+              "p95Ms": 18.400249000000258,
+              "sentBytes": 150702,
+              "meanRegretMs": 0.9797347378472201,
+              "within5pct": 0.8897569444444444
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.7122395833333334,
+          "chosenCoverage80": 0.7282986111111112,
+          "brier": 0.21624656352985436,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.056434468135900806
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.1123106249999966,
+              "p95Ms": 16.75397200000043,
+              "sentBytes": 570252,
+              "meanRegretMs": 1.250115151041661,
+              "within5pct": 0.8602430555555556
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.7144097222222222,
+          "chosenCoverage80": 0.7699652777777778,
+          "brier": 0.2438463100136141,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.047185136466628516
+        }
+      },
+      "xl-53": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.3783770104166715,
+              "p95Ms": 18.429156000000148,
+              "sentBytes": 146244,
+              "meanRegretMs": 1.516181536458335,
+              "within5pct": 0.8854166666666666
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.7170138888888888,
+          "chosenCoverage80": 0.6875,
+          "brier": 0.21662059133239625,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.07085171916756082
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 1152,
+              "failed": 0,
+              "meanMs": 6.355353749999998,
+              "p95Ms": 17.01667599999996,
+              "sentBytes": 172278,
+              "meanRegretMs": 1.493158276041662,
+              "within5pct": 0.8836805555555556
+            }
+          },
+          "coverageTrials": 2304,
+          "chosenCoverageTrials": 1152,
+          "coverage80": 0.6783854166666666,
+          "chosenCoverage80": 0.7178819444444444,
+          "brier": 0.19733238525302943,
+          "confidenceTrials": 1152,
+          "calibrationError": 0.025130022353786762
+        }
+      }
+    }
+  },
+  "wtest": {
+    "controls": {
+      "loopback": {
+        "trials": 72,
+        "failed": 0,
+        "meanMs": 8.281736722222217,
+        "p95Ms": 23.64137500000004,
+        "sentBytes": 159168,
+        "meanRegretMs": 6.042985583333348,
+        "within5pct": 0.0
+      },
+      "widestLocal": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 11.431766496527791,
+        "p95Ms": 48.612787000000026,
+        "sentBytes": 0,
+        "meanRegretMs": 4.691360513888928,
+        "within5pct": 0.4305555555555556
+      },
+      "widestRemote": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 15.650674826388881,
+        "p95Ms": 72.75608300000022,
+        "sentBytes": 636672,
+        "meanRegretMs": 8.91026884375002,
+        "within5pct": 0.22916666666666666
+      },
+      "static": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 29.402635211805528,
+        "p95Ms": 129.01341799999864,
+        "sentBytes": 0,
+        "meanRegretMs": 22.662229229166662,
+        "within5pct": 0.010416666666666666
+      },
+      "firstLocal": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 29.402635211805528,
+        "p95Ms": 129.01341799999864,
+        "sentBytes": 0,
+        "meanRegretMs": 22.662229229166662,
+        "within5pct": 0.010416666666666666
+      },
+      "firstRemote": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 42.07352748958329,
+        "p95Ms": 111.39902200000142,
+        "sentBytes": 636672,
+        "meanRegretMs": 35.33312150694442,
+        "within5pct": 0.0
+      },
+      "oracle": {
+        "trials": 288,
+        "failed": 0,
+        "meanMs": 6.740405982638862,
+        "p95Ms": 19.89948900000013,
+        "sentBytes": 280469,
+        "meanRegretMs": 0.0,
+        "within5pct": 1.0
+      }
+    },
+    "models": {
+      "pooled-53-v1": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 8.947741298611108,
+              "p95Ms": 22.72929899999872,
+              "sentBytes": 247859,
+              "meanRegretMs": 2.2073353159722457,
+              "within5pct": 0.6527777777777778
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.6114583333333333,
+          "chosenCoverage80": 0.7881944444444444,
+          "brier": 0.6266065072518977,
+          "confidenceTrials": 288,
+          "calibrationError": 0.20444716859815848
+        }
+      },
+      "large-53": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.480821583333357,
+              "p95Ms": 24.593079000000216,
+              "sentBytes": 282054,
+              "meanRegretMs": 2.740415600694495,
+              "within5pct": 0.6076388888888888
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8541666666666666,
+          "chosenCoverage80": 0.8159722222222222,
+          "brier": 0.5624997870088191,
+          "confidenceTrials": 288,
+          "calibrationError": 0.13380839154671353
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 8.830355232638869,
+              "p95Ms": 24.082280999999057,
+              "sentBytes": 311278,
+              "meanRegretMs": 2.089949250000006,
+              "within5pct": 0.59375
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8225694444444445,
+          "chosenCoverage80": 0.8159722222222222,
+          "brier": 0.5985328413397414,
+          "confidenceTrials": 288,
+          "calibrationError": 0.10735817142368484
+        }
+      },
+      "pooled-19": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.21432983680556,
+              "p95Ms": 24.40530099999887,
+              "sentBytes": 262104,
+              "meanRegretMs": 2.473923854166697,
+              "within5pct": 0.6493055555555556
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8270833333333333,
+          "chosenCoverage80": 0.8506944444444444,
+          "brier": 0.5815644740394349,
+          "confidenceTrials": 288,
+          "calibrationError": 0.1620969293742544
+        }
+      },
+      "small-37": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.457491090277788,
+              "p95Ms": 24.593079000000216,
+              "sentBytes": 284904,
+              "meanRegretMs": 2.717085107638925,
+              "within5pct": 0.6354166666666666
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8576388888888888,
+          "chosenCoverage80": 0.8611111111111112,
+          "brier": 0.5609033120011568,
+          "confidenceTrials": 288,
+          "calibrationError": 0.13254149138765592
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.539563201388924,
+              "p95Ms": 26.732433999999557,
+              "sentBytes": 301768,
+              "meanRegretMs": 2.7991572187500626,
+              "within5pct": 0.5868055555555556
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8260416666666667,
+          "chosenCoverage80": 0.8680555555555556,
+          "brier": 0.6002382932157786,
+          "confidenceTrials": 288,
+          "calibrationError": 0.09697733205981354
+        }
+      },
+      "tiny-37": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.465149947916675,
+              "p95Ms": 24.593079000000216,
+              "sentBytes": 284904,
+              "meanRegretMs": 2.724743965277813,
+              "within5pct": 0.6354166666666666
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8388888888888889,
+          "chosenCoverage80": 0.7743055555555556,
+          "brier": 0.5566778790416698,
+          "confidenceTrials": 288,
+          "calibrationError": 0.10622085732659951
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.116829618055563,
+              "p95Ms": 24.21492600000056,
+              "sentBytes": 312014,
+              "meanRegretMs": 2.3764236354167005,
+              "within5pct": 0.6284722222222222
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8052083333333333,
+          "chosenCoverage80": 0.8368055555555556,
+          "brier": 0.5944598103407789,
+          "confidenceTrials": 288,
+          "calibrationError": 0.10928992723350929
+        }
+      },
+      "xl-53": {
+        "frozen": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 9.477623850694478,
+              "p95Ms": 24.593079000000216,
+              "sentBytes": 283004,
+              "meanRegretMs": 2.737217868055617,
+              "within5pct": 0.6145833333333334
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8347222222222223,
+          "chosenCoverage80": 0.7743055555555556,
+          "brier": 0.5587013764140621,
+          "confidenceTrials": 288,
+          "calibrationError": 0.07355339134636006
+        },
+        "online": {
+          "groups": {
+            "all": {
+              "trials": 288,
+              "failed": 0,
+              "meanMs": 8.930992913194437,
+              "p95Ms": 24.082280999999057,
+              "sentBytes": 310208,
+              "meanRegretMs": 2.1905869305555736,
+              "within5pct": 0.6180555555555556
+            }
+          },
+          "coverageTrials": 2880,
+          "chosenCoverageTrials": 288,
+          "coverage80": 0.8190972222222223,
+          "chosenCoverage80": 0.8055555555555556,
+          "brier": 0.6075908376622706,
+          "confidenceTrials": 288,
+          "calibrationError": 0.12514028952184017
+        }
+      }
+    }
+  }
+}
