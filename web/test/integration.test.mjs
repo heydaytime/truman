@@ -57,6 +57,12 @@ test("browser, Wasm router and Cloudflare Worker agree", async (t) => {
 
   const server = createServer(async (req, res) => {
     if (req.url === "/") return res.end("<!doctype html><title>Truman integration test</title>");
+    if (req.url === run && req.method === "POST") {
+      req.resume();
+      res.setHeader("Content-Type", "application/json");
+      res.write('{"ok":');
+      return; // The caller must be able to abort while the response body is still streaming.
+    }
     if (!/^\/(web|dist\/invoices)\/[a-z0-9_-]+\.(mjs|json|wasm)$/.test(req.url))
       return res.writeHead(404).end();
     const type = { mjs: "text/javascript", wasm: "application/wasm", json: "application/json" };
@@ -391,6 +397,313 @@ test("browser, Wasm router and Cloudflare Worker agree", async (t) => {
     assert.equal(posts.length, start);
     assert.equal(state.count, 64);
     assert.ok(!state.first.includes("input") && !state.first.includes("token"));
+  });
+
+  await t.test(
+    "capacity is shared, checked before serialization and returned after cancellation",
+    async () => {
+      const before = posts.length;
+      const result = await page.evaluate(async () => {
+        const { TrumanBusyError } = await import("/web/index.mjs");
+        const app = await create({ maxInFlight: 2 });
+        try {
+          const active = new AbortController(),
+            queued = new AbortController();
+          const running = app.run(input, "device", { signal: active.signal });
+          const waiting = app.run(input, "device", { signal: queued.signal });
+          const extra = app.run(
+            {
+              toJSON() {
+                throw new Error("serialized rejected work");
+              },
+            },
+            "cloudflare",
+          );
+          queued.abort();
+          active.abort();
+          const [first, second, third] = await Promise.allSettled([running, waiting, extra]);
+          const recovered = await app.run(input, "device");
+          return {
+            first: first.reason.name,
+            second: second.reason.name,
+            busy: third.reason instanceof TrumanBusyError,
+            recovered: recovered.value,
+            history: app.diagnostics().length,
+          };
+        } finally {
+          app.close();
+        }
+      });
+      assert.deepEqual(result, {
+        first: "AbortError",
+        second: "AbortError",
+        busy: true,
+        recovered: expected,
+        history: 1,
+      });
+      assert.equal(posts.length, before);
+      for (const maxInFlight of [0, 1.5, 1025]) {
+        await assert.rejects(
+          page.evaluate((n) => create({ maxInFlight: n }), maxInFlight),
+          /maxInFlight/,
+        );
+      }
+    },
+  );
+
+  await t.test(
+    "active cancellation replaces the worker while unstarted calls keep their place",
+    async () => {
+      const before = posts.length;
+      const result = await page.evaluate(async () => {
+        const app = await create({ reuseInstance: true });
+        try {
+          const controller = new AbortController();
+          const active = app.run(input, "device", { signal: controller.signal });
+          const next = app.run({ invoices: [] }, "device");
+          controller.abort(new Error("caller cancelled"));
+          const [first, second] = await Promise.allSettled([active, next]);
+          return {
+            error: first.reason.message,
+            next: second.value.value,
+            history: app.diagnostics().length,
+          };
+        } finally {
+          app.close();
+        }
+      });
+      assert.deepEqual(result, {
+        error: "caller cancelled",
+        next: { duplicates: [], totalDuplicateCents: 0 },
+        history: 0,
+      });
+      assert.equal(posts.length, before);
+    },
+  );
+
+  await t.test("a stuck token provider cannot defeat deadlines or upload late", async () => {
+    const before = posts.length;
+    const result = await page.evaluate(async () => {
+      let release, aborted;
+      const app = await create({
+        maxInFlight: 1,
+        timeoutMs: 650,
+        device: { baseMs: 500 },
+        remotes: [
+          {
+            ...cloud,
+            token: (signal) =>
+              new Promise((resolve) => {
+                release = resolve;
+                signal.onabort = () => {
+                  aborted = signal.reason.name;
+                };
+              }),
+          },
+        ],
+      });
+      try {
+        const error = await app.run(input, "cloudflare").catch((e) => e.name);
+        release(cloud.token());
+        const next = await app.run(input);
+        return { error, aborted, next: next.decision.target, failed: app.diagnostics()[0].elapsedMs };
+      } finally {
+        app.close();
+      }
+    });
+    assert.deepEqual(result, {
+      error: "TimeoutError",
+      aborted: "TimeoutError",
+      next: "device",
+      failed: null,
+    });
+    assert.equal(posts.length, before);
+  });
+
+  await t.test(
+    "cancellation while receiving a response releases capacity and skips training",
+    async () => {
+      const start = posts.length;
+      const receiving = page.waitForResponse("**" + run);
+      await page.evaluate(async () => {
+        const client = await create({ maxInFlight: 1, remotes: [{ ...cloud, url: location.origin }] });
+        const controller = new AbortController();
+        const call = client
+          .run(input, "cloudflare", { signal: controller.signal })
+          .catch((e) => e.name);
+        globalThis.abortStreaming = async () => {
+          try {
+            controller.abort();
+            const error = await call;
+            const history = client.diagnostics();
+            const recovered = (await client.run(input, "device")).value;
+            return { error, history, recovered };
+          } finally {
+            client.close();
+          }
+        };
+      });
+      await receiving;
+      const result = await page.evaluate(() => abortStreaming());
+      assert.deepEqual(result, { error: "AbortError", history: [], recovered: expected });
+      assert.equal(posts.length - start, 1);
+    },
+  );
+
+  await t.test("cancelled and closed clients cannot resume a pending token lookup", async () => {
+    const before = posts.length;
+    const results = await page.evaluate(async () => {
+      const cases = [];
+      for (const mode of ["before", "during", "close"]) {
+        let count = 0,
+          release,
+          ready;
+        const started = new Promise((resolve) => (ready = resolve));
+        const controller = new AbortController();
+        const app = await create({
+          remotes: [
+            {
+              ...cloud,
+              token: () =>
+                new Promise((resolve) => {
+                  count++;
+                  release = resolve;
+                  ready();
+                }),
+            },
+          ],
+        });
+        try {
+          if (mode === "before") controller.abort();
+          const call = app
+            .run(input, "cloudflare", { signal: controller.signal })
+            .catch((e) => (e.name === "AbortError" ? e.name : e.message));
+          if (mode !== "before") {
+            await started;
+            if (mode === "close") app.close();
+            else controller.abort();
+          }
+          const error = await call;
+          release?.(cloud.token());
+          cases.push({ count, error, history: app.diagnostics().length });
+        } finally {
+          app.close();
+        }
+      }
+      return cases;
+    });
+    assert.deepEqual(results, [
+      { count: 0, error: "AbortError", history: 0 },
+      { count: 1, error: "AbortError", history: 0 },
+      { count: 1, error: "Truman client closed", history: 0 },
+    ]);
+    assert.equal(posts.length, before);
+  });
+
+  await t.test(
+    "a worker that never replies times out, and later local calls get a new worker",
+    async () => {
+      const start = posts.length;
+      await page.route(
+        "**/web/worker.mjs",
+        (route) =>
+          route.fulfill({
+            contentType: "text/javascript",
+            body: "self.onmessage=({data})=>{if(!data.input)self.postMessage({id:data.id})}",
+          }),
+        { times: 1 },
+      );
+      const result = await page.evaluate(async () => {
+        const app = await create({ timeoutMs: 650 });
+        try {
+          const error = await app.run(input, "device").catch((e) => e.name);
+          const recovered = await app.run(input, "device");
+          return { error, recovered: recovered.value, history: app.diagnostics().length };
+        } finally {
+          app.close();
+        }
+      });
+      assert.deepEqual(result, { error: "TimeoutError", recovered: expected, history: 1 });
+      assert.equal(posts.length, start);
+    },
+  );
+
+  await t.test(
+    "a guest trap discards the reusable instance and never retries its invocation",
+    async () => {
+      const before = posts.length;
+      // Simulate a guest that becomes unusable on its second invocation.
+      const source = await readFile(new URL("../worker.mjs", import.meta.url), "utf8");
+      await page.route(
+        "**/web/worker.mjs",
+        (route) =>
+          route.fulfill({
+            contentType: "text/javascript",
+            body: `
+      WebAssembly.Instance = class extends WebAssembly.Instance {
+        get exports(){
+          const api=super.exports;
+          let used=false;
+          return {...api,truman_run(...args){
+            if(used)throw new WebAssembly.RuntimeError("guest trapped");
+            used=true;
+            return api.truman_run(...args);
+          }};
+        }
+      };
+      ${source}`,
+          }),
+        { times: 1 },
+      );
+      const result = await page.evaluate(async () => {
+        const app = await create({ reuseInstance: true });
+        try {
+          const calls = await Promise.allSettled(
+            Array.from({ length: 3 }, () => app.run(input, "device")),
+          );
+          return calls.map((r) => (r.status === "fulfilled" ? r.value.value : r.reason.message));
+        } finally {
+          app.close();
+        }
+      });
+      assert.deepEqual(result, [expected, "guest trapped", expected]);
+      assert.equal(posts.length, before);
+    },
+  );
+
+  await t.test("both trusted digests are checked before fetching executable bytes", async () => {
+    const fetched = [];
+    const record = (req) => {
+      if (req.url().endsWith(".wasm")) fetched.push(req.url());
+    };
+    page.on("request", record);
+    try {
+      for (const field of ["digest", "routerDigest"]) {
+        await assert.rejects(
+          page.evaluate((pins) => create({ trustedManifest: pins }), {
+            ...manifest,
+            [field]: "0".repeat(64),
+          }),
+          /Digest mismatch for trusted manifest/,
+        );
+      }
+      await assert.rejects(
+        page.evaluate((pins) => create({ trustedManifest: pins }), { digest: manifest.digest }),
+        /trustedManifest/,
+      );
+      assert.deepEqual(fetched, []);
+      const value = await page.evaluate(async (pins) => {
+        const app = await create({ trustedManifest: pins });
+        try {
+          return (await app.run(input, "device")).value;
+        } finally {
+          app.close();
+        }
+      }, manifest);
+      assert.deepEqual(value, expected);
+    } finally {
+      page.off("request", record);
+    }
   });
 
   await t.test("artifact mismatch fails at initialization", async () => {

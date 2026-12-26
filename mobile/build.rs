@@ -1,5 +1,5 @@
 fn main() {
-    for task in ["invoices", "itinerary"] {
+    for task in ["invoices", "itinerary", "triage"] {
         let path = format!("../dist/{task}/manifest.json");
         println!("cargo::rerun-if-changed={path}");
         let bytes = std::fs::read(&path)

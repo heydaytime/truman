@@ -2,7 +2,7 @@
 
 `TaskClient` holds a task, a credential and placement configuration for each approved remote, a connection pool, and local timing history. Keep one client per task and customer session. The device runs trusted Rust code linked into the app. It never downloads executable code or takes jobs from other customers.
 
-The [UniFFI adapter](src/lib.rs) exposes typed calls for invoice de-duplication and route optimization plus a JSON interface for both. Build the mobile libraries and deploy the [same task catalog](../README.md) together. An installed app requests an exact task digest from a server. Keep that digest available for the lifetime of the corresponding app version.
+The [UniFFI adapter](src/lib.rs) exposes typed calls for invoice de-duplication, route optimization and local agent log analysis. All three tasks also have a JSON interface. Build the mobile libraries and deploy the [same task catalog](../README.md) together. An installed app requests an exact task digest from a server. Keep that digest available for the lifetime of the corresponding app version.
 
 For a coordinated release, build one verified `dist/` bundle and append `--prebuilt` to each platform build command below. This embeds the same task identifiers on both platforms without recompiling Wasm. Use native sources from that release.
 
@@ -42,11 +42,38 @@ try {
 }
 ```
 
+## Analyze agent logs locally
+
+A triage client operates entirely on the device. It discards configured remote endpoints, honors any restriction on device execution and rejects a remote pin. No network access or user grant is required. The same restriction applies to `runJson` calls for individual `scan` and `windows` stages.
+
+Pass a UTF-8 JSONL string to `analyzeJsonl` on a background thread. The input limit is 32 MiB and 100,000 events. Each line must contain one JSON object with a recognized `status`. The optional `usage` object contains token counts. LF, CRLF and a final newline are supported. Empty lines and malformed records fail without echoing the input.
+
+```swift
+let logs = try TaskClient(task: .triage)
+let summary = try logs.analyzeJsonl(jsonl: #"{"status":"completed","usage":{"total_tokens":12}}"#)
+```
+
+```kotlin
+val summary = TaskClient(TrumanTask.TRIAGE).use { logs ->
+    logs.analyzeJsonl("""{"status":"completed","usage":{"total_tokens":12}}""")
+}
+```
+
+The scanner processes blocks of 100 runs and feeds only `[runs, failures]` pairs to the shift detector. The returned JSON string contains the complete list of windows, aggregate counts and a possible failure-rate increase. A detected shift includes the split position and the counts on each side. No prompts, event text or individual records are included.
+
+```json
+{
+  "windows": [[1, 0]],
+  "totals": {"runs": 1, "failures": 0, "tokens": 12, "failedTokens": 0},
+  "shift": null
+}
+```
+
 ## Routing and history
 
 All SDK methods are synchronous. Run computation on a background thread. The default config `{}` is local only. To register endpoints, pass the [native client configuration](../README.md) as a JSON string to the constructor. Obtain a short-lived grant for each remote from the signed-in application's backend using the [customer gateway](../crates/gateway/README.md). Recreate the client when credentials or policy change. Never embed a server secret, issue a grant locally, or let an agent supply endpoint configuration.
 
-Use `placement` to request `auto`, `preferDevice`, `device` or an exact remote name. The app policy constrains every call. `runJson` accepts a JSON string matching the task input and returns a JSON string containing `decision` and `value`. Typed calls and JSON calls dispatch through the same policy and planner. For the itinerary task both compute the work estimate from the point count using `(n-1)² × 2^(n-1)`. The accepted range is 2 through 16 points. Invoice estimates use encoded input length.
+Use `placement` to request `auto`, `preferDevice`, `device` or an exact remote name. The app policy constrains every call. `runJson` accepts a JSON string matching the task input and returns a JSON string containing `decision` and `value`. Invoice and itinerary calls use the shared planner. Triage always requires local execution and records no timing history. For the itinerary task both compute the work estimate from the point count using `(n-1)² × 2^(n-1)`. The accepted range is 2 through 16 points. Invoice estimates use encoded input length.
 
 `decide(bytes, placement, workUnits)` previews a choice without sending input. Supply the same work estimate for an itinerary preview. `diagnostics()` returns a bounded JSON timing history. Use `resetHistory()` to clear observations, or `{"adaptive":{"enabled":false}}` to disable learning. Scope each client to one session so observations cannot cross users.
 
@@ -60,9 +87,9 @@ After building a platform, `./mobile/test-device.sh apple <simulator-udid>` runs
 
 ### Evaluation on Mac Studio
 
-All five macOS and JVM host tests per binding passed. The iPhone 18 Pro simulator on iOS 27.2 passed six XCTest cases. A 3-point route ran locally, a 16-point route went to the real Wasmtime process and both forced invoice destinations returned identical results. This test set an explicit device cost per work unit to exercise placement. Android 17 on an ARM emulator passed six instrumented tests, including task validation, adaptive history reset and a denied remote override. Both SDKs were built with release Rust libraries and exercised from debug test targets.
+Seven macOS Swift tests, seven JVM Kotlin tests and three mobile Rust integration tests passed. The iPhone 18 Pro simulator on iOS 27.2 passed eight XCTest cases, including the agent log tests. A 3-point route ran locally, a 16-point route went to the real Wasmtime process and both forced invoice destinations returned identical results. This test set an explicit device cost per work unit to exercise placement. An Android 17 ARM foldable emulator passed eight instrumented tests, including agent logs, task validation, adaptive history reset and a denied remote override. Both SDKs were built with release Rust libraries and exercised from debug test targets.
 
-Each entry below is the median in milliseconds for 11 sequential calls after one warm-up. The tests include the binding, routing, execution and result checks. Typed objects and JSON strings were prepared before timing. JSON results were checked for the expected total without decoding all duplicate records in the calling language.
+The timing table preserves the earlier six-case runs on each platform for comparison. Each entry below is the median in milliseconds for 11 sequential calls after one warm-up. The tests include the binding, routing, execution and result checks. Typed objects and JSON strings were prepared before timing. JSON results were checked for the expected total without decoding all duplicate records in the calling language.
 
 | Workload | iOS simulator | Android emulator |
 | --- | ---: | ---: |
@@ -74,3 +101,5 @@ Each entry below is the median in milliseconds for 11 sequential calls after one
 Treat these as functional smoke measurements. The host was under severe and changing load while both targets ran. An earlier Android build measured 24.72 ms for typed invoices and 3.19 ms for the native route. The later Android test job took 143 seconds versus 21 seconds previously. Bulk Kotlin record conversion merits profiling on a real phone with stable load. The JSON comparison applies to already serialized data, and it does not include the cost of producing that data.
 
 The iOS test process reported about 195 MiB peak resident size. The Android test process reported 30 to 31 MiB proportional set size after the final batches. These metrics cover entire test processes, use different accounting, and cannot isolate SDK memory use. No physical phones, battery energy or thermal behavior were measured.
+
+In the eight-case rerun the iOS simulator took 2.07 ms for typed invoices, 1.20 ms for JSON and 1.60 ms for the local route. Android on the foldable emulator took 31.51 ms, 2.22 ms and 1.83 ms respectively. Load and emulator configuration changed, so these differences cannot be attributed to code improvements.

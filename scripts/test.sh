@@ -8,3 +8,4 @@ cargo test --locked --workspace
 scripts/test-package.sh
 ./truman build
 WRANGLER_SEND_METRICS=false npm test --prefix web
+scripts/test-trace.sh

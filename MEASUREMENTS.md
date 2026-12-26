@@ -4,6 +4,10 @@ Keep data where it starts when the device has capacity. With one browser worker 
 
 A product that knows it will always run locally gains little from the planner. The case for Truman is an app that sometimes needs a server and wants one reviewed task, a hard device-only option, offline execution and an observable decision per call. The automatic policy needs workload estimates and does not find every faster destination.
 
+## Pilot workload
+
+The [agent trace evaluation](PILOT.md) compares a direct JavaScript implementation, sequential and parallel local Truman execution, and a live Cloudflare request. The rest of this document preserves the earlier two-task measurements, which predate the third task and the client cancellation changes.
+
 ## Browser runs
 
 Each cell is median / p95 wall time in milliseconds. A burst ends after all six results arrive. Lower is better. The direct baselines run the same Wasm in Web Workers with serialization and result decoding, bypassing placement. The server column pins all requests to Wasmtime through the local customer gateway on the same computer.
@@ -74,7 +78,7 @@ A Raspberry Pi 5 ran the [native comparison](examples/compare/src/main.rs) using
 
 These runs used ephemeral direct host credentials and bypassed the gateway. Tunnels add latency. To reproduce with an app gateway, the release `truman-compare` binary reads a short-lived grant from stdin and takes its origin as the first argument. The itinerary manifest must be present under `dist/`.
 
-[Mobile results](mobile/README.md) include 22 passing Swift, Kotlin, iOS simulator and Android emulator checks. The iOS loopback test forced an offload using an explicit estimate. Android instrumentation exercised local computation and policy. The simulator timings varied heavily with host load. No physical phones, energy, sustained thermals or real user data were measured.
+[Mobile results](mobile/README.md) include 22 passing checks from the first round and 33 in the pilot round including the Rust bridge. The iOS loopback test forced an offload using an explicit estimate. Android instrumentation exercised local computation and policy. The simulator timings varied heavily with host load. No physical phones, energy, sustained thermals or real user data were measured.
 
 ## Decision
 

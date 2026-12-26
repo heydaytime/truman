@@ -81,7 +81,7 @@ def measure(engine, width):
             proc.terminate()
             _, status, usage = os.wait4(proc.pid, 0)
             proc.returncode = os.waitstatus_to_exitcode(status)
-    if proc.returncode != -15:
+    if proc.returncode != 0:
         raise RuntimeError(f"unexpected host exit {proc.returncode}")
     peak = usage.ru_maxrss / (1024 ** 2 if sys.platform == "darwin" else 1024)
     return dict(engine=engine, width=width, readyMs=ready, idleMiB=idle,

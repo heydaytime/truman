@@ -25,6 +25,7 @@ truman = { path = "../crates/truman" }
 truman-guest = { path = "../crates/guest" }
 invoices = { path = "../examples/invoices" }
 itinerary = { path = "../examples/itinerary" }
+triage = { path = "../examples/triage" }
 
 [profile.release]
 strip = "debuginfo"

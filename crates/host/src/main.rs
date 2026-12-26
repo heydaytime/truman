@@ -1,30 +1,10 @@
 use anyhow::{Context, Result, ensure};
-use sha2::{Digest, Sha256};
-use std::{collections::BTreeMap, env, fs, path::Path, sync::Arc};
+use std::{env, path::Path, sync::Arc};
 use tokio::{net::TcpListener, sync::Semaphore};
 use truman_host::{
     Executor, MAX_BYTES,
     server::{Task, app},
 };
-
-fn load_catalog(dir: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
-    let index: serde_json::Value = serde_json::from_slice(&fs::read(dir.join("catalog.json"))?)?;
-    let tasks: BTreeMap<String, String> = serde_json::from_value(index["tasks"].clone())?;
-    let mut modules = BTreeMap::new();
-    for (name, digest) in tasks {
-        ensure!(
-            !name.is_empty() && name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_'),
-            "invalid task name"
-        );
-        let wasm = fs::read(dir.join(&name).join(format!("{name}.wasm")))?;
-        ensure!(
-            format!("{:x}", Sha256::digest(&wasm)) == digest,
-            "task digest mismatch for {name}"
-        );
-        modules.insert(name, wasm);
-    }
-    Ok(modules)
-}
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -32,7 +12,8 @@ async fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let path = args.next().context(USAGE)?;
     let address = args.next().unwrap_or_else(|| "127.0.0.1:8788".into());
-    let modules = load_catalog(Path::new(&path)).with_context(|| format!("reading {path}"))?;
+    let modules = truman_release::verify(Path::new(&path), false)
+        .with_context(|| format!("reading {path}"))?;
     if address == "--run" {
         use std::io::Read;
         let name = args.next().context(USAGE)?;
@@ -70,6 +51,8 @@ async fn main() -> Result<()> {
         "Truman listening on http://{} ({parallelism} slots)",
         listener.local_addr()?
     );
-    axum::serve(listener, router).await?;
+    axum::serve(listener, router)
+        .with_graceful_shutdown(truman_service::shutdown())
+        .await?;
     Ok(())
 }
