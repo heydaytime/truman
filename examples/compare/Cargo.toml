@@ -1,0 +1,10 @@
+[package]
+name = "truman-compare"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+truman = { path = "../../crates/truman" }
+itinerary = { path = "../itinerary" }
+serde_json = "1"
