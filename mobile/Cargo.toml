@@ -22,7 +22,9 @@ uniffi = { version = "0.33.0", default-features = false, features = ["macro-scaf
 thiserror = "2"
 serde_json = "1"
 truman = { path = "../crates/truman" }
+truman-guest = { path = "../crates/guest" }
 invoices = { path = "../examples/invoices" }
+itinerary = { path = "../examples/itinerary" }
 
 [profile.release]
 strip = "debuginfo"

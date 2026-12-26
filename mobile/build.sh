@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build the invoice demo SDK and test the generated bindings against the host library.
+# Build the task SDK and test the generated bindings against the host library.
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH"
 case "${1:-}" in
     apple|android) platform=$1 ;;
-    *) echo "usage: mobile/build.sh apple|android" >&2; exit 2 ;;
+    *) echo "usage: mobile/build.sh apple|android [--prebuilt]" >&2; exit 2 ;;
 esac
-../scripts/build.sh invoices
+if [[ ${2:-} == --prebuilt ]]; then ../truman verify; else ../truman build; fi
 export CARGO_TARGET_DIR="$PWD/target"
 export MACOSX_DEPLOYMENT_TARGET=13.0 IPHONEOS_DEPLOYMENT_TARGET=15.0
 cargo build --locked --release --lib

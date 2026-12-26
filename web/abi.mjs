@@ -1,16 +1,22 @@
-// Both hosts use precompiled, application-owned modules. Each call gets fresh linear memory.
+// A bound instance belongs to one trusted client. Consume or copy the view before its next call.
 export const MAX_BYTES = 1024 * 1024;
 
 export function execute(module, input) {
-  if (input.byteLength > MAX_BYTES) throw new RangeError("Input exceeds 1 MiB");
+  return bind(module)(input);
+}
+
+export function bind(module) {
   const { memory, truman_alloc, truman_run } = new WebAssembly.Instance(module).exports;
-  const ptr = truman_alloc(input.byteLength) >>> 0;
-  new Uint8Array(memory.buffer, ptr, input.byteLength).set(input);
-  const result = BigInt.asUintN(64, truman_run(ptr, input.byteLength));
-  const length = Number(result >> 32n);
-  if (length > MAX_BYTES) throw new RangeError("Output exceeds 1 MiB");
-  // Running the guest can grow memory, invalidating the previous view.
-  return new Uint8Array(memory.buffer, Number(result & 0xffffffffn), length);
+  return (input) => {
+    if (input.byteLength > MAX_BYTES) throw new RangeError("Input exceeds 1 MiB");
+    const ptr = truman_alloc(input.byteLength) >>> 0;
+    new Uint8Array(memory.buffer, ptr, input.byteLength).set(input);
+    const result = BigInt.asUintN(64, truman_run(ptr, input.byteLength));
+    const length = Number(result >> 32n);
+    if (length > MAX_BYTES) throw new RangeError("Output exceeds 1 MiB");
+    // Running the guest can grow memory, invalidating the previous view.
+    return new Uint8Array(memory.buffer, Number(result & 0xffffffffn), length);
+  };
 }
 
 export async function readBounded(message) {

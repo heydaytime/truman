@@ -1,5 +1,5 @@
-import guest from "../dist/task.wasm";
-import manifest from "../dist/manifest.json";
+import modules from "../dist/registry.mjs";
+import catalog from "../dist/catalog.json";
 import { execute, readBounded } from "../web/abi.mjs";
 
 const headers = {
@@ -27,9 +27,11 @@ export default {
     const { pathname } = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method === "GET" && pathname === "/health") {
-      return Response.json({ digest: manifest.digest }, { headers });
+      return Response.json(catalog, { headers });
     }
-    if (request.method !== "POST" || pathname !== `/v1/run/${manifest.digest}`) {
+    const match = /^\/v1\/run\/([0-9a-f]{64})$/.exec(pathname);
+    const guest = match && modules.get(match[1]);
+    if (request.method !== "POST" || !guest) {
       return failure(404, "Unknown task");
     }
     if (!authorized(request, env.TRUMAN_TOKEN)) return failure(401, "Unauthorized");

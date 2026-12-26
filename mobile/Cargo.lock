@@ -308,6 +308,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "itinerary"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "truman-guest",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -714,9 +722,11 @@ name = "truman-mobile"
 version = "0.1.0"
 dependencies = [
  "invoices",
+ "itinerary",
  "serde_json",
  "thiserror",
  "truman",
+ "truman-guest",
  "uniffi",
 ]
 

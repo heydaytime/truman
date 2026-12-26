@@ -18,3 +18,5 @@ wasmtime = { version = "52", default-features = false, features = ["anyhow", "cr
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 wat = "1"
+invoices = { path = "../../examples/invoices" }
+itinerary = { path = "../../examples/itinerary" }
