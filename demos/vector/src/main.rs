@@ -2,6 +2,7 @@
 mod gpu;
 #[cfg(test)]
 mod tests;
+mod trace;
 
 use serde_json::{Value, json};
 use std::{cmp::Reverse, collections::BinaryHeap, env, process::ExitCode, thread};
@@ -64,22 +65,86 @@ fn cpu(rows: &[u8], queries: &[u8], k: usize, ctx: &Execution<'_>) -> Result<Ran
         .collect())
 }
 
+fn sample(state: &mut u32) -> u32 {
+    *state ^= *state << 13;
+    *state ^= *state >> 17;
+    *state ^= *state << 5;
+    *state
+}
+
+fn generated(state: &mut u32, count: usize) -> Vec<u8> {
+    (0..count * DIM).map(|_| sample(state) as u8).collect()
+}
+
 fn vectors(rows: usize, queries: usize) -> (Vec<u8>, Vec<u8>) {
     let mut state = 0x125a_9423u32;
-    let mut sample = || {
-        state ^= state << 13;
-        state ^= state >> 17;
-        state ^= state << 5;
-        state as u8
-    };
-    let mut data: Vec<_> = (0..rows * DIM).map(|_| sample()).collect();
-    let mut batch: Vec<_> = (0..queries * DIM).map(|_| sample()).collect();
+    let mut data = generated(&mut state, rows);
+    let mut batch = generated(&mut state, queries);
     batch[..DIM].fill(127);
     data[..(rows.min(2) * DIM)].fill(127); // exact tie at the top of query 0
     if rows >= 3 {
         data[2 * DIM..3 * DIM].fill(128); // signed -128
     }
     (data, batch)
+}
+
+fn registered<'a>(
+    rows: &'a [u8],
+    batch: usize,
+    k: usize,
+    gpu: Option<(&gpu::Gpu, &'a gpu::Index<'a>)>,
+) -> Result<(Dispatcher<'a, Rankings>, Vec<Candidate>), String> {
+    let n = rows.len() / DIM;
+    let cpus = thread::available_parallelism()
+        .map_err(|e| e.to_string())?
+        .get()
+        .min(32)
+        .min(n) as u32;
+    let mut dispatch = Dispatcher::new(Constraints {
+        local_only: true,
+        ..Default::default()
+    });
+    // These are illustrative placement inputs, not measured performance.
+    let processor = Candidate {
+        slots: cpus,
+        cpus,
+        max_parallelism: cpus,
+        ms_per_unit: 0.00005,
+        shard_ms: 0.03,
+        ..Candidate::new("device", "cpu", true, 256)
+    };
+    dispatch.register(processor.clone(), move |input, ctx| {
+        cpu(rows, input, k, ctx)
+    })?;
+    let mut profiles = vec![processor];
+    if let Some((gpu, index)) = gpu {
+        let profile = Candidate {
+            gpus: 1,
+            required_gpus: 1,
+            required_memory_mib: gpu::required(n, batch, k).div_ceil(1 << 20) as u32,
+            startup_ms: 130.,
+            ms_per_unit: 0.000001,
+            ..Candidate::new("opencl", "gpu", true, gpu.memory_mib)
+        };
+        dispatch.register(profile.clone(), move |input, _| {
+            index
+                .search(input)
+                .map_err(|e| format!("OpenCL execution: {e}"))
+        })?;
+        profiles.push(profile);
+    }
+    Ok((dispatch, profiles))
+}
+
+fn repetitions(default: usize) -> Result<usize, String> {
+    let repeat = env::var("BENCH_N")
+        .unwrap_or_else(|_| default.to_string())
+        .parse()
+        .map_err(|_| "invalid BENCH_N")?;
+    if !(1..=1001).contains(&repeat) {
+        return Err("BENCH_N must be 1–1001".into());
+    }
+    Ok(repeat)
 }
 
 fn search(
@@ -97,48 +162,10 @@ fn search(
     let n = rows.len() / DIM;
     let batch = queries.len() / DIM;
     let work = n * batch;
-    let cpus = thread::available_parallelism()
-        .map_err(|e| e.to_string())?
-        .get()
-        .min(32)
-        .min(n) as u32;
-    let index = gpu
-        .as_ref()
-        .ok()
-        .map(|g| gpu::Index::new(g, rows, batch, k));
-    let mut dispatch = Dispatcher::new(Constraints {
-        local_only: true,
-        ..Default::default()
-    });
-    // These are illustrative placement inputs, not measured performance.
-    dispatch.register(
-        Candidate {
-            slots: cpus,
-            cpus,
-            max_parallelism: cpus,
-            ms_per_unit: 0.00005,
-            shard_ms: 0.03,
-            ..Candidate::new("device", "cpu", true, 256)
-        },
-        |input, ctx| cpu(rows, input, k, ctx),
-    )?;
-    let mut accelerator = None;
-    if let (Ok(gpu), Some(index)) = (&gpu, &index) {
-        let profile = Candidate {
-            gpus: 1,
-            required_gpus: 1,
-            required_memory_mib: gpu::required(n, batch, k).div_ceil(1 << 20) as u32,
-            startup_ms: 130.,
-            ms_per_unit: 0.000001,
-            ..Candidate::new("opencl", "gpu", true, gpu.memory_mib)
-        };
-        dispatch.register(profile.clone(), |input, _| {
-            index
-                .search(input)
-                .map_err(|e| format!("OpenCL execution: {e}"))
-        })?;
-        accelerator = Some(profile);
-    }
+    let available = gpu.as_ref().ok();
+    let index = available.map(|g| gpu::Index::new(g, rows, batch, k));
+    let (dispatch, profiles) = registered(rows, batch, k, available.zip(index.as_ref()))?;
+    let cpus = profiles[0].max_parallelism;
     let run = |pin: &str| {
         dispatch.run_bytes(
             queries,
@@ -181,14 +208,8 @@ fn search(
         report["cpuElapsedMs"] = json!(reference.elapsed_ms);
     }
     if mode == "measure" {
-        let repeat: usize = env::var("BENCH_N")
-            .unwrap_or_else(|_| "101".into())
-            .parse()
-            .map_err(|_| "invalid BENCH_N")?;
-        if !(1..=1001).contains(&repeat) {
-            return Err("BENCH_N must be 1–1001".into());
-        }
-        let mut active = accelerator.unwrap();
+        let repeat = repetitions(101)?;
+        let mut active = profiles[1].clone();
         active.warm = true;
         dispatch.refresh(active)?;
         let mut trials = [Vec::new(), Vec::new()];
@@ -216,9 +237,12 @@ fn search(
 
 fn execute(args: &[String]) -> Result<Value, String> {
     let mode = args.first().map_or("auto", String::as_str);
+    if mode == "trace" {
+        return trace::run(&args[1..]);
+    }
     if args.len() > 4 || !matches!(mode, "cpu" | "gpu" | "auto" | "verify" | "measure") {
         return Err(
-            "usage: truman-vector [auto|cpu|gpu|verify|measure] [rows] [queries] [k]".into(),
+            "usage: truman-vector [auto|cpu|gpu|verify|measure] [rows] [queries] [k] | trace --out FILE".into(),
         );
     }
     let number = |i: usize, default: usize, max: usize| {

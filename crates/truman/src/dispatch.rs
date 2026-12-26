@@ -40,6 +40,18 @@ pub struct Outcome<T> {
     pub elapsed_ms: f64,
 }
 
+/// Metadata for the actual input and the currently eligible implementations.
+/// Each resource snapshot corresponds to the plan at the same index and
+/// excludes capability lists and capacity already reserved by this dispatcher.
+#[derive(Debug)]
+#[non_exhaustive]
+pub struct Selection<'a> {
+    pub bytes: u64,
+    pub work_units: u32,
+    pub options: &'a [ExecutionPlan],
+    pub resources: Vec<&'a Candidate>,
+}
+
 /// Execution time includes admission. Native functions must cooperate with
 /// deadlines. Use this context when setting transport and sandbox timeouts.
 pub struct Execution<'a> {
@@ -179,6 +191,27 @@ impl Drop for Permit<'_> {
     }
 }
 
+fn admit(req: &PlanRequest, chosen: Option<&ExecutionPlan>) -> Result<ExecutionPlan, String> {
+    let Some(chosen) = chosen else {
+        return plan(req);
+    };
+    let current = choices(req)?;
+    // Ranks can change while the callback runs. Match the exact plan
+    // identity and use the current estimates and rejections.
+    let mut admitted = current
+        .options
+        .into_iter()
+        .find(|p| {
+            p.target == chosen.target
+                && p.implementation == chosen.implementation
+                && p.parallelism == chosen.parallelism
+        })
+        .ok_or("selected implementation or lane count is no longer eligible")?;
+    admitted.rejected = current.selected.rejected;
+    admitted.reason = format!("selector chose {}", admitted.reason);
+    Ok(admitted)
+}
+
 /// A set of approved implementations for a single operation. Registration
 /// binds each executor to a profile. Callers never supply a handler address.
 /// Resources are shared across implementations on the same target.
@@ -256,13 +289,13 @@ impl<'a, T> Dispatcher<'a, T> {
         self.epoch.elapsed().as_millis() as u64
     }
 
-    fn select(
+    fn request(
         &self,
         state: &State,
         bytes: u64,
         options: Options,
         start: Instant,
-    ) -> Result<ExecutionPlan, String> {
+    ) -> Result<PlanRequest, String> {
         let mut policy = self.policy.clone();
         if let Some(deadline) = &mut policy.deadline_ms {
             *deadline -= start.elapsed().as_secs_f64() * 1000.;
@@ -282,7 +315,7 @@ impl<'a, T> Dispatcher<'a, T> {
                     .available(c.clone())
             })
             .collect();
-        plan(&PlanRequest {
+        Ok(PlanRequest {
             policy,
             work_units: options.work_units,
             max_parallelism: options.max_parallelism,
@@ -299,17 +332,94 @@ impl<'a, T> Dispatcher<'a, T> {
     /// Preview only. A run takes a fresh snapshot and counts actual input bytes.
     pub fn preview(&self, bytes: u64, options: Options) -> Result<ExecutionPlan, String> {
         let start = Instant::now();
-        self.select(&self.state.lock().unwrap(), bytes, options, start)
+        let request = self.request(&self.state.lock().unwrap(), bytes, options, start)?;
+        plan(&request)
+    }
+
+    /// Preview all rankable options without reserving capacity or sending input.
+    pub fn preview_choices(&self, bytes: u64, options: Options) -> Result<Choices, String> {
+        let start = Instant::now();
+        let request = self.request(&self.state.lock().unwrap(), bytes, options, start)?;
+        choices(&request)
     }
 
     pub fn run(&self, input: &impl Serialize, options: Options) -> Result<Outcome<T>, String> {
         let start = Instant::now();
         let bytes = serde_json::to_vec(input).map_err(|e| e.to_string())?;
-        self.dispatch(&bytes, options, start)
+        self.dispatch(&bytes, options, start, None)
     }
 
     pub fn run_bytes(&self, input: &[u8], options: Options) -> Result<Outcome<T>, String> {
-        self.dispatch(input, options, Instant::now())
+        self.dispatch(input, options, Instant::now(), None)
+    }
+
+    /// Rank the current options once, returning a zero-based index into
+    /// `choices.options`. The callback runs without the dispatcher lock. Its time
+    /// counts toward the deadline. Admission checks the chosen implementation
+    /// and lane count again under the reservation lock. Invalid or stale choices
+    /// fail without trying another handler or rerunning the callback.
+    pub fn run_with_selector(
+        &self,
+        input: &impl Serialize,
+        options: Options,
+        select: impl FnOnce(&Selection<'_>) -> Result<usize, String>,
+    ) -> Result<Outcome<T>, String> {
+        let start = Instant::now();
+        let bytes = serde_json::to_vec(input).map_err(|e| e.to_string())?;
+        self.select_and_dispatch(&bytes, options, start, select)
+    }
+
+    /// Like [Self::run_with_selector], with an already encoded input.
+    pub fn run_bytes_with_selector(
+        &self,
+        input: &[u8],
+        options: Options,
+        select: impl FnOnce(&Selection<'_>) -> Result<usize, String>,
+    ) -> Result<Outcome<T>, String> {
+        self.select_and_dispatch(input, options, Instant::now(), select)
+    }
+
+    fn select_and_dispatch(
+        &self,
+        input: &[u8],
+        options: Options,
+        start: Instant,
+        select: impl FnOnce(&Selection<'_>) -> Result<usize, String>,
+    ) -> Result<Outcome<T>, String> {
+        let chosen = {
+            let mut snapshot = self.request(
+                &self.state.lock().unwrap(),
+                input.len() as u64,
+                options.clone(),
+                start,
+            )?;
+            let mut plans = choices(&snapshot)?.options;
+            for candidate in &mut snapshot.candidates {
+                candidate.capabilities.clear();
+            }
+            let mut resources = Vec::with_capacity(plans.len());
+            for plan in &mut plans {
+                plan.rejected.clear();
+                let candidate = snapshot
+                    .candidates
+                    .iter()
+                    .find(|c| c.target == plan.target && c.implementation == plan.implementation)
+                    .ok_or("planner returned an unregistered candidate")?;
+                resources.push(candidate);
+            }
+            let index = select(&Selection {
+                bytes: snapshot.bytes,
+                work_units: snapshot.work_units,
+                options: &plans,
+                resources,
+            })?;
+            let count = plans.len();
+            plans
+                .into_iter()
+                .nth(index)
+                .ok_or_else(|| format!("invalid selector index {index} for {count} options"))?
+        };
+        self.dispatch(input, options, start, Some(&chosen))
     }
 
     fn dispatch(
@@ -317,11 +427,12 @@ impl<'a, T> Dispatcher<'a, T> {
         input: &[u8],
         options: Options,
         start: Instant,
+        chosen: Option<&ExecutionPlan>,
     ) -> Result<Outcome<T>, String> {
         let bytes = input.len() as u64;
         let work_units = options.work_units;
         let mut state = self.state.lock().unwrap();
-        let plan = self.select(&state, bytes, options, start)?;
+        let plan = admit(&self.request(&state, bytes, options, start)?, chosen)?;
         let index = state
             .profiles
             .iter()

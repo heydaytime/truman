@@ -245,13 +245,22 @@ struct PlanEnvelope {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ChoicesEnvelope {
+    choices: planner::PlanRequest,
+    #[serde(default, rename = "rankWidths")]
+    rank_widths: bool,
+}
+
+#[derive(Deserialize)]
 #[serde(
     untagged,
-    expecting = "expected a placement request or a valid {plan: {...}} with strict fields"
+    expecting = "expected a placement request, {plan: {...}} or {choices: {...}} with strict fields"
 )]
 enum Call {
     Route(Invocation),
     Plan(Box<PlanEnvelope>),
+    Choices(Box<ChoicesEnvelope>),
 }
 
 #[derive(Serialize)]
@@ -259,12 +268,19 @@ enum Call {
 enum Selection {
     Route(Decision),
     Plan(planner::ExecutionPlan),
+    Choices(planner::Choices),
 }
 
 fn route(call: Call) -> Result<Selection, String> {
     let call = match call {
         Call::Route(call) => call,
         Call::Plan(envelope) => return planner::plan(&envelope.plan).map(Selection::Plan),
+        Call::Choices(envelope) => {
+            if envelope.rank_widths {
+                return planner::batch_choices(&envelope.choices).map(Selection::Choices);
+            }
+            return planner::choices(&envelope.choices).map(Selection::Choices);
+        }
     };
     plan_with_history(
         call.request,

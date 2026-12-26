@@ -1,4 +1,5 @@
 //! Blocking native SDK. Bind each function to its own configuration and artifact.
+pub mod compact;
 pub mod dispatch;
 pub use truman_router::planner;
 

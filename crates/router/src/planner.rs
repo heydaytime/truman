@@ -489,6 +489,17 @@ pub struct ExecutionPlan {
     pub rejected: Vec<Rejection>,
 }
 
+/// A single admission snapshot. Only latency permits custom ranking.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Choices {
+    /// Exactly the same decision as [plan], including all rejections.
+    pub selected: ExecutionPlan,
+    /// Feasible options in default rank order. [choices] keeps the best
+    /// width per implementation. [batch_choices] exposes each feasible width.
+    /// The first entry equals `selected`. Alternatives omit the shared rejections.
+    pub options: Vec<ExecutionPlan>,
+}
+
 fn check_name(name: &str) -> Result<(), String> {
     if name.is_empty()
         || name.len() > 128
@@ -524,6 +535,7 @@ fn check_lanes(lanes: u32) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Clone, Copy)]
 struct Choice<'a> {
     candidate: &'a Candidate,
     lanes: u32,
@@ -581,11 +593,85 @@ impl<'a> Choice<'a> {
                 .cmp(&other.candidate.implementation),
         )
     }
+
+    fn within_budget(&self, req: &PlanRequest) -> bool {
+        let Some(cap) = req.policy.max_cost_micros else {
+            return true;
+        };
+        let c = self.candidate;
+        let calls = req.invocations.unwrap_or(self.lanes);
+        let fixed =
+            c.cost_micros * f64::from(calls) + c.micros_per_unit * f64::from(req.work_units);
+        // A fixed fee cannot stand in for a missing time estimate on a metered route.
+        self.cost <= cap && (c.micros_per_ms == 0. || self.cost > fixed)
+    }
+
+    fn into_plan(self, req: &PlanRequest, reason: &str, rejected: Vec<Rejection>) -> ExecutionPlan {
+        let mut reason = reason.to_owned();
+        if req.target.is_some() || req.implementation.is_some() {
+            reason.push_str(" (pinned)");
+        }
+        if self.measured {
+            reason.push_str(" (measured)");
+        }
+        ExecutionPlan {
+            target: self.candidate.target.clone(),
+            implementation: self.candidate.implementation.clone(),
+            local: self.candidate.local,
+            parallelism: self.lanes,
+            estimated_ms: self.elapsed,
+            estimated_cost_micros: self.cost,
+            measured: self.measured,
+            reason,
+            rejected,
+        }
+    }
 }
 
 /// Enumerate the feasible lane counts of each approved implementation. A
 /// wider split can miss a cost or time budget even when a narrower one fits.
 pub fn plan(req: &PlanRequest) -> Result<ExecutionPlan, String> {
+    evaluate(req, None, false)
+}
+
+/// Return the admissible decisions a latency predictor can rank. Cost and
+/// locality objectives expose only the default winner.
+pub fn choices(req: &PlanRequest) -> Result<Choices, String> {
+    rank(req, false)
+}
+
+/// Rank lane counts as well as implementations for a batch of independent
+/// invocations. Refuse an oversized set rather than biasing it by truncation.
+pub fn batch_choices(req: &PlanRequest) -> Result<Choices, String> {
+    if req.invocations.is_none() {
+        return Err("ranking batch widths requires invocations".into());
+    }
+    rank(req, true)
+}
+
+fn rank(req: &PlanRequest, widths: bool) -> Result<Choices, String> {
+    let mut ranked = Vec::new();
+    let selected = evaluate(
+        req,
+        (req.objective == Objective::Latency).then_some(&mut ranked),
+        widths,
+    )?;
+    ranked.sort_unstable_by(|a, b| a.compare(b, req.objective));
+    let mut options = Vec::with_capacity(ranked.len().max(1));
+    options.push(selected.clone());
+    // Each rejection may contain two full identifiers. Sharing them on the
+    // selected plan keeps the Wasm response linear in the number of candidates.
+    for choice in ranked.into_iter().skip(1) {
+        options.push(choice.into_plan(req, "eligible alternative", vec![]));
+    }
+    Ok(Choices { selected, options })
+}
+
+fn evaluate<'a>(
+    req: &'a PlanRequest,
+    mut ranked: Option<&mut Vec<Choice<'a>>>,
+    widths: bool,
+) -> Result<ExecutionPlan, String> {
     req.validate()?;
     let mut rejected = vec![];
     let mut best: Option<Choice<'_>> = None;
@@ -606,24 +692,42 @@ pub fn plan(req: &PlanRequest) -> Result<ExecutionPlan, String> {
         };
         let mut fits_cost = false;
         let mut fits_deadline = false;
-        let mut feasible = false;
+        let mut feasible: Option<Choice<'_>> = None;
         for n in 1..=lanes {
             let choice = Choice::estimate(req, c, n)?;
-            let cost_ok = req.policy.max_cost_micros.is_none_or(|v| choice.cost <= v);
+            let cost_ok = choice.within_budget(req);
             let time_ok = req.policy.deadline_ms.is_none_or(|v| choice.elapsed <= v);
             fits_cost |= cost_ok;
             fits_deadline |= time_ok;
-            if cost_ok && time_ok {
-                feasible = true;
-                if best
-                    .as_ref()
-                    .is_none_or(|b| choice.compare(b, req.objective).is_lt())
-                {
-                    best = Some(choice);
+            if !cost_ok || !time_ok {
+                continue;
+            }
+            if widths && let Some(list) = &mut ranked {
+                if list.len() >= MAX_CANDIDATES {
+                    return Err(format!(
+                        "more than {MAX_CANDIDATES} feasible batch options, reduce maxParallelism or disable rankWidths"
+                    ));
                 }
+                list.push(choice);
+            }
+            if feasible
+                .as_ref()
+                .is_none_or(|b| choice.compare(b, req.objective).is_lt())
+            {
+                feasible = Some(choice);
             }
         }
-        if !feasible {
+        if let Some(choice) = feasible {
+            if !widths && let Some(list) = &mut ranked {
+                list.push(choice);
+            }
+            if best
+                .as_ref()
+                .is_none_or(|b| choice.compare(b, req.objective).is_lt())
+            {
+                best = Some(choice);
+            }
+        } else {
             reject(
                 match (fits_cost, fits_deadline) {
                     (false, false) => "exceeds maxCostMicros and deadlineMs",
@@ -643,28 +747,11 @@ pub fn plan(req: &PlanRequest) -> Result<ExecutionPlan, String> {
             .join(", ");
         return Err(format!("no eligible implementation: {causes}"));
     };
-    let mut reason = match req.objective {
+    let reason = match req.objective {
         Objective::Latency => "lowest estimated time",
         Objective::Cost => "lowest estimated cost",
         Objective::PreferLocal if best.candidate.local => "local preferred",
         Objective::PreferLocal => "no eligible local implementation",
-    }
-    .to_string();
-    if req.target.is_some() || req.implementation.is_some() {
-        reason.push_str(" (pinned)");
-    }
-    if best.measured {
-        reason.push_str(" (measured)");
-    }
-    Ok(ExecutionPlan {
-        target: best.candidate.target.clone(),
-        implementation: best.candidate.implementation.clone(),
-        local: best.candidate.local,
-        parallelism: best.lanes,
-        estimated_ms: best.elapsed,
-        estimated_cost_micros: best.cost,
-        measured: best.measured,
-        reason,
-        rejected,
-    })
+    };
+    Ok(best.into_plan(req, reason, rejected))
 }

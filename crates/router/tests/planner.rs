@@ -1,7 +1,10 @@
 use serde_json::{Value, json};
 use truman_router::{
     HISTORY_LIMIT, execute,
-    planner::{Candidate, Constraints, MAX_CANDIDATES, Measurement, Objective, PlanRequest, plan},
+    planner::{
+        Candidate, Constraints, MAX_CANDIDATES, Measurement, Objective, PlanRequest, batch_choices,
+        choices, plan,
+    },
 };
 
 fn wire(payload: Value) -> Value {
@@ -61,8 +64,15 @@ fn defaults_and_wire_format_keep_plans_and_placements_disjoint() {
     assert_eq!(chosen["ok"]["parallelism"], 1);
     let pure = plan(&serde_json::from_value(input.clone()).unwrap()).unwrap();
     assert_eq!(chosen, json!({"ok": pure}));
+    let options = wire(json!({"choices": input}));
+    assert_eq!(options, json!({"ok":{"selected":pure,"options":[pure]}}));
+    assert!(wire(json!({"choices":input,"plan":input}))["error"].is_string());
+    assert!(wire(json!({"choices":input,"targets":[]}))["error"].is_string());
     let mut mixed = json!({"bytes": 1, "targets":[{"name":"remote"}]});
     assert_eq!(wire(mixed.clone())["ok"]["target"], "remote");
+    mixed["choices"] = input.clone();
+    assert!(wire(mixed.clone())["error"].is_string());
+    mixed.as_object_mut().unwrap().remove("choices");
     mixed["plan"] = input.clone();
     assert!(wire(mixed)["error"].is_string());
     assert!(wire(input)["error"].is_string());
@@ -88,6 +98,7 @@ fn malformed_policy_or_request_cannot_silently_broaden_authority() {
         let mut v = valid.clone();
         v["policy"] = policy;
         assert!(wire(json!({"plan": v}))["error"].is_string(), "{v}");
+        assert!(wire(json!({"choices": v}))["error"].is_string(), "{v}");
     }
     for name in [
         "policy",
@@ -102,11 +113,13 @@ fn malformed_policy_or_request_cannot_silently_broaden_authority() {
         let mut v = valid.clone();
         v[name] = Value::Null;
         assert!(wire(json!({"plan":v}))["error"].is_string(), "{name}");
+        assert!(wire(json!({"choices":v}))["error"].is_string(), "{name}");
     }
     for name in ["memoryMiB", "target", "local", "implementation"] {
         let mut v = valid.clone();
         v["candidates"][0].as_object_mut().unwrap().remove(name);
         assert!(wire(json!({"plan":v}))["error"].is_string(), "{name}");
+        assert!(wire(json!({"choices":v}))["error"].is_string(), "{name}");
     }
     let duplicate = br#"{"plan":{"bytes":0,"candidates":[{"target":"device","implementation":"wasm","local":false,"local":true,"memoryMiB":1}]}}"#;
     let reply: Value = serde_json::from_slice(&execute(duplicate)).unwrap();
@@ -158,8 +171,9 @@ fn pins_and_scores_are_subordinate_to_every_hard_constraint() {
         json!({"localOnly":true}),
     ] {
         q.policy = serde_json::from_value(policy).unwrap();
-        assert!(plan(&q).is_err());
+        assert_eq!(choices(&q).unwrap_err(), plan(&q).unwrap_err());
         assert!(wire(json!({"plan":q}))["error"].is_string());
+        assert!(wire(json!({"choices":q}))["error"].is_string());
     }
     q.policy = Constraints {
         max_remote_bytes: Some(1000),
@@ -169,6 +183,27 @@ fn pins_and_scores_are_subordinate_to_every_hard_constraint() {
     q.bytes = 0;
     q.policy.local_only = true;
     assert!(plan(&q).unwrap_err().contains("local execution"));
+}
+
+#[test]
+fn metered_capacity_without_a_price_estimate_cannot_satisfy_a_budget() {
+    let mut c = Candidate::new("device", "metered", true, 128);
+    c.micros_per_ms = 1.;
+    c.warm = true;
+    c.startup_ms = 10.;
+    let mut q = PlanRequest::new(1, vec![c]);
+    assert_eq!(plan(&q).unwrap().estimated_cost_micros, 0.);
+    for cap in [0., 10.] {
+        q.policy.max_cost_micros = Some(cap);
+        assert!(plan(&q).is_err());
+        assert!(choices(&q).is_err());
+    }
+    q.candidates[0].cost_micros = 2.;
+    q.candidates[0].micros_per_unit = 3.;
+    assert!(plan(&q).is_err());
+    assert!(choices(&q).is_err());
+    q.candidates[0].base_ms = 2.;
+    assert_eq!(plan(&q).unwrap().estimated_cost_micros, 7.);
 }
 
 #[test]
@@ -221,6 +256,7 @@ fn exact_caps_are_checked_and_ineligible_candidates_are_explained() {
         let selected = plan(&q).unwrap();
         assert_eq!(selected.target, "home");
         assert!(selected.rejected[0].reason.contains(cause));
+        assert_eq!(choices(&q).unwrap().options, [selected]);
     }
     q.candidates[0] = Candidate {
         max_input_bytes: Some(1000),
@@ -403,6 +439,10 @@ fn extreme_values_are_bounded_on_both_abis() {
     q.history = vec![measurement.clone(); 2];
     assert!(plan(&q).unwrap().measured);
     assert!(wire(json!({"plan":q}))["ok"]["measured"].as_bool().unwrap());
+    assert_eq!(
+        wire(json!({"choices":q}))["ok"]["selected"]["measured"],
+        true
+    );
     q.bytes += 1;
     assert!(plan(&q).is_err());
     q.bytes = 1;
@@ -498,6 +538,7 @@ fn batches_account_for_each_invocation_and_the_whole_disclosure() {
     assert_eq!(serial.estimated_ms, 15.1);
     request.policy.max_remote_bytes = Some(249);
     assert!(plan(&request).unwrap_err().contains("maxRemoteBytes"));
+    assert!(choices(&request).unwrap_err().contains("maxRemoteBytes"));
     request.policy.max_remote_bytes = None;
     request.policy.max_cost_micros = Some(29.);
     assert!(plan(&request).is_err());
@@ -508,4 +549,171 @@ fn batches_account_for_each_invocation_and_the_whole_disclosure() {
     }
     request.invocations = Some(0);
     assert!(plan(&request).is_err());
+}
+
+#[test]
+fn choices_rank_one_feasible_width_per_implementation_in_both_abis() {
+    let mut q = request();
+    q.candidates.push(Candidate {
+        implementation: "native".into(),
+        ..local()
+    });
+    q.candidates.push(Candidate {
+        available: false,
+        implementation: "drained".into(),
+        ..local()
+    });
+    let set = choices(&q).unwrap();
+    assert_eq!(set.selected, plan(&q).unwrap());
+    assert_eq!(set.options[0], set.selected);
+    assert_eq!(set.selected.rejected.len(), 1);
+    let order: Vec<_> = set
+        .options
+        .iter()
+        .map(|o| (o.implementation.as_str(), o.parallelism))
+        .collect();
+    assert_eq!(order, [("native", 6), ("wasm", 6), ("cuda", 2)]);
+    assert!(set.options[1..].iter().all(|p| p.rejected.is_empty()));
+    assert_eq!(wire(json!({"choices":q})), json!({"ok":set}));
+    q.candidates.reverse();
+    assert_eq!(set, choices(&q).unwrap());
+
+    // Compare each option with the regular planner forced to the same pair.
+    for option in &set.options {
+        q.target = Some(option.target.clone());
+        q.implementation = Some(option.implementation.clone());
+        let pinned = plan(&q).unwrap();
+        assert_eq!(option.parallelism, pinned.parallelism);
+        assert_eq!(option.estimated_ms, pinned.estimated_ms);
+        assert_eq!(option.estimated_cost_micros, pinned.estimated_cost_micros);
+        assert_eq!(choices(&q).unwrap().options, [pinned]);
+    }
+}
+
+#[test]
+fn batch_rankings_only_offer_eligible_widths_and_preserve_the_winner() {
+    let mut q = request();
+    assert!(batch_choices(&q).is_err());
+    q.invocations = Some(4);
+    q.largest_input_bytes = Some(300);
+    q.policy.local_only = true;
+    q.policy.deadline_ms = Some(10.);
+    let set = batch_choices(&q).unwrap();
+    assert_eq!(set.selected, plan(&q).unwrap());
+    assert_eq!(set.selected, set.options[0]);
+    assert!(set.options.iter().all(|o| o.local));
+    assert_eq!(
+        set.options
+            .iter()
+            .map(|o| o.parallelism)
+            .collect::<Vec<_>>(),
+        [3, 4, 2]
+    );
+    assert_eq!(
+        wire(json!({"choices": q, "rankWidths": true})),
+        json!({"ok": set})
+    );
+    q.candidates[0].micros_per_ms = 1.;
+    q.policy.max_cost_micros = Some(19.);
+    assert_eq!(batch_choices(&q).unwrap().options.len(), 2);
+    q.objective = Objective::Cost;
+    assert_eq!(batch_choices(&q).unwrap().options, [plan(&q).unwrap()]);
+}
+
+#[test]
+fn oversized_width_rankings_fail_without_dropping_routes() {
+    let mut q = request();
+    q.invocations = Some(6);
+    q.largest_input_bytes = Some(300);
+    q.candidates = (0..MAX_CANDIDATES)
+        .map(|i| Candidate {
+            target: i.to_string(),
+            ..local()
+        })
+        .collect();
+    assert_eq!(choices(&q).unwrap().options.len(), MAX_CANDIDATES);
+    assert!(
+        batch_choices(&q)
+            .unwrap_err()
+            .contains("reduce maxParallelism")
+    );
+    q.max_parallelism = 1;
+    assert_eq!(
+        batch_choices(&q).unwrap().options,
+        choices(&q).unwrap().options
+    );
+}
+
+#[test]
+fn ranking_cannot_trade_away_policy_or_selected_objective() {
+    let mut q = request();
+    q.work_units = 10;
+    q.policy.max_cost_micros = Some(50.);
+    let set = choices(&q).unwrap();
+    assert_eq!(set.options[1].parallelism, 1);
+    assert_eq!(set.options[1].estimated_cost_micros, 37.);
+    q.policy.deadline_ms = Some(25.);
+    let winner = plan(&q).unwrap();
+    assert!(winner.rejected[0].reason.contains("both"));
+    assert_eq!(choices(&q).unwrap().options, [winner]);
+
+    q.policy = Constraints::default();
+    q.candidates[0].queue_ms = 50.;
+    assert_eq!(choices(&q).unwrap().selected.target, "home");
+    for objective in [Objective::Cost, Objective::PreferLocal] {
+        q.objective = objective;
+        let winner = plan(&q).unwrap();
+        assert_eq!(winner.target, "device");
+        assert_eq!(wire(json!({"choices":q}))["ok"]["options"], json!([winner]));
+        assert_eq!(choices(&q).unwrap().options, [winner]);
+    }
+    q.objective = Objective::Latency;
+    q.policy.local_only = true;
+    assert_eq!(choices(&q).unwrap().options, [plan(&q).unwrap()]);
+}
+
+#[test]
+fn choices_keep_measured_alternatives_and_expire_old_evidence() {
+    let mut q = request();
+    q.history = vec![
+        Measurement {
+            invocations: None,
+            target: "home".into(),
+            implementation: "cuda".into(),
+            work_units: q.work_units,
+            bytes: q.bytes,
+            parallelism: 1,
+            warm: false,
+            elapsed_ms: 9.,
+            finished_ms: 0,
+        };
+        2
+    ];
+    let set = choices(&q).unwrap();
+    let alt = &set.options[1];
+    assert!(alt.measured);
+    assert_eq!(alt.parallelism, 1);
+    assert_eq!(alt.estimated_ms, 9.08);
+    assert_eq!(wire(json!({"choices":q})), json!({"ok":set}));
+    q.now_ms = q.ttl_ms;
+    let set = choices(&q).unwrap();
+    assert!(!set.options[1].measured);
+    assert_eq!(set.options[1].parallelism, 2);
+}
+
+#[test]
+fn mixed_eligibility_with_maximum_names_fits_the_bounded_wire_format() {
+    let candidates = (0..MAX_CANDIDATES)
+        .map(|i| Candidate {
+            available: i % 2 == 0,
+            ..Candidate::new(format!("{i:0128}"), "x".repeat(128), true, 64)
+        })
+        .collect();
+    let q = PlanRequest::new(1, candidates);
+    let reply = wire(json!({"choices":q}));
+    assert_eq!(
+        reply["ok"]["options"].as_array().unwrap().len(),
+        MAX_CANDIDATES / 2
+    );
+    assert_eq!(reply, json!({"ok": choices(&q).unwrap()}));
 }
