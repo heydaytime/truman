@@ -1,0 +1,11 @@
+/target/
+/apple/.build/
+/apple/.swiftpm/
+/apple/TrumanFFI.xcframework/
+/apple/Sources/
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/local.properties
+/android/src/main/kotlin/dev/truman/sdk/truman_mobile.kt
+/android/src/main/jniLibs/

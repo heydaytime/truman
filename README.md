@@ -1,107 +1,104 @@
 # Truman
 
-**Boxes for AI agents.** Give an agent somewhere to keep files and run code, without giving it a computer.
+Truman lets an app run a customer's own computation on their device, a self-hosted server or Cloudflare. The app chooses the destinations it trusts. A local Rust router picks one for each call. Devices never register as workers or take jobs from other customers.
 
-A box holds files, runs JavaScript, and reaches only the hosts you allow. There is no container, virtual machine or shell behind it. Each run gets a fresh JavaScript engine inside WebAssembly, and the files live in SQLite, so an idle box is only a file on disk.
+This is a testing release. It ships one complete integration, finding duplicate invoices. The same Rust task runs natively through Swift, Kotlin and Rust, and as WebAssembly in a browser, a Wasmtime server and a Cloudflare Worker.
 
-```js
-import { Truman } from "truman";
+## Try the playground
 
-const truman = new Truman({ dir: "./boxes" });
-const box = await truman.create("ada");
+With rustup, the pinned Rust toolchain, the `wasm32-unknown-unknown` target, Bash, OpenSSL, curl and shasum available, `./scripts/demo.sh` builds the task and starts the [local playground](http://127.0.0.1:8790) and a Wasmtime server on loopback port 8788. The first release build compiles Wasmtime. The app generates synthetic data, exposes no file picker, and keeps history in the tab. Both processes stop with the launcher.
 
-await box.write("sales.csv", "region,amount\nnorth,20\nsouth,22\n");
+The browser and local server work without a cloud account. Set `TRUMAN_CLOUD_URL` to the deployed Worker's HTTPS origin and supply its server credential as `TRUMAN_TOKEN` to enable Cloudflare in the demo. The app gateway adds the credential on the server. The browser gets a temporary token for the loopback Wasmtime process. The playground assumes a trusted, single-user development machine. Keep it on loopback.
 
-const result = await box.run(`
-  const [, ...rows] = read("sales.csv").trim().split("\\n");
-  const total = rows.reduce((sum, row) => sum + Number(row.split(",")[1]), 0);
-  write("report.json", { rows: rows.length, total });
-  console.log("total is", total);
-`);
+- Try 2,000 invoices on **Standard** and **Slower device** with automatic placement. These settings change estimates only. Actual elapsed time is measured independently.
+- Pin Cloudflare or the local server to send the synthetic input there. Compare the result and transmitted bytes with **This browser**.
+- Enable **Keep data in this browser** and pin a remote. The call fails before transmission.
 
-console.log(result.output);
-console.log(await box.read("report.json"));
-await truman.close();
+## Embed a task
+
+A task is a Rust function from one serializable input to one serializable output. Start from [the invoice crate](examples/invoices/src/lib.rs). Use a workspace crate with `cdylib` and `rlib` outputs and a dependency on [truman-guest](crates/guest). Export one function per crate.
+
+```rust
+pub fn sum(values: Vec<u32>) -> Result<u64, String> {
+    Ok(values.into_iter().map(u64::from).sum())
+}
+
+truman_guest::export!(sum);
 ```
 
-```text
-total is 42
+`./scripts/build.sh invoices` compiles the task and router, caps Wasm linear memory at 32 MiB and writes the named task, a deployment copy called `task.wasm`, `router.wasm` and `manifest.json` into `dist/`. Pass another workspace package name for a different task. Use a lower-case Rust identifier. The manifest pins both module digests. Distribute the same build together and bind the native implementation from the same source revision.
+
+| App | Integration |
+| --- | --- |
+| Browser | [Browser SDK and example](web/README.md) with a Web Worker and TypeScript declarations |
+| iOS, macOS, Android | [Swift and Kotlin bindings](mobile/README.md) built with UniFFI from a task-specific Rust adapter |
+| Native Rust | [Blocking Rust client](crates/truman/src/lib.rs) with typed Serde input and output |
+
+```rust
+let manifest = std::fs::read_to_string("dist/manifest.json")?;
+let client = truman::Client::new(&manifest, truman::Config::default(), invoices::execute)?;
+let run: truman::Run<invoices::Report> = client.run(&batch, "auto")?;
+println!("{} found {} duplicates", run.decision.target, run.value.duplicates.len());
+```
+
+A default client is local only. Bind a separate policy to each task. In an agent application, expose approved functions and typed arguments to the model. Keep configuration, credentials, routing permissions and result disclosure under app control. A local task result can still contain private data.
+
+## Placement contract
+
+The [router](crates/router/src/lib.rs) runs entirely inside the caller. Both native and browser clients use this Rust implementation. Its inputs are the serialized byte count, the current profiles, the app policy and the requested placement.
+
+```json
 {
-  "rows": 2,
-  "total": 42
+  "policy": {
+    "allowed": ["device", "home", "cloudflare"],
+    "maxRemoteBytes": 262144,
+    "localBudgetMs": 25
+  },
+  "device": { "msPerKiB": 0.4 },
+  "remotes": [{
+    "name": "home",
+    "url": "https://compute.example.com",
+    "token": "<short-lived application token>",
+    "available": true,
+    "baseMs": 5,
+    "msPerKiB": 0.02,
+    "uploadMbps": 100
+  }]
 }
 ```
 
-## Why Truman
+This is the native client configuration shape. The browser takes a token callback. Only registered endpoints can execute. Excluding a name from `allowed` prevents its use. An empty list denies all. Omit the list to allow every registered target. Explicitly unavailable destinations and remotes over the upload limit are excluded first.
 
-- **It starts at once.** There is nothing to boot. A new run restores a ready-made engine instead of starting a machine.
-- **It says no by default.** A box has no network until you name the hosts it may reach, and it never sees the keys you attach to its requests.
-- **It always ends.** Compute, time, memory, storage and output all have limits. An endless loop stops, and the files it wrote are kept.
-- **It talks to agents.** Every box writes its own manual for your prompt, and its errors say what to do next.
-- **It remembers.** Files last between runs. You can save a copy of a box, go back to it, or start a hundred new boxes from it.
-- **It runs in two places with one API:** on Cloudflare as Durable Objects, or in one Node.js process on your own Linux machine.
+| Requested placement | Decision among eligible destinations |
+| --- | --- |
+| `auto` | Keep work within the local time budget on the device, otherwise minimize estimated duration |
+| `preferDevice` | Choose the device whenever eligible, otherwise minimize estimated duration |
+| `device` | Require local execution |
+| A registered name | Require that exact endpoint |
+| Custom logic | Return a placement from a browser callback or compute a placement in the calling app before invoking the SDK |
 
-## Install
+No eligible target means an error. A pin never overrides policy. A failed request is never retried elsewhere. A successful call returns `value` plus `decision` with the target, reason and estimated milliseconds. Rust clients can call `decide` without performing I/O.
 
-```sh
-npm install github:heydaytime/truman
-```
+The estimate is `baseMs + msPerKiB × inputKiB + transferMs`. Transfer is zero locally and `8 × inputBytes / (1000 × uploadMbps)` remotely. Base time should include latency, queueing and any expected response overhead. The default local budget is 25 ms. Default profiles favor local execution. Supply measured profiles for your task and device class. Availability comes from the app or the browser's online hint. The SDK does not probe servers, learn timings, measure battery or discover nearby devices.
 
-Truman needs Node.js 24 or later. It is installed from GitHub; the `truman` package on npm is a different project.
+## Run an endpoint
 
-## Give a box to an agent
+The [Wasmtime host](crates/host) loads one operator-supplied Wasm file at startup. `cargo run --release -p truman-host -- dist/invoices.wasm` binds to 127.0.0.1:8788 by default and requires `TRUMAN_TOKEN`. A second argument sets the listen address. It rejects host imports, reuses compiled code and creates fresh memory per call. It limits each invocation to 32 MiB of Wasm memory and 500 million fuel units, with at most eight concurrent calls per process.
 
-An agent needs two things: the box's manual in its prompt, and one tool that runs code.
+The [Worker adapter](cloudflare/index.mjs) bundles the same task at deployment. With the project-local Wrangler installed, Cloudflare credentials configured and the server token injected, `./scripts/deploy.sh` builds the invoice task, deploys the Worker named in [its config](cloudflare/wrangler.jsonc) and sets the token. A new task needs its own deployment name or it will replace the current endpoint.
 
-```js
-import { Truman } from "truman";
+Both implement the same protocol.
 
-const truman = new Truman({ dir: "./boxes" });
-const box = await truman.create("ada");
+- `GET /health` returns the SHA-256 digest of the deployed task.
+- `POST /v1/run/<digest>` accepts a bearer-authenticated JSON body. Each direction is limited to 1 MiB. The response is `{"ok": value}` or `{"error": message}`. Non-200 statuses are transport failures.
+- Callers send input only. Neither endpoint accepts a module, script, filesystem path or another destination from the request.
 
-const system = `You are a data analyst.\n\n${await box.manual()}`;
-const tool = {
-  name: "run",
-  description: "Run JavaScript in your box and see what it prints.",
-  input_schema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
-};
-const onToolCall = async ({ code }) => (await box.run(code)).output;
+Use HTTPS beyond loopback. The self-hosted service needs TLS termination. For customer deployment, put a gateway in front of either service to authenticate users, authorize each task and enforce quotas. Never put the shared server token in a shipped client. Digests prevent accidental version mismatch and do not authenticate an untrusted server. Keep previous versions available for installed apps or reject stale calls explicitly.
 
-console.log(await onToolCall({ code: "read('report.csv')" }));
-await truman.close();
-```
+Native code is trusted app code. The browser and Cloudflare use their own WebAssembly engines, with platform-specific limits. Reserve these paths for reviewed, bounded, side-effect-free tasks. The SDK offers no arbitrary downloaded code, distributed pool, shared filesystem, transparent state migration or background execution.
 
-```text
-Error: there is no file "report.csv". "/" is empty
-  1 | read('report.csv')
-  at run.js:1:1
-```
+## Verification
 
-That is the whole integration, and it works with any model that can call tools. [Boxes for agents](docs/agents.md) covers the rest.
+`npm ci --prefix web` installs the development tools. With Playwright Chromium installed or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` set, `./scripts/test.sh` checks formatting, strict Clippy, workspace tests, Wasm compilation and the browser against local workerd. Mobile builds have separate [binding tests](mobile/README.md).
 
-## Learn more
-
-|                                      |                                                                                  |
-| ------------------------------------ | -------------------------------------------------------------------------------- |
-| [Boxes for agents](docs/agents.md)   | The prompt, the tool, what code can do inside a box, network access and secrets. |
-| [Hosting](docs/hosting.md)           | Running on your own Linux machine or on Cloudflare.                              |
-| [API](docs/api.md)                   | Every method, setting, limit and error.                                          |
-| [How it works](docs/how-it-works.md) | The engine, how limits are kept, and what the security does and does not cover.  |
-
-## When to use something else
-
-Truman runs JavaScript, and only JavaScript. If your agent needs a shell, Python, npm packages, a browser or a compiler, use a container or a virtual machine.
-
-## Develop
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-```
-
-The tests run the same cases on Node.js and on Cloudflare's local runtime. They also run every JavaScript example in these docs, and need no network.
-
-## License
-
-[MIT](LICENSE). The bundled QuickJS engine is also MIT; see [its license](vendor/quickjs/LICENSE).
+With the playground running, `node --test web/playground.test.mjs` verifies actual routing, privacy and results. `node web/measure.mjs` checks every duplicate and times eleven warm calls per destination and input size after one warm-up. Both send synthetic data to the real Worker when configured. See [the initial measurements](MEASUREMENTS.md).

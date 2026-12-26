@@ -1,0 +1,12 @@
+[package]
+name = "truman-playground"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+tokio = { version = "1", features = ["macros","rt-multi-thread","net"] }
+serde_json = "1"
+truman = { path = "../../crates/truman" }
+invoices = { path = "../invoices" }
