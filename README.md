@@ -2,7 +2,7 @@
 
 Truman lets an app run a customer's own computation on their device, a self-hosted server or Cloudflare. The app chooses the destinations it trusts. A local Rust router picks one for each call. Devices never register as workers or take jobs from other customers.
 
-[Full stack measurements](STACK-MEASUREMENTS.md) · [Box SDK](boxes/README.md) · [Policy and placement](crates/router/PLANNER.md) · [Deployment and rollback](deploy/README.md)
+[Plain-English guide (HTML)](GUIDE.html) · [Full stack measurements](STACK-MEASUREMENTS.md) · [Box SDK](boxes/README.md) · [Policy and placement](crates/router/PLANNER.md) · [Deployment and rollback](deploy/README.md)
 
 Start with a **task** when you know the computation. Start with a **box** when an agent needs to write a short program, work on private files and come back later. An app can keep a box on the device while giving the agent a tool that sends only approved inputs to a backend. A thousand idle boxes can share one worker pool.
 
