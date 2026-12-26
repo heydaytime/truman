@@ -1,0 +1,12 @@
+8 direct median=0.0194ms p95=0.0317ms remote=0/21
+8 device median=0.0316ms p95=0.0493ms remote=0/21
+8 server median=9.4596ms p95=10.2233ms remote=21/21
+8 auto median=0.0399ms p95=0.0493ms remote=0/21
+14 direct median=2.9060ms p95=3.4705ms remote=0/21
+14 device median=2.5960ms p95=3.2756ms remote=0/21
+14 server median=10.1713ms p95=11.2729ms remote=21/21
+14 auto median=3.4184ms p95=3.6364ms remote=0/21
+16 direct median=11.2581ms p95=13.6214ms remote=0/21
+16 device median=11.2873ms p95=11.3164ms remote=0/21
+16 server median=12.9865ms p95=60.7392ms remote=21/21
+16 auto median=13.2734ms p95=14.0137ms remote=0/21

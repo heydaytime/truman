@@ -1,6 +1,9 @@
 //! Native binding for the same task and policy engine used by the Rust SDK.
 use invoices::{Duplicate, Invoice, Report as InvoiceSummary};
+use itinerary::{Point, Route};
+use std::sync::Arc;
 use truman::Decision;
+pub type RouteReport = truman::Run<Route>;
 pub type InvoiceReport = truman::Run<InvoiceSummary>;
 
 uniffi::setup_scaffolding!();
@@ -44,22 +47,135 @@ pub enum TrumanError {
     Execution { detail: String },
 }
 
-/// Synchronous. Invoke off the UI thread. Config is the Rust client's JSON configuration.
-/// With the default config no remote endpoint is registered.
-#[uniffi::export(default(config = "{}", placement = "auto"))]
-pub fn find_duplicates(
-    invoices: Vec<Invoice>,
-    config: String,
-    placement: String,
-) -> Result<InvoiceReport, TrumanError> {
-    let config = serde_json::from_str(&config).map_err(|error| TrumanError::Execution {
-        detail: error.to_string(),
-    })?;
-    truman::Client::new(
-        include_str!("../../dist/manifest.json"),
-        config,
-        invoices::execute,
-    )
-    .and_then(|client| client.run(&invoices::Batch { invoices }, &placement))
-    .map_err(|detail| TrumanError::Execution { detail })
+#[uniffi::remote(Record)]
+pub struct Point {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[uniffi::remote(Record)]
+pub struct Route {
+    pub order: Vec<u32>,
+    pub distance: u32,
+}
+
+#[uniffi::remote(Record)]
+pub struct RouteReport {
+    pub decision: Decision,
+    pub value: Route,
+}
+
+#[derive(Clone, Copy, PartialEq, uniffi::Enum)]
+pub enum TrumanTask {
+    Invoices,
+    Itinerary,
+}
+
+impl From<String> for TrumanError {
+    fn from(detail: String) -> Self {
+        Self::Execution { detail }
+    }
+}
+
+/// Each instance owns one task's permissions, connection pool and timing history.
+/// Hold it across calls, and run blocking methods off the UI thread.
+#[derive(uniffi::Object)]
+pub struct TaskClient {
+    task: TrumanTask,
+    client: truman::Client,
+}
+
+#[uniffi::export]
+impl TaskClient {
+    #[uniffi::constructor(default(config = "{}"))]
+    pub fn new(task: TrumanTask, config: String) -> Result<Arc<Self>, TrumanError> {
+        let config = serde_json::from_str(&config).map_err(|e| e.to_string())?;
+        let client = match task {
+            TrumanTask::Invoices => truman::Client::new(
+                include_str!("../../dist/invoices/manifest.json"),
+                config,
+                invoices::execute,
+            ),
+            TrumanTask::Itinerary => truman::Client::new(
+                include_str!("../../dist/itinerary/manifest.json"),
+                config,
+                itinerary::execute,
+            ),
+        }?;
+        Ok(Arc::new(Self { task, client }))
+    }
+
+    #[uniffi::method(default(placement = "auto"))]
+    pub fn find_duplicates(
+        &self,
+        invoices: Vec<Invoice>,
+        placement: String,
+    ) -> Result<InvoiceReport, TrumanError> {
+        if self.task != TrumanTask::Invoices {
+            return Err(TrumanError::Execution {
+                detail: "findDuplicates requires the invoices task".into(),
+            });
+        }
+        Ok(self.client.run(&invoices::Batch { invoices }, &placement)?)
+    }
+
+    #[uniffi::method(default(placement = "auto"))]
+    pub fn shortest_route(
+        &self,
+        points: Vec<Point>,
+        placement: String,
+    ) -> Result<RouteReport, TrumanError> {
+        if self.task != TrumanTask::Itinerary {
+            return Err(TrumanError::Execution {
+                detail: "shortestRoute requires the itinerary task".into(),
+            });
+        }
+        let units = itinerary::work_units(points.len())?;
+        Ok(self
+            .client
+            .run_with_work(&itinerary::Trip { points }, &placement, units)?)
+    }
+
+    /// Returns a JSON object with decision and value. Only bundled tasks may execute.
+    #[uniffi::method(default(placement = "auto"))]
+    pub fn run_json(&self, input: String, placement: String) -> Result<String, TrumanError> {
+        if input.len() > truman_guest::MAX_BYTES {
+            return Err(TrumanError::Execution {
+                detail: "input exceeds 1 MiB".into(),
+            });
+        }
+        match self.task {
+            TrumanTask::Invoices => {
+                let batch: invoices::Batch =
+                    serde_json::from_str(&input).map_err(|e| e.to_string())?;
+                serde_json::to_string(&self.find_duplicates(batch.invoices, placement)?)
+            }
+            TrumanTask::Itinerary => {
+                let trip: itinerary::Trip =
+                    serde_json::from_str(&input).map_err(|e| e.to_string())?;
+                serde_json::to_string(&self.shortest_route(trip.points, placement)?)
+            }
+        }
+        .map_err(|e| e.to_string().into())
+    }
+
+    #[uniffi::method(default(placement = "auto", work_units = None))]
+    pub fn decide(
+        &self,
+        bytes: u32,
+        placement: String,
+        work_units: Option<u32>,
+    ) -> Result<Decision, TrumanError> {
+        Ok(self
+            .client
+            .decide_with_work(bytes as usize, &placement, work_units)?)
+    }
+
+    pub fn diagnostics(&self) -> String {
+        serde_json::to_string(&self.client.diagnostics()).expect("serializable timing samples")
+    }
+
+    pub fn reset_history(&self) {
+        self.client.reset_history();
+    }
 }

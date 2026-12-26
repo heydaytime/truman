@@ -1,104 +1,70 @@
-use std::{env, fs, sync::Arc, time::Duration};
-
 use anyhow::{Context, Result, ensure};
-use axum::{
-    Router,
-    body::to_bytes,
-    extract::{Request, State},
-    http::{
-        Method, StatusCode,
-        header::{AUTHORIZATION, CONTENT_TYPE},
-    },
-    response::IntoResponse,
-    routing::{get, post},
-};
 use sha2::{Digest, Sha256};
-use subtle::ConstantTimeEq;
-use tokio::{net::TcpListener, sync::Semaphore, task::spawn_blocking, time::timeout};
-use tower_http::cors::{Any, CorsLayer};
-use truman_host::{Executor, MAX_BYTES};
+use std::{collections::BTreeMap, env, fs, path::Path, sync::Arc};
+use tokio::{net::TcpListener, sync::Semaphore};
+use truman_host::{
+    Executor, MAX_BYTES,
+    server::{Task, app},
+};
 
-struct Host {
-    executor: Executor,
-    authorization: String,
-    slots: Arc<Semaphore>,
-}
-
-async fn run(
-    State(host): State<Arc<Host>>,
-    request: Request,
-) -> Result<impl IntoResponse, StatusCode> {
-    let authorized = request
-        .headers()
-        .get(AUTHORIZATION)
-        .is_some_and(|v| v.as_bytes().ct_eq(host.authorization.as_bytes()).into());
-    if !authorized {
-        return Err(StatusCode::UNAUTHORIZED);
+fn load_catalog(dir: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
+    let index: serde_json::Value = serde_json::from_slice(&fs::read(dir.join("catalog.json"))?)?;
+    let tasks: BTreeMap<String, String> = serde_json::from_value(index["tasks"].clone())?;
+    let mut modules = BTreeMap::new();
+    for (name, digest) in tasks {
+        ensure!(
+            !name.is_empty() && name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_'),
+            "invalid task name"
+        );
+        let wasm = fs::read(dir.join(&name).join(format!("{name}.wasm")))?;
+        ensure!(
+            format!("{:x}", Sha256::digest(&wasm)) == digest,
+            "task digest mismatch for {name}"
+        );
+        modules.insert(name, wasm);
     }
-
-    // Bound both buffered inputs and CPU work, even if a caller disconnects mid-call.
-    let permit = host
-        .slots
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    let input = timeout(
-        Duration::from_secs(10),
-        to_bytes(request.into_body(), MAX_BYTES),
-    )
-    .await
-    .map_err(|_| StatusCode::REQUEST_TIMEOUT)?
-    .map_err(|_| StatusCode::PAYLOAD_TOO_LARGE)?;
-    let output = spawn_blocking(move || {
-        let _permit = permit;
-        host.executor.run(&input)
-    })
-    .await
-    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-    .map_err(|error| {
-        eprintln!("Truman execution failed: {error:#}");
-        StatusCode::INTERNAL_SERVER_ERROR
-    })?;
-    Ok(([(CONTENT_TYPE, "application/json")], output))
-}
-
-fn app(wasm: &[u8], token: &str, slots: Arc<Semaphore>) -> Result<Router> {
-    ensure!(
-        !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic()),
-        "TRUMAN_TOKEN must be nonempty visible ASCII without spaces"
-    );
-    let digest = format!("{:x}", Sha256::digest(wasm));
-    let health = format!(r#"{{"digest":"{digest}"}}"#);
-    let host = Arc::new(Host {
-        executor: Executor::new(wasm)?,
-        authorization: format!("Bearer {token}"),
-        slots,
-    });
-    let cors = CorsLayer::new()
-        .allow_origin(Any)
-        .allow_methods([Method::GET, Method::POST])
-        .allow_headers([AUTHORIZATION, CONTENT_TYPE]);
-    Ok(Router::new()
-        .route(
-            "/health",
-            get(async move || ([(CONTENT_TYPE, "application/json")], health)),
-        )
-        .route(&format!("/v1/run/{digest}"), post(run))
-        .layer(cors)
-        .with_state(host))
+    Ok(modules)
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    const USAGE: &str = "usage: truman-host <module.wasm> [127.0.0.1:8788]";
+    const USAGE: &str = "usage: truman-host <package-directory> [127.0.0.1:8788 | --run <name>]";
     let mut args = env::args().skip(1);
     let path = args.next().context(USAGE)?;
     let address = args.next().unwrap_or_else(|| "127.0.0.1:8788".into());
+    let modules = load_catalog(Path::new(&path)).with_context(|| format!("reading {path}"))?;
+    if address == "--run" {
+        use std::io::Read;
+        let name = args.next().context(USAGE)?;
+        ensure!(args.next().is_none(), USAGE);
+        let wasm = modules
+            .get(&name)
+            .context("task missing from package, build it first")?;
+        let mut bytes = Vec::new();
+        std::io::stdin()
+            .take(MAX_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)?;
+        let output = Executor::new(wasm)?.run(&bytes)?;
+        println!("{}", std::str::from_utf8(&output)?);
+        ensure!(
+            serde_json::from_slice::<serde_json::Value>(&output)?
+                .get("ok")
+                .is_some(),
+            "task rejected input"
+        );
+        return Ok(());
+    }
     ensure!(args.next().is_none(), USAGE);
     let token = env::var("TRUMAN_TOKEN").context("set TRUMAN_TOKEN to a strong random secret")?;
-    let wasm = fs::read(&path).with_context(|| format!("reading {path}"))?;
     let parallelism = std::thread::available_parallelism()?.get().min(8);
-    let router = app(&wasm, &token, Arc::new(Semaphore::new(parallelism)))?;
+    let router = app(
+        modules
+            .into_iter()
+            .map(|(k, v)| (k, Task::Wasm(v)))
+            .collect(),
+        &token,
+        Arc::new(Semaphore::new(parallelism)),
+    )?;
     let listener = TcpListener::bind(address).await?;
     eprintln!(
         "Truman listening on http://{} ({parallelism} slots)",
@@ -106,75 +72,4 @@ async fn main() -> Result<()> {
     );
     axum::serve(listener, router).await?;
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use axum::{body::Body, http::header::ACCESS_CONTROL_ALLOW_ORIGIN};
-    use tower::ServiceExt;
-
-    #[tokio::test]
-    async fn authenticate_and_route_exact_digest_with_limits() {
-        let wasm = wat::parse_str(include_str!("../tests/echo.wat")).unwrap();
-        let slots = Arc::new(Semaphore::new(1));
-        assert!(app(&wasm, "", slots.clone()).is_err());
-        let router = app(&wasm, "secret", slots.clone()).unwrap();
-        let digest = format!("{:x}", Sha256::digest(&wasm));
-        let health = router
-            .clone()
-            .oneshot(Request::get("/health").body(Body::empty()).unwrap())
-            .await
-            .unwrap();
-        assert_eq!(health.status(), StatusCode::OK);
-        let body = to_bytes(health.into_body(), 1024).await.unwrap();
-        assert_eq!(body, format!(r#"{{"digest":"{digest}"}}"#));
-        let route = format!("/v1/run/{digest}");
-        let preflight = Request::builder()
-            .method(Method::OPTIONS)
-            .uri(&route)
-            .header("origin", "https://example.org")
-            .header("access-control-request-method", "POST")
-            .header(
-                "access-control-request-headers",
-                "authorization,content-type",
-            )
-            .body(Body::empty())
-            .unwrap();
-        let response = router.clone().oneshot(preflight).await.unwrap();
-        assert_eq!(response.status(), StatusCode::OK);
-        assert_eq!(response.headers()[ACCESS_CONTROL_ALLOW_ORIGIN], "*");
-        let call = async |path: &str, token: &str, body: Body| {
-            let request = Request::post(path)
-                .header(AUTHORIZATION, token)
-                .body(body)
-                .unwrap();
-            router.clone().oneshot(request).await.unwrap()
-        };
-        let auth = "Bearer secret";
-        assert_eq!(
-            call("/v1/run/wrong", auth, Body::empty()).await.status(),
-            StatusCode::NOT_FOUND
-        );
-        assert_eq!(
-            call(&route, "Bearer other!", Body::empty()).await.status(),
-            StatusCode::UNAUTHORIZED
-        );
-        assert_eq!(
-            call(&route, auth, Body::from(vec![0; MAX_BYTES + 1]))
-                .await
-                .status(),
-            StatusCode::PAYLOAD_TOO_LARGE
-        );
-        let permit = slots.try_acquire().unwrap();
-        assert_eq!(
-            call(&route, auth, Body::empty()).await.status(),
-            StatusCode::SERVICE_UNAVAILABLE
-        );
-        drop(permit);
-        let payload = r#"{"ok":"hello"}"#;
-        let response = call(&route, auth, Body::from(payload)).await;
-        assert_eq!(response.status(), StatusCode::OK);
-        assert_eq!(to_bytes(response.into_body(), 128).await.unwrap(), payload);
-    }
 }

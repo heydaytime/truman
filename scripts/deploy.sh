@@ -2,8 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${TRUMAN_TOKEN:?set a server-only TRUMAN_TOKEN for this Worker}"
-scripts/build.sh "${1:-invoices}"
-cmp dist/task.wasm "dist/${1:-invoices}.wasm"
+if [[ ${1:-} == --prebuilt ]]; then ./truman verify; else ./truman build "$@"; fi
 config=cloudflare/wrangler.jsonc
 wrangler=web/node_modules/.bin/wrangler
 "$wrangler" deploy --config "$config"
