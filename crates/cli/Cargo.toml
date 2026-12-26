@@ -10,6 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 truman-release = { path = "../release" }
+truman-router = { path = "../router" }
 anyhow = "1"
 serde_json = "1"
 sha2 = "0.10"

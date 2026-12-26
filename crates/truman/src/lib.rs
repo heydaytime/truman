@@ -1,4 +1,7 @@
 //! Blocking native SDK. Bind each function to its own configuration and artifact.
+pub mod dispatch;
+pub use truman_router::planner;
+
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};

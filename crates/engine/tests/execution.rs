@@ -1,4 +1,4 @@
-use truman_host::{Executor, MAX_BYTES};
+use truman_engine::{Executor, MAX_BYTES};
 
 fn module(wat: &str) -> anyhow::Result<Executor> {
     Executor::new(&wat::parse_str(wat).unwrap())
@@ -75,4 +75,57 @@ fn enforce_input_limit_and_guest_response_shape() {
     ] {
         assert!(executor.run(invalid.as_bytes()).is_err());
     }
+}
+
+#[test]
+fn individual_limits_and_cancellation_do_not_leak() {
+    use std::time::Instant;
+    use truman_engine::{Cancellation, Engine, Limits};
+    let engine = Engine::new().unwrap();
+    let task = engine
+        .compile(&wat::parse_str(include_str!("echo.wat")).unwrap())
+        .unwrap();
+    let data = br#"{"ok":2}"#;
+    let cancel = Cancellation::default();
+    cancel.cancel();
+    for limits in [
+        Limits {
+            memory_bytes: 1,
+            ..Default::default()
+        },
+        Limits {
+            fuel: 1,
+            ..Default::default()
+        },
+        Limits {
+            fuel: u64::MAX,
+            ..Default::default()
+        },
+        Limits {
+            deadline: Some(Instant::now()),
+            ..Default::default()
+        },
+        Limits {
+            cancel: Some(cancel),
+            ..Default::default()
+        },
+    ] {
+        assert!(task.execute(data, &limits).is_err());
+    }
+    let out = task.execute(data, &Limits::default()).unwrap();
+    assert!(out.fuel_used > 0);
+    assert_eq!(out.output, data);
+    assert!(out.linear_memory_bytes >= 65536);
+}
+
+#[test]
+fn deadline_stops_running_code() {
+    use std::time::{Duration, Instant};
+    let task = with_body("(loop br 0) unreachable");
+    let limits = truman_engine::Limits {
+        deadline: Some(Instant::now() + Duration::from_millis(5)),
+        ..Default::default()
+    };
+    let err = task.execute(b"{}", &limits).unwrap_err();
+    assert!(format!("{err:#}").contains("deadline"), "{err:#}");
 }

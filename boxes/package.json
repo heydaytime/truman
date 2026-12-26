@@ -1,0 +1,39 @@
+{
+  "name": "@truman/box",
+  "version": "0.3.0",
+  "description": "Programmable workspaces with isolated scripts and policy-controlled computation",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test --test-concurrency=2 test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "typescript": "5.9.3",
+    "esbuild": "0.27.7",
+    "quickjs-wasi": "3.6.0"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./node": "./dist/node.js",
+    "./browser": "./dist/browser.js",
+    "./cloudflare": "./dist/cloudflare.js",
+    "./planner": "./dist/planner.js",
+    "./workspace": "./dist/workspace/index.js",
+    "./quickjs": "./dist/runtime/quickjs.js",
+    "./quickjs.wasm": "./dist/quickjs.wasm",
+    "./router.wasm": "./dist/router.wasm",
+    "./server": "./dist/server.js",
+    "./client": "./dist/client.js",
+    "./browser-worker.js": "./dist/browser-worker.js"
+  },
+  "files": [
+    "dist",
+    "*.md"
+  ]
+}

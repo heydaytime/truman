@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 mod history;
+pub mod planner;
 pub use history::{Adaptive, HISTORY_LIMIT, History, Observation};
 
 pub const DEVICE: &str = "device";
@@ -222,7 +223,7 @@ pub fn plan_with_history(
 
 // The original stateless JSON request is also a valid empty-history call.
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Invocation {
     #[serde(default)]
     adaptive: Adaptive,
@@ -237,7 +238,34 @@ struct Invocation {
     request: Request,
 }
 
-fn route(call: Invocation) -> Result<Decision, String> {
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PlanEnvelope {
+    plan: planner::PlanRequest,
+}
+
+#[derive(Deserialize)]
+#[serde(
+    untagged,
+    expecting = "expected a placement request or a valid {plan: {...}} with strict fields"
+)]
+enum Call {
+    Route(Invocation),
+    Plan(Box<PlanEnvelope>),
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Selection {
+    Route(Decision),
+    Plan(planner::ExecutionPlan),
+}
+
+fn route(call: Call) -> Result<Selection, String> {
+    let call = match call {
+        Call::Route(call) => call,
+        Call::Plan(envelope) => return planner::plan(&envelope.plan).map(Selection::Plan),
+    };
     plan_with_history(
         call.request,
         call.adaptive,
@@ -246,6 +274,7 @@ fn route(call: Invocation) -> Result<Decision, String> {
         call.pending_device,
         call.work_units,
     )
+    .map(Selection::Route)
 }
 
 truman_guest::export!(route);
