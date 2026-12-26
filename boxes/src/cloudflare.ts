@@ -7,6 +7,7 @@ import { integer, encode, decode } from "./common.js";
 export * from "./index.js";
 export { durableWorkspace } from "./workspace/durable.js";
 export type { DurableStorage } from "./workspace/durable.js";
+export { bindingClient, type ServiceBinding, type ServiceOptions } from "./binding.js";
 
 interface DynamicEntrypoint {
   run(

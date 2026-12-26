@@ -15,4 +15,6 @@ sha2 = "0.10"
 truman-sandbox = { path = "../sandbox" }
 
 [dev-dependencies]
+invoices = { path = "../../examples/invoices" }
 tempfile = "3"
+truman-engine = { path = "../engine" }

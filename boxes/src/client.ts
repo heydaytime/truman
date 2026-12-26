@@ -61,6 +61,7 @@ async function read(response: Response): Promise<unknown> {
 
 /** For trusted application backends only. A tenant token controls all of its boxes. */
 export class BoxClient {
+  readonly implementation = "quickjs";
   readonly #origin: string;
   readonly #token: string;
   readonly #timeoutMs: number;

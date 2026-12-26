@@ -82,8 +82,8 @@ fn invalid_workloads_fail_before_allocation() {
 #[ignore = "requires a real GPU and OpenCL driver"]
 fn opencl_matches_every_signed_dot_product_and_ranking() {
     let (rows, queries) = vectors(137, 9);
-    let gpu = gpu::discover(137, 9).unwrap();
-    let scores = gpu.score(&rows, &queries).unwrap();
+    let gpu = gpu::discover(137, 9, 11).unwrap();
+    let scores = gpu::scores(&gpu, &rows, &queries).unwrap();
     assert_eq!(scores.len(), 137 * 9);
     for (actual, q) in scores
         .as_chunks::<137>()
@@ -99,4 +99,36 @@ fn opencl_matches_every_signed_dot_product_and_ranking() {
     assert_eq!(out["verified"], true);
     assert_eq!(out["plan"]["implementation"], "gpu");
     assert_eq!(out["cpuPlan"]["implementation"], "cpu");
+}
+
+#[test]
+#[ignore = "requires a real GPU and OpenCL driver"]
+fn reduced_scores_and_reused_index_are_exact() {
+    for (n, batch, k) in [(3, 1, 3), (8193, 7, 5), (471, 8, 64), (70001, 11, 1)] {
+        let (rows, mut queries) = vectors(n, batch);
+        let gpu = gpu::discover(n, batch, k).unwrap();
+        let index = gpu::Index::new(&gpu, &rows, batch, k);
+        for pass in 0..3 {
+            if pass == 1 {
+                queries.iter_mut().for_each(|v| *v = v.wrapping_add(133));
+            }
+            if pass == 2 {
+                queries.fill(0);
+            }
+            let out = index.search(&queries).unwrap();
+            for (hits, q) in out.iter().zip(queries.as_chunks::<DIM>().0) {
+                let expected = top(
+                    rows.as_chunks::<DIM>()
+                        .0
+                        .iter()
+                        .enumerate()
+                        .map(|(i, r)| (i, dot(r, q))),
+                    k,
+                );
+                assert_eq!(hits, &expected);
+            }
+            assert_eq!(out.len(), batch);
+            assert!(index.search(&queries[..queries.len() - 1]).is_err());
+        }
+    }
 }

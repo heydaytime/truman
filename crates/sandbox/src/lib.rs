@@ -3,11 +3,11 @@ use anyhow::{Result, ensure};
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
-    sync::Arc,
+    sync::{Arc, Mutex, Weak},
     time::{Duration, Instant},
 };
 pub use truman_engine::{Cancellation, Engine};
-use wasmtime::{InstancePre, Module, Store, StoreLimits, StoreLimitsBuilder, UpdateDeadline};
+use wasmtime::{InstancePre, Module, Store, StoreLimits, StoreLimitsBuilder};
 
 mod abi;
 mod imports;
@@ -15,7 +15,7 @@ mod imports;
 const MIB: usize = 1024 * 1024;
 pub const MAX_FILES: usize = 1024;
 const TANK: u64 = i32::MAX as u64;
-const WASM: &[u8] = include_bytes!("../../../boxes/vendor/quickjs/quickjs.wasm");
+const INTERPRETER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/quickjs.cwasm"));
 const BOOTSTRAP: &str = include_str!(concat!(env!("OUT_DIR"), "/guest.js"));
 
 pub type Files = BTreeMap<String, Vec<u8>>;
@@ -59,10 +59,12 @@ pub struct Outcome {
 /// Clone a compiled adapter to share the engine, pristine snapshot and clock.
 /// Every call allocates a new store and isolated linear memory.
 #[derive(Clone)]
-pub struct Sandbox {
+pub struct Sandbox(Arc<Prepared>);
+
+struct Prepared {
     engine: Engine,
     module: InstancePre<State>,
-    image: Arc<abi::Image>,
+    image: abi::Image,
 }
 
 struct Deferred {
@@ -193,7 +195,7 @@ impl State {
             instance: None,
         };
         state.check()?;
-        let mut store = Store::new(engine.metered_runtime()?, state);
+        let mut store = Store::new(engine.metered_runtime(), state);
         store.limiter(|state| &mut state.resources);
         // Wasmtime counts raw WebAssembly instructions. The public fuel meter
         // counts calls, loops and bulk copies in the instrumented interpreter.
@@ -205,34 +207,42 @@ impl State {
                 .saturating_mul(500)
                 .saturating_add(100_000_000),
         )?;
-        store.set_epoch_deadline(1);
-        store.epoch_deadline_callback(|ctx| {
-            ctx.data()
-                .check()
-                .map_err(|e| wasmtime::Error::msg(e.to_string()))?;
-            Ok(UpdateDeadline::Continue(1))
-        });
+        engine.watch_deadline(&mut store, State::check)?;
         Ok(store)
     }
 }
 
 impl Sandbox {
+    /// Live default handles share one prepared runtime. The cache keeps no
+    /// resources alive after the last handle is dropped.
     pub fn new() -> Result<Self> {
-        Self::with_engine(Engine::new()?)
+        static DEFAULT: Mutex<Weak<Prepared>> = Mutex::new(Weak::new());
+        let mut cached = DEFAULT
+            .lock()
+            .map_err(|_| anyhow::anyhow!("sandbox initialization panicked"))?;
+        if let Some(shared) = cached.upgrade() {
+            return Ok(Self(shared));
+        }
+        let sandbox = Self::with_engine(Engine::new()?)?;
+        *cached = Arc::downgrade(&sandbox.0);
+        Ok(sandbox)
     }
 
     /// Reuse the deadline clock and Wasmtime engine of a task executor.
     pub fn with_engine(engine: Engine) -> Result<Self> {
-        let runtime = engine.metered_runtime()?;
-        let module = Module::from_binary(runtime, WASM)?;
+        let runtime = engine.metered_runtime();
+        // SAFETY: INTERPRETER is immutable, linked into this binary directly
+        // from Wasmtime's precompile_module output in our trusted build. No
+        // runtime input or external cache participates in deserialization.
+        let module = unsafe { Module::deserialize(runtime, INTERPRETER) }?;
         let module = imports::linker(runtime)?.instantiate_pre(&module)?;
         let mut store = State::store(&engine, Limits::default(), &Files::new(), &[])?;
-        let image = Arc::new(abi::Vm::new(&module, &mut store)?.snapshot()?);
-        Ok(Self {
+        let image = abi::Vm::new(&module, &mut store)?.snapshot()?;
+        Ok(Self(Arc::new(Prepared {
             engine,
             module,
             image,
-        })
+        })))
     }
 
     /// Run with no tool access. On success, commit the returned files in the owner.
@@ -256,9 +266,15 @@ impl Sandbox {
         F: FnMut(&str, Value) -> Result<Value>,
     {
         ensure!(code.len() <= MIB, "script exceeds 1 MiB");
-        let mut store = State::store(&self.engine, limits, files, tools)?;
-        let mut vm = abi::Vm::new(&self.module, &mut store)?;
-        let result = vm.execute(&self.image, code, &mut call);
+        // ECMAScript trim includes the BOM and excludes the Unicode NEXT LINE character.
+        ensure!(
+            code.chars()
+                .any(|c| c == '\u{85}' || (!c.is_whitespace() && c != '\u{feff}')),
+            "expected non-empty JavaScript"
+        );
+        let mut store = State::store(&self.0.engine, limits, files, tools)?;
+        let mut vm = abi::Vm::new(&self.0.module, &mut store)?;
+        let result = vm.execute(&self.0.image, code, &mut call);
         vm.ctx.data().check()?;
         if result.is_err() && vm.gauge()? < 0 {
             anyhow::bail!("fuel exhausted");
@@ -272,5 +288,51 @@ impl Sandbox {
             output,
             fuel_used: state.limits.fuel - state.fuel_left,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{sync::Barrier, thread};
+
+    #[test]
+    fn concurrent_defaults_share_only_live_prepared_resources() -> Result<()> {
+        let ready = Barrier::new(4);
+        let handles = thread::scope(|scope| {
+            let pending: Vec<_> = (0..4)
+                .map(|_| {
+                    scope.spawn(|| {
+                        ready.wait();
+                        Sandbox::new()
+                    })
+                })
+                .collect();
+            pending
+                .into_iter()
+                .map(|job| job.join().unwrap())
+                .collect::<Result<Vec<_>>>()
+        })?;
+        let shared = Arc::downgrade(&handles[0].0);
+        assert!(handles.iter().all(|h| Arc::ptr_eq(&handles[0].0, &h.0)));
+        let independent = Sandbox::with_engine(Engine::new()?)?;
+        assert!(!Arc::ptr_eq(&handles[0].0, &independent.0));
+        assert!(!wasmtime::Engine::same(
+            handles[0].0.engine.metered_runtime(),
+            independent.0.engine.metered_runtime()
+        ));
+        let last = handles[1].clone();
+        drop(handles);
+        assert!(shared.upgrade().is_some());
+        drop(last);
+        assert!(shared.upgrade().is_none());
+        let fresh = Sandbox::new()?;
+        assert_eq!(
+            fresh
+                .run("console.log(42)", &Files::new(), Limits::default())?
+                .output,
+            "42"
+        );
+        Ok(())
     }
 }

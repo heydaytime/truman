@@ -1,6 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { localWorker } from "./platforms.mjs";
+import { bindingClient } from "@truman/box/cloudflare";
+import { createTruman, scriptHandler } from "@truman/box/node";
+
+test("Box deployment has only private bindings and no web or preview targets", async () => {
+  const config = JSON.parse(await readFile(new URL("../cloudflare/wrangler.jsonc", import.meta.url), "utf8"));
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  for (const key of ["route", "routes", "assets", "triggers", "env"])
+    assert.ok(!Object.hasOwn(config, key), `Unexpected deployment target: ${key}`);
+  assert.equal(config.observability.enabled, false);
+  assert.equal(config.name, "truman-boxes");
+});
 
 const entry = `
 import { DurableObject } from "cloudflare:workers";
@@ -84,21 +97,67 @@ test("private service binding evaluates a job and partitions durable files by ap
   const mf = await localWorker('export {default,WorkspaceDO} from "../cloudflare/worker.mjs";');
   t.after(() => mf.dispose());
   const service = await mf.getWorker();
+  const host = await createTruman();
+  t.after(() => host.close());
   const request = {
     code: 'console.log(JSON.parse(read("input.json")).value);write("discard","a")',
     input: { value: 42 },
   };
   for (const implementation of ["quickjs", "v8"]) {
-    const out = await service.evaluate(request, implementation);
+    const out = await service.evaluate(request, { implementation });
     assert.equal(out.output, "42");
+    assert.equal(out.decision.implementation, implementation);
   }
-  const first = await service.run("owner_a", 'write("word","one")', "quickjs");
+  const candidates = ["quickjs", "v8"].map((implementation) =>
+    scriptHandler(
+      { target: "cloudflare", implementation, local: false, memoryMiB: 128 },
+      { client: bindingClient(service, implementation) },
+    ),
+  );
+  const task = host.task(candidates);
+  for (const implementation of ["quickjs", "v8"]) {
+    const run = await task.run(request, { implementation });
+    assert.deepEqual(run.value, { output: "42" });
+    assert.equal(run.sentBytes, Buffer.byteLength(JSON.stringify(request)));
+    assert.equal(run.decision.implementation, implementation);
+  }
+  await assert.rejects(
+    host.task(candidates, { policy: { localOnly: true } }).run(request),
+    /local execution/,
+  );
+  const wrong = bindingClient(
+    { evaluate: async () => ({ output: "42", decision: { implementation: "quickjs" } }) },
+    "v8",
+  );
+  await assert.rejects(wrong.evaluate(request), /Unexpected script service result/);
+  await assert.rejects(wrong.evaluate(request, AbortSignal.abort()), { name: "AbortError" });
+  assert.equal((await service.evaluate(request)).decision.implementation, "quickjs");
+  assert.equal((await service.evaluate(request, { workUnits: 49152 })).decision.implementation, "quickjs");
+  assert.equal((await service.evaluate(request, { workUnits: 61440 })).decision.implementation, "v8");
+  assert.equal(
+    (await service.evaluate(request, { workUnits: 100000, metered: true })).decision.implementation,
+    "quickjs",
+  );
+  await assert.rejects(
+    async () => service.evaluate(request, { implementation: "v8", metered: true }),
+    /metered/,
+  );
+  const first = await service.run("owner_a", 'write("word","one")', { implementation: "quickjs" });
   assert.equal(first.revision, 1);
-  const again = await service.run("owner_a", 'console.log(read("word"));write("word","two")', "v8");
+  const again = await service.run("owner_a", 'console.log(read("word"));write("word","two")', {
+    workUnits: 100000,
+  });
   assert.equal(again.output, "one");
+  assert.equal(again.decision.implementation, "v8");
   assert.equal((await service.run("owner_b", "console.log(list())")).output, "[]");
   await service.destroy("owner_a");
   assert.equal((await service.run("owner_a", "console.log(list())")).output, "[]");
   await assert.rejects(async () => service.run("../invalid", "console.log(1)"), /Invalid workspace/);
-  await assert.rejects(async () => service.evaluate(request, "unknown"), /Unknown engine/);
+  await assert.rejects(
+    async () => service.evaluate(request, { implementation: "unknown" }),
+    /Unknown engine/,
+  );
+  await assert.rejects(async () => service.evaluate(request, { workUnits: 0 }), /workUnits/);
+  await assert.rejects(async () => service.evaluate(request, { metered: 1 }), /boolean/);
+  await assert.rejects(async () => service.evaluate(request, { tools: ["network"] }), /Invalid execution/);
 });

@@ -237,7 +237,11 @@ fn host_validates_file_shape_count_and_grants() {
     );
     let mut invalid = files;
     invalid.insert("extra".into(), Vec::new());
-    assert!(sandbox().run("", &invalid, Limits::default()).is_err());
+    assert!(
+        sandbox()
+            .run("return;", &invalid, Limits::default())
+            .is_err()
+    );
     let collision = fail(
         "String.prototype.startsWith=()=>false; write('a','');write('a/child','');",
         Limits::default(),
@@ -246,7 +250,7 @@ fn host_validates_file_shape_count_and_grants() {
     assert!(
         sandbox()
             .run_with_tools(
-                "",
+                "return;",
                 &Files::new(),
                 Limits::default(),
                 &["bad/permission"],
@@ -351,5 +355,16 @@ fn cancellation_interrupts_a_running_guest() -> Result<()> {
     });
     let result = sandbox().run("console.log(42)", &Files::new(), Limits::default())?;
     assert_eq!(result.output, "42");
+    Ok(())
+}
+
+#[test]
+fn source_requires_a_nonempty_javascript_body() -> Result<()> {
+    for code in ["", " ", "\r\n\t", "\u{feff} \u{a0}"] {
+        let error = fail(code, Limits::default());
+        assert!(error.contains("non-empty JavaScript"), "{error}");
+    }
+    let success = sandbox().run("return;", &Files::new(), Limits::default())?;
+    assert_eq!(success.output, "");
     Ok(())
 }

@@ -19,6 +19,13 @@ cd "$sandbox"
 cli="$CARGO_TARGET_DIR/debug/truman"
 host="$CARGO_TARGET_DIR/debug/truman-host"
 ln -s "$cli" truman
+sed -n '/^```json$/,/^```$/p' crates/router/PLANNER.md | sed '1d;$d' >request.json
+"$cli" plan <request.json | node -e '
+const { target, implementation, parallelism, estimatedMs } = JSON.parse(require("node:fs").readFileSync(0));
+require("node:assert/strict").deepEqual([target, implementation, parallelism, estimatedMs], ["device", "native", 2, 18]);
+'
+if sed 's/"deadlineMs": 50/"deadlineMs": 1/' request.json | "$cli" plan >refused.log 2>&1; then exit 1; fi
+grep -iq deadline refused.log
 # Exercise the actual deployment preflight without any network or account access.
 export TRUMAN_TOKEN=fixture-only
 cat >web/node_modules/.bin/wrangler <<'MOCK'

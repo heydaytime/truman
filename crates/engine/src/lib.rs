@@ -6,8 +6,7 @@ use std::{
         Arc, OnceLock,
         atomic::{AtomicBool, Ordering},
     },
-    thread,
-    time::{Duration, Instant},
+    time::Instant,
 };
 use wasmtime::{
     Config, Instance, Memory, Module, Store, StoreLimits, StoreLimitsBuilder, TypedFunc,
@@ -15,6 +14,8 @@ use wasmtime::{
 };
 
 pub use truman_guest::MAX_BYTES;
+mod clock;
+use clock::Clock;
 const LINEAR_MEMORY: usize = 32 * 1024 * 1024;
 const FUEL: u64 = 500_000_000;
 
@@ -75,48 +76,60 @@ pub struct Execution {
 pub struct Engine(Arc<Shared>);
 struct Shared {
     engine: wasmtime::Engine,
-    clock: OnceLock<Result<(), String>>,
+    clock: OnceLock<Result<Arc<Clock>, String>>,
 }
 impl Engine {
-    pub fn new() -> Result<Self> {
+    /// Shared by the runtime and trusted adapters precompiling embedded modules.
+    pub fn metered_config() -> Config {
         let mut config = Config::new();
         config
             .consume_fuel(true)
             .epoch_interruption(true)
             .wasm_multi_memory(false)
             .wasm_memory64(false);
+        config
+    }
+
+    pub fn new() -> Result<Self> {
         Ok(Self(Arc::new(Shared {
-            engine: wasmtime::Engine::new(&config)?,
+            engine: wasmtime::Engine::new(&Self::metered_config())?,
             clock: OnceLock::new(),
         })))
     }
 
-    /// For trusted adapters implementing their own restricted linker. The adapter
-    /// is responsible for configuring each store's deadline, fuel and allocator limits.
-    pub fn metered_runtime(&self) -> Result<&wasmtime::Engine> {
-        self.start_clock()?;
-        Ok(&self.0.engine)
+    /// Trusted adapters provide their own restricted linker and configure each
+    /// store's fuel, allocator limits and deadline with [Self::watch_deadline].
+    pub fn metered_runtime(&self) -> &wasmtime::Engine {
+        &self.0.engine
     }
 
-    fn start_clock(&self) -> Result<()> {
-        let clock = self.0.clock.get_or_init(|| {
-            let weak = Arc::downgrade(&self.0);
-            thread::Builder::new()
-                .name("truman-deadlines".into())
-                .spawn(move || {
-                    loop {
-                        thread::sleep(Duration::from_millis(2));
-                        let Some(shared) = weak.upgrade() else { break };
-                        shared.engine.increment_epoch();
-                    }
-                })
-                .map(|_| ())
-                .map_err(|e| e.to_string())
-        });
-        clock
+    /// Check a store's cancellation and deadline while Wasm is running. The
+    /// clock is active only while at least one store owns a callback.
+    pub fn watch_deadline<T: 'static>(
+        &self,
+        store: &mut Store<T>,
+        check: impl Fn(&T) -> Result<()> + Send + Sync + 'static,
+    ) -> Result<()> {
+        ensure!(
+            wasmtime::Engine::same(store.engine(), self.metered_runtime()),
+            "store and deadline clock must share a Wasmtime engine"
+        );
+        let clock = self
+            .0
+            .clock
+            .get_or_init(|| Clock::start(self.0.engine.clone()).map_err(|e| e.to_string()));
+        let lease = clock
             .as_ref()
-            .map(|_| ())
-            .map_err(|e| anyhow::anyhow!("starting deadline clock: {e}"))
+            .map_err(|e| anyhow::anyhow!("starting deadline clock: {e}"))?
+            .acquire();
+        store.set_epoch_deadline(1);
+        store.epoch_deadline_callback(move |ctx| {
+            // Capturing the lease ties it to this store, including error paths.
+            let _keep_alive = &lease;
+            check(ctx.data()).map_err(|e| wasmtime::Error::msg(e.to_string()))?;
+            Ok(UpdateDeadline::Continue(1))
+        });
+        Ok(())
     }
 
     pub fn compile(&self, wasm: &[u8]) -> Result<Executor> {
@@ -172,15 +185,9 @@ impl Executor {
         store.limiter(|limits| limits);
         store.set_fuel(limits.fuel)?;
         if limits.deadline.is_some() || limits.cancel.is_some() {
-            self.engine.start_clock()?;
             let budget = limits.clone();
-            store.set_epoch_deadline(1);
-            store.epoch_deadline_callback(move |_| {
-                budget
-                    .check()
-                    .map_err(|err| wasmtime::Error::msg(err.to_string()))?;
-                Ok(UpdateDeadline::Continue(1))
-            });
+            self.engine
+                .watch_deadline(&mut store, move |_| budget.check())?;
         } else {
             store.set_epoch_deadline(1 << 60);
         }

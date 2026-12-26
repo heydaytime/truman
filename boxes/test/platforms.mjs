@@ -14,10 +14,11 @@ export async function browserSession() {
     const url = new URL(route.request().url());
     if (url.origin === "https://truman.invalid") {
       if (url.pathname === "/") return route.fulfill({ body: "<!doctype html>", contentType: "text/html" });
-      if (url.pathname === "/invoices.wasm" || url.pathname === "/invoices.json") {
-        const wasm = url.pathname.endsWith("wasm");
+      const task = /^\/(invoices|triage)\.(wasm|json)$/.exec(url.pathname);
+      if (task) {
+        const wasm = task[2] === "wasm";
         const path = new URL(
-          "../../dist/invoices/" + (wasm ? "invoices.wasm" : "manifest.json"),
+          `../../dist/${task[1]}/` + (wasm ? task[1] + ".wasm" : "manifest.json"),
           import.meta.url,
         );
         return route.fulfill({

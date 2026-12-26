@@ -129,3 +129,46 @@ fn deadline_stops_running_code() {
     let err = task.execute(b"{}", &limits).unwrap_err();
     assert!(format!("{err:#}").contains("deadline"), "{err:#}");
 }
+
+#[test]
+fn parking_and_rearming_preserves_deadlines_and_cancellation() {
+    use std::{
+        thread,
+        time::{Duration, Instant},
+    };
+    use truman_engine::{Cancellation, Limits};
+
+    let task = with_body("(loop br 0) unreachable");
+    for _ in 0..3 {
+        let cancel = Cancellation::default();
+        thread::scope(|scope| {
+            let pending = scope.spawn(|| {
+                task.execute(
+                    b"{}",
+                    &Limits {
+                        cancel: Some(cancel.clone()),
+                        ..Limits::default()
+                    },
+                )
+                .unwrap_err()
+            });
+            let error = task
+                .execute(
+                    b"{}",
+                    &Limits {
+                        deadline: Some(Instant::now() + Duration::from_millis(5)),
+                        ..Limits::default()
+                    },
+                )
+                .unwrap_err();
+            cancel.cancel();
+            let cancelled = pending.join().unwrap();
+            assert!(format!("{error:#}").contains("deadline"), "{error:#}");
+            assert!(
+                format!("{cancelled:#}").contains("cancelled"),
+                "{cancelled:#}"
+            );
+        });
+        thread::sleep(Duration::from_millis(5));
+    }
+}

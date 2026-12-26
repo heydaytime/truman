@@ -141,6 +141,17 @@ fn successful_observations_are_session_local_bounded_and_resettable() {
     for i in 1..70 {
         d.run(&i, Options::default()).unwrap();
     }
+    assert_eq!(d.diagnostics().len(), 5);
+    for i in 1..70 {
+        d.run(
+            &i,
+            Options {
+                work_units: 1 << (i % 20),
+                ..Options::default()
+            },
+        )
+        .unwrap();
+    }
     assert_eq!(d.diagnostics().len(), 64);
     assert!(d.preview(1, Options::default()).unwrap().measured);
     std::thread::scope(|scope| {
@@ -151,6 +162,27 @@ fn successful_observations_are_session_local_bounded_and_resettable() {
         worker.join().unwrap().unwrap();
     });
     assert!(d.diagnostics().is_empty());
+}
+
+#[test]
+fn a_frequent_implementation_keeps_the_other_implementations_timings() {
+    let mut d = Dispatcher::new(Constraints::default());
+    for name in ["fast", "slow"] {
+        d.register(Candidate::new("device", name, true, 64), |_, _| Ok(()))
+            .unwrap();
+    }
+    let pin = |name: &str| Options {
+        implementation: Some(name.into()),
+        ..Options::default()
+    };
+    for _ in 0..2 {
+        d.run(&1, pin("slow")).unwrap();
+    }
+    for i in 1..100 {
+        d.run(&i, pin("fast")).unwrap();
+    }
+    assert_eq!(d.diagnostics().len(), 7);
+    assert!(d.preview(1, pin("slow")).unwrap().measured);
 }
 
 #[test]

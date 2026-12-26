@@ -3,18 +3,36 @@ import { Truman, Planner, cloudflareEngine, dynamicEngine, durableWorkspace } fr
 import interpreter from "@truman/box/quickjs.wasm";
 import router from "@truman/box/router.wasm";
 import { validateScriptRequest } from "../dist/script.js";
-import { encode, MiB } from "../dist/common.js";
+import { encode, integer, MiB } from "../dist/common.js";
 
 const limits = { storageBytes: 4 * MiB, maxCalls: 0, maxToolBytes: 0 };
 
 function runtime(env) {
-  return new Truman(new Planner(router), [cloudflareEngine(interpreter), dynamicEngine(env.LOADER)]);
+  // A unit is one step of the integer recurrence in bench/selection.mjs.
+  // Fit the hosted profiles with node boxes/bench/calibrate.mjs eval/stack/edge.json.
+  return new Truman(new Planner(router), [
+    cloudflareEngine(interpreter, { profile: { baseMs: 5.7, msPerUnit: 0.000274 } }),
+    dynamicEngine(env.LOADER, { profile: { baseMs: 19.81, msPerUnit: 0.0000177 } }),
+  ]);
 }
 
-function choice(implementation) {
+function choice(options = {}) {
+  if (
+    !options ||
+    typeof options !== "object" ||
+    Array.isArray(options) ||
+    Object.keys(options).some((key) => !["implementation", "workUnits", "metered"].includes(key))
+  )
+    throw new Error("Invalid execution options");
+  const { implementation, workUnits = 1, metered = false } = options;
   if (implementation !== undefined && implementation !== "quickjs" && implementation !== "v8")
     throw new Error("Unknown engine");
-  return { implementation };
+  if (typeof metered !== "boolean") throw new Error("Expected a boolean metered constraint");
+  return {
+    implementation,
+    workUnits: integer("workUnits", workUnits, 1, 0xffffffff),
+    requiredCapabilities: metered ? ["metered"] : [],
+  };
 }
 
 // Only an application with a service binding may supply this opaque, authorized ID.
@@ -25,13 +43,13 @@ function workspace(env, id) {
 
 export class WorkspaceDO extends DurableObject {
   #box;
-  async run(code, implementation) {
+  async run(code, options) {
     this.#box ??= runtime(this.env).box({
       workspace: durableWorkspace(this.ctx.storage, { maxBytes: limits.storageBytes }),
       limits,
       policy: { localOnly: true },
     });
-    return this.#box.run(code, choice(implementation));
+    return this.#box.run(code, choice(options));
   }
   async destroy() {
     if (this.#box) {
@@ -45,19 +63,19 @@ export class WorkspaceDO extends DurableObject {
 
 // No HTTP handler. The application owns customer authentication and account scoping.
 export default class TrumanService extends WorkerEntrypoint {
-  async evaluate(request, implementation) {
+  async evaluate(request, options) {
     validateScriptRequest(request);
     encode(request, MiB, "script request");
     const sandbox = runtime(this.env).sandbox({ limits, policy: { localOnly: true } });
-    const { output } = await sandbox.evaluate(
+    const { output, decision } = await sandbox.evaluate(
       request.code,
-      choice(implementation),
+      choice(options),
       new Map([["input.json", encode(request.input, MiB, "input")]]),
     );
-    return { output };
+    return { output, decision };
   }
-  run(id, code, implementation) {
-    return workspace(this.env, id).run(code, implementation);
+  run(id, code, options) {
+    return workspace(this.env, id).run(code, options);
   }
   destroy(id) {
     return workspace(this.env, id).destroy();

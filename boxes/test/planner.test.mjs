@@ -293,3 +293,65 @@ test("Rust host, local worker, and approved agent task agree and expose only pro
   const unknown = remoteHandler(cloud, { origin: endpoint, digest: "a".repeat(64), token: () => token });
   await assert.rejects(host.task([unknown]).run(payload), /404/);
 });
+
+test("compact timing inputs preserve the complete Rust decision at bucket boundaries", async (t) => {
+  const { Timings } = await import("../dist/history.js");
+  const { planner } = await runtime(t);
+  const inputs = [1, 1023, 1024, 1025, 2047, 2048, 2049, 1048576];
+  const units = [1, 2, 3, 4, 5, 6, 7, 8, 9, 2147483649, 4294967295];
+  const candidates = [
+    { ...device, baseMs: 75, cpus: 4, slots: 4, maxParallelism: 4 },
+    { ...cloud, baseMs: 73 },
+  ];
+  for (const bytes of inputs)
+    for (const workUnits of units) {
+      const history = Array.from({ length: 64 }, (_, i) => ({
+        target: i % 5 ? "device" : "home",
+        implementation: "wasm",
+        bytes: i % 3 ? bytes : inputs[i % inputs.length],
+        workUnits: i % 4 ? workUnits : units[i % units.length],
+        warm: i % 7 === 0,
+        parallelism: i % 8 === 2 ? Math.min(workUnits, 2) : 1,
+        elapsedMs: (i % 13) + 1,
+        finishedMs: i,
+      }));
+      const timings = new Timings();
+      for (const sample of history) timings.record(sample);
+      for (const ttlMs of [1, 8, 65]) {
+        const p = { bytes, workUnits, candidates, history, ttlMs, nowMs: 64, maxParallelism: 4 };
+        assert.deepEqual(
+          planner.plan({ ...p, history: timings.matching(bytes, workUnits) }),
+          planner.plan(p),
+        );
+      }
+    }
+});
+test("resetting a task drops late timing records from a previous generation", async (t) => {
+  const runtimeHost = await runtime(t);
+  const wait = Promise.withResolvers();
+  const task = runtimeHost.task([{ profile: device, invoke: () => wait.promise }]);
+  const pending = task.run(null);
+  task.resetHistory();
+  wait.resolve(42);
+  assert.equal((await pending).value, 42);
+  assert.deepEqual(task.diagnostics(), []);
+});
+
+test("frequent small jobs cannot evict scarce measurements of a slower target", async (t) => {
+  const host = await runtime(t);
+  const task = host.task([
+    echo,
+    {
+      ...echo,
+      profile: { ...cloud, uploadMbps: 10000 },
+      async invoke(x) {
+        await new Promise((r) => setTimeout(r, 1));
+        return x;
+      },
+    },
+  ]);
+  for (let i = 0; i < 2; i++) await task.run(1, { target: "home" });
+  for (let i = 0; i < 100; i++) await task.run(1, { target: "device" });
+  assert.equal(task.preview(1, { target: "home" }).measured, true);
+  assert.equal(task.diagnostics().length, 7);
+});
