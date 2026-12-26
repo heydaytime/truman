@@ -1,3 +1,4 @@
+import { hash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
 import { availableParallelism, freemem } from "node:os";
@@ -5,10 +6,21 @@ import { Truman, Planner, verifiedModule } from "./index.js";
 import type { Candidate } from "./planner.js";
 import { pool, taskPool, type WorkerOptions, type PoolOptions, type CreateThread } from "./pool.js";
 import { routerDigest, interpreterDigest } from "./digests.mjs";
+import { DensePredictor } from "./compact.js";
 
 export * from "./index.js";
+export { NodeMachine, MachineReports } from "./machine.js";
+export { NeuralPredictor, type NeuralOptions } from "./neural.js";
+export { RoutingDatabase, writeRoutingSession } from "./routing-db.js";
 export { httpTool, type HttpOptions } from "./http.js";
 export { sqliteWorkspace } from "./workspace/node.js";
+
+/** In-process inference with private task, machine and implementation embeddings. */
+export class ProjectPredictor extends DensePredictor {
+  constructor(data: unknown) {
+    super(data, (id) => hash("sha256", id));
+  }
+}
 
 const spawn: CreateThread = (receive, fail) => {
   const worker = new Worker(new URL("./node-worker.js", import.meta.url), { env: {}, execArgv: [] });

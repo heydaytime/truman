@@ -1,3 +1,5 @@
+import type { RoutingContext, RoutingOutcome } from "./planner.js";
+
 export const utf8 = new TextEncoder();
 export const MiB = 1 << 20;
 export const elapsed = (start: number) => Math.max(0, performance.now() - start);
@@ -6,6 +8,18 @@ export function integer(name: string, value: number, min: number, max: number): 
   if (!Number.isSafeInteger(value) || value < min || value > max)
     throw new RangeError(`${name} must be an integer from ${min} through ${max}`);
   return value;
+}
+
+export function nonnegative(name: string, n: number) {
+  if (!Number.isFinite(n) || n < 0) throw new RangeError("Invalid " + name);
+  return n;
+}
+
+/** Route training and evaluation exclude the same non-overlapping decision and practice costs. */
+export function observedMs({ elapsedMs, selectionMs, calibrationMs = 0 }: RoutingOutcome) {
+  const total = nonnegative("elapsed time", elapsedMs);
+  const choice = nonnegative("selection time", selectionMs);
+  return nonnegative("observed latency", total - choice - nonnegative("calibration time", calibrationMs));
 }
 
 export function encode(value: unknown, maxBytes: number, label: string): Uint8Array<ArrayBuffer> {
@@ -77,4 +91,22 @@ export async function verifiedBytes(bytes: Uint8Array<ArrayBuffer>, expected: st
 
 export async function verifiedModule(bytes: Uint8Array<ArrayBuffer>, expected: string) {
   return WebAssembly.compile(await verifiedBytes(bytes, expected));
+}
+
+/** Match the planner's admission check before reserving a synthetic or exploratory call. */
+export function withinBudget(c: RoutingContext, option: RoutingContext["options"][number], cap: number) {
+  const { costMicros = 0, microsPerUnit = 0, microsPerMs = 0 } = option.resources;
+  const fixed = costMicros * c.invocations + microsPerUnit * c.workUnits;
+  return option.estimatedCostMicros <= cap && (microsPerMs === 0 || option.estimatedCostMicros > fixed);
+}
+
+export function validateProbabilities(predictions: { probabilityFastest?: number }[]) {
+  if (!predictions.some((p) => p.probabilityFastest !== undefined)) return;
+  let sum = 0;
+  for (const { probabilityFastest: p } of predictions) {
+    if (p === undefined) throw new Error("Expected probabilities for the whole set summing to one");
+    if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError("Invalid probabilityFastest");
+    sum += p;
+  }
+  if (Math.abs(sum - 1) >= 1e-6) throw new Error("Expected probabilities for the whole set summing to one");
 }

@@ -5,3 +5,4 @@ node_modules/
 .dev.vars*
 .env*
 .DS_Store
+__pycache__/
