@@ -2,6 +2,8 @@
 
 The planner is a pure function. Each Rust or browser client owns its timing history. It learns only from work the app requested. It never sends a second copy to test another endpoint or automatically replays a failed call.
 
+To select the implementation and concurrency as well as the destination, see the [resource planner](PLANNER.md). It uses the same Wasm artifact with a distinct request and has an optional [native dispatcher](../truman/examples/dispatch.rs).
+
 ## Configuration
 
 ```json
