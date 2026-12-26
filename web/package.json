@@ -1,0 +1,13 @@
+{
+  "name": "@truman/web",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "wrangler": "4.177.0"
+  }
+}
