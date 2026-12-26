@@ -1,9 +1,0 @@
-{
-  "name": "truman-trace",
-  "main": "index.mjs",
-  "compatibility_date": "2026-01-01",
-  "workers_dev": true,
-  "preview_urls": false,
-  "assets": {"directory": "../target/trace-site"},
-  "ratelimits": [{"name":"DEMO_LIMIT","namespace_id":"98475139","simple":{"limit":120,"period":60}}]
-}
