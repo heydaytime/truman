@@ -1,0 +1,1 @@
+{"platform":"darwin","arch":"arm64","concurrency":4,"completed":10000,"durationMs":1205,"medianMs":0.375,"p95Ms":1.053,"wrongTask":401,"readinessAfterShutdown":503,"callAfterShutdown":502}

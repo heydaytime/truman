@@ -1,0 +1,57 @@
+{
+  "method": "Release Rust, debug test target, one warmup followed by eleven samples. Prepared inputs. Typed results verify duplicate cents and JSON checks the expected total as a substring. Route checks distance. Process memory reflects the test runner. Shared Mac under load. No physical handsets.",
+  "macOSSwift": {
+    "passed": 7,
+    "observations": {
+      "invoices-2000": {
+        "medianMs": 3.9515,
+        "peakProcessBytes": 71303168
+      },
+      "invoices-json-2000": {
+        "medianMs": 2.077333,
+        "peakProcessBytes": 71614464
+      },
+      "itinerary-16": {
+        "medianMs": 4.501959,
+        "peakProcessBytes": 77250560
+      }
+    }
+  },
+  "iOS27.2Simulator": {
+    "passed": 8,
+    "observations": {
+      "invoices-2000": {
+        "medianMs": 2.894792,
+        "peakProcessBytes": 196247552
+      },
+      "invoices-json-2000": {
+        "medianMs": 1.731875,
+        "peakProcessBytes": 196608000
+      },
+      "itinerary-16": {
+        "medianMs": 3.218125,
+        "peakProcessBytes": 196608000
+      }
+    }
+  },
+  "Android17Emulator": {
+    "passed": 8,
+    "observations": {
+      "invoices-2000": {
+        "medianMs": 353.417334,
+        "processPssKiB": 34766
+      },
+      "invoices-json-2000": {
+        "medianMs": 90.167375,
+        "processPssKiB": 35378
+      },
+      "itinerary-16": {
+        "medianMs": 4.282708,
+        "processPssKiB": 38068
+      }
+    }
+  },
+  "androidHostJVM": {
+    "passed": 7
+  }
+}

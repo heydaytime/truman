@@ -1,0 +1,202 @@
+{
+  "n": 301,
+  "warmups": 5,
+  "digest": "6fe4852622f2655b832c9db6ab001aefa4f8aaf400ff90b3e3b6291ab0b977e7",
+  "routerDigest": "afb49a4fb3e6e3f236213295431192545fe23ab1dec3c3371864036b2d6a1576",
+  "interpreterDigest": "c83c95f24e36e586da60b1bd9cec48949d772d6c2e38a4f79ea90f95fb3b205b",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.24.0",
+    "workerd": "1.20261217.1",
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "availableCpus": 12
+  },
+  "method": [
+    "Synthetic JSONL Task::Scan blocks. Disjoint IDs per block and identical input across engines. Expected counts come from generator outcomes and bills. Every result is checked, including warmups.",
+    "Sequential warmed hosts. Rotate sizes and paths. Plain is the trusted scan function called directly. Linked is that same trusted JavaScript registered with Task. Both share the host V8 realm and lack guest limits. Inline is a fresh in-thread Rust Wasm instance. Node wasm uses a worker thread. Local workerd uses in-thread Rust Wasm. All QuickJS and Dynamic Worker guests are fresh.",
+    "All except plain include one pinned planner call, input marshalling, execution and parsed counts. Workerd also includes a Miniflare dispatch with a pre-encoded request and response decoding. Compare within each host. Build, signature verification, generation and correctness checks are excluded."
+  ],
+  "rows": [
+    {
+      "records": 1,
+      "inputBytes": {
+        "median": 173,
+        "p95": 210,
+        "mean": 175.66777408637873
+      },
+      "ms": {
+        "node-plain": {
+          "median": 0.012783999998646323,
+          "p95": 0.021163000000342436,
+          "mean": 0.013384710963510465
+        },
+        "node-linked": {
+          "median": 0.3107209999980114,
+          "p95": 0.42478299999493174,
+          "mean": 0.3024847043188909
+        },
+        "node-inline": {
+          "median": 0.42149000000063097,
+          "p95": 0.5493959999994331,
+          "mean": 0.41093132890371914
+        },
+        "node-wasm": {
+          "median": 0.5954710000005434,
+          "p95": 1.1188659999988886,
+          "mean": 0.6429423289035788
+        },
+        "node-quickjs": {
+          "median": 3.630339000003005,
+          "p95": 7.738758999999845,
+          "mean": 3.9369754152824474
+        },
+        "workerd-plain": {
+          "median": 2.6464860000014596,
+          "p95": 3.857845999998972,
+          "mean": 2.6865064617940706
+        },
+        "workerd-linked": {
+          "median": 2.697100000001228,
+          "p95": 5.932655000004161,
+          "mean": 2.99442366445178
+        },
+        "workerd-wasm": {
+          "median": 3.0362849999983155,
+          "p95": 5.55623700000001,
+          "mean": 3.2008908272424232
+        },
+        "workerd-quickjs": {
+          "median": 6.3972910000011325,
+          "p95": 9.0428780000002,
+          "mean": 6.299436455149404
+        },
+        "workerd-v8": {
+          "median": 14.547696999994514,
+          "p95": 18.730309999999918,
+          "mean": 14.0395219501661
+        }
+      }
+    },
+    {
+      "records": 10,
+      "inputBytes": {
+        "median": 1669,
+        "p95": 1768,
+        "mean": 1682.7109634551496
+      },
+      "ms": {
+        "node-plain": {
+          "median": 0.04062800000065181,
+          "p95": 0.06431800000063959,
+          "mean": 0.042925528239028794
+        },
+        "node-linked": {
+          "median": 0.34738299999935407,
+          "p95": 0.472447000000102,
+          "mean": 0.34309652491687714
+        },
+        "node-inline": {
+          "median": 0.474675000004936,
+          "p95": 0.6530859999998029,
+          "mean": 0.4696832292359067
+        },
+        "node-wasm": {
+          "median": 0.6480649999939487,
+          "p95": 1.0717650000001413,
+          "mean": 0.6979701328903107
+        },
+        "node-quickjs": {
+          "median": 4.3879480000032345,
+          "p95": 8.0146670000031,
+          "mean": 4.655030774086407
+        },
+        "workerd-plain": {
+          "median": 2.7369419999995444,
+          "p95": 3.8777299999999286,
+          "mean": 2.746006760797358
+        },
+        "workerd-linked": {
+          "median": 2.7758910000011383,
+          "p95": 5.7381380000006175,
+          "mean": 3.0165043455150062
+        },
+        "workerd-wasm": {
+          "median": 3.0038749999985157,
+          "p95": 5.042862999998761,
+          "mean": 3.1189220996676603
+        },
+        "workerd-quickjs": {
+          "median": 7.1537590000007185,
+          "p95": 10.066575999999259,
+          "mean": 7.061948425249136
+        },
+        "workerd-v8": {
+          "median": 14.521624999997584,
+          "p95": 18.461013000000094,
+          "mean": 13.982108737541493
+        }
+      }
+    },
+    {
+      "records": 100,
+      "inputBytes": {
+        "median": 16745,
+        "p95": 16941,
+        "mean": 16733.787375415282
+      },
+      "ms": {
+        "node-plain": {
+          "median": 0.202196999998705,
+          "p95": 0.29162799999903655,
+          "mean": 0.2028092990030935
+        },
+        "node-linked": {
+          "median": 0.6009140000005573,
+          "p95": 0.8800370000008115,
+          "mean": 0.603643837209196
+        },
+        "node-inline": {
+          "median": 0.8618099999985134,
+          "p95": 1.2971340000003693,
+          "mean": 0.8661789568105615
+        },
+        "node-wasm": {
+          "median": 1.0552459999998973,
+          "p95": 1.5882329999999456,
+          "mean": 1.071632561461753
+        },
+        "node-quickjs": {
+          "median": 11.209366999999475,
+          "p95": 17.210981999999603,
+          "mean": 11.47847582392028
+        },
+        "workerd-plain": {
+          "median": 2.9726500000006126,
+          "p95": 4.393493000000035,
+          "mean": 3.00751259468453
+        },
+        "workerd-linked": {
+          "median": 3.230503000000681,
+          "p95": 4.912204999998721,
+          "mean": 3.2610320199333995
+        },
+        "workerd-wasm": {
+          "median": 3.717606000001979,
+          "p95": 5.840328999999656,
+          "mean": 3.7773914318938107
+        },
+        "workerd-quickjs": {
+          "median": 16.30031500000041,
+          "p95": 22.892719999999827,
+          "mean": 15.951526375415247
+        },
+        "workerd-v8": {
+          "median": 14.295897999996669,
+          "p95": 18.069179000001895,
+          "mean": 13.833461950166125
+        }
+      }
+    }
+  ]
+}

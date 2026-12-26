@@ -1,0 +1,127 @@
+{
+  "n": 201,
+  "warmups": 5,
+  "digest": "6fe4852622f2655b832c9db6ab001aefa4f8aaf400ff90b3e3b6291ab0b977e7",
+  "routerDigest": "afb49a4fb3e6e3f236213295431192545fe23ab1dec3c3371864036b2d6a1576",
+  "interpreterDigest": "c83c95f24e36e586da60b1bd9cec48949d772d6c2e38a4f79ea90f95fb3b205b",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.24.0",
+    "workerd": "1.20261217.1",
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "availableCpus": 12
+  },
+  "method": [
+    "Synthetic JSONL Task::Scan blocks. Disjoint IDs per block and identical input across engines. Expected counts come from generator outcomes and bills. Every result is checked, including warmups.",
+    "Sequential warmed hosts with fresh guests. Rotate sizes and engines. Node uses a pinned Rust workerHandler and metered QuickJS sandbox. Local workerd uses static Rust Wasm, metered QuickJS and fresh V8 Dynamic Workers.",
+    "Milliseconds include one planner call, input marshalling, guest execution and parsed counts. Workerd also includes a Miniflare dispatch with a pre-encoded request and response decoding. Compare implementations within each host. Build, signature verification, generation and correctness checks are excluded."
+  ],
+  "rows": [
+    {
+      "records": 1,
+      "inputBytes": {
+        "median": 173,
+        "p95": 210,
+        "mean": 175.80597014925374
+      },
+      "ms": {
+        "node-wasm": {
+          "median": 0.5898369999995339,
+          "p95": 0.781387999999879,
+          "mean": 0.6165426815920425
+        },
+        "node-quickjs": {
+          "median": 2.935609000000113,
+          "p95": 3.6495859999999993,
+          "mean": 2.8929802885572564
+        },
+        "workerd-wasm": {
+          "median": 2.5495630000004894,
+          "p95": 3.5949980000000323,
+          "mean": 2.619658482587066
+        },
+        "workerd-quickjs": {
+          "median": 4.988644999997632,
+          "p95": 7.054625000000669,
+          "mean": 5.139123542288567
+        },
+        "workerd-v8": {
+          "median": 11.229550000000017,
+          "p95": 14.265993999999864,
+          "mean": 11.15578963184082
+        }
+      }
+    },
+    {
+      "records": 10,
+      "inputBytes": {
+        "median": 1668,
+        "p95": 1769,
+        "mean": 1682.2089552238806
+      },
+      "ms": {
+        "node-wasm": {
+          "median": 0.642651999998634,
+          "p95": 0.9968960000001061,
+          "mean": 0.7393265174128982
+        },
+        "node-quickjs": {
+          "median": 3.531429999999091,
+          "p95": 4.444610999999895,
+          "mean": 3.5283400646766263
+        },
+        "workerd-wasm": {
+          "median": 2.6435590000000957,
+          "p95": 3.441110999999637,
+          "mean": 2.6928523631840235
+        },
+        "workerd-quickjs": {
+          "median": 5.658610999999837,
+          "p95": 8.044912000000295,
+          "mean": 5.770220184079599
+        },
+        "workerd-v8": {
+          "median": 11.253437999999733,
+          "p95": 14.482280999999602,
+          "mean": 11.215954791044691
+        }
+      }
+    },
+    {
+      "records": 100,
+      "inputBytes": {
+        "median": 16740,
+        "p95": 16906,
+        "mean": 16729.855721393036
+      },
+      "ms": {
+        "node-wasm": {
+          "median": 0.9548980000001848,
+          "p95": 1.3495010000001457,
+          "mean": 1.0275673482587708
+        },
+        "node-quickjs": {
+          "median": 9.628461999999672,
+          "p95": 14.953121999999894,
+          "mean": 10.180942706467647
+        },
+        "workerd-wasm": {
+          "median": 3.047378999999637,
+          "p95": 4.237701999999899,
+          "mean": 3.1648912835821434
+        },
+        "workerd-quickjs": {
+          "median": 12.51147200000014,
+          "p95": 16.185341000000335,
+          "mean": 12.538592298507501
+        },
+        "workerd-v8": {
+          "median": 11.373433999999179,
+          "p95": 14.575450000000274,
+          "mean": 11.324703333333353
+        }
+      }
+    }
+  ]
+}

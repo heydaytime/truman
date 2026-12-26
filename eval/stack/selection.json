@@ -1,0 +1,262 @@
+{
+  "repetitions": 101,
+  "warmups": 3,
+  "training": 11,
+  "endpoints": [
+    256,
+    100000
+  ],
+  "profiles": {
+    "quickjs": {
+      "baseMs": 3.5450811998716714,
+      "msPerUnit": 0.00019929218800128327
+    },
+    "v8": {
+      "baseMs": 7.178584279756175,
+      "msPerUnit": 0.000008655157202438247
+    }
+  },
+  "cases": [
+    {
+      "iterations": 128,
+      "choices": {
+        "quickjs": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 2.8118,
+          "p95": 4.1304,
+          "p99": 4.6001,
+          "mean": 2.9951
+        },
+        "v8": {
+          "n": 101,
+          "median": 6.6678,
+          "p95": 7.8611,
+          "p99": 8.2503,
+          "mean": 6.8858
+        },
+        "auto": {
+          "n": 101,
+          "median": 2.8883,
+          "p95": 3.2486,
+          "p99": 3.6462,
+          "mean": 2.9331
+        }
+      },
+      "bestMedian": "quickjs",
+      "ratioToFasterMedian": 1.027
+    },
+    {
+      "iterations": 4096,
+      "choices": {
+        "quickjs": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 3.6413,
+          "p95": 4.6556,
+          "p99": 4.9727,
+          "mean": 3.7445
+        },
+        "v8": {
+          "n": 101,
+          "median": 7.0343,
+          "p95": 8.1525,
+          "p99": 9.7217,
+          "mean": 7.277
+        },
+        "auto": {
+          "n": 101,
+          "median": 3.6751,
+          "p95": 5.0545,
+          "p99": 5.3569,
+          "mean": 3.8678
+        }
+      },
+      "bestMedian": "quickjs",
+      "ratioToFasterMedian": 1.009
+    },
+    {
+      "iterations": 16384,
+      "choices": {
+        "quickjs": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 6.1362,
+          "p95": 7.172,
+          "p99": 7.3752,
+          "mean": 6.2642
+        },
+        "v8": {
+          "n": 101,
+          "median": 7.2377,
+          "p95": 8.1299,
+          "p99": 8.8103,
+          "mean": 7.4208
+        },
+        "auto": {
+          "n": 101,
+          "median": 6.1015,
+          "p95": 7.1764,
+          "p99": 7.8312,
+          "mean": 6.2323
+        }
+      },
+      "bestMedian": "quickjs",
+      "ratioToFasterMedian": 0.994
+    },
+    {
+      "iterations": 32768,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 9.3504,
+          "p95": 9.8819,
+          "p99": 10.7181,
+          "mean": 9.4729
+        },
+        "v8": {
+          "n": 101,
+          "median": 7.3366,
+          "p95": 8.0585,
+          "p99": 9.7237,
+          "mean": 7.4536
+        },
+        "auto": {
+          "n": 101,
+          "median": 7.2599,
+          "p95": 8.0375,
+          "p99": 8.584,
+          "mean": 7.3821
+        }
+      },
+      "bestMedian": "v8",
+      "ratioToFasterMedian": 0.99
+    },
+    {
+      "iterations": 65536,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 15.8482,
+          "p95": 16.5021,
+          "p99": 18.2782,
+          "mean": 15.9519
+        },
+        "v8": {
+          "n": 101,
+          "median": 7.3721,
+          "p95": 8.0333,
+          "p99": 8.289,
+          "mean": 7.444
+        },
+        "auto": {
+          "n": 101,
+          "median": 7.3921,
+          "p95": 7.9581,
+          "p99": 8.4854,
+          "mean": 7.4897
+        }
+      },
+      "bestMedian": "v8",
+      "ratioToFasterMedian": 1.003
+    },
+    {
+      "iterations": 250000,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 52.242,
+          "p95": 53.6353,
+          "p99": 54.1368,
+          "mean": 52.5049
+        },
+        "v8": {
+          "n": 101,
+          "median": 7.8974,
+          "p95": 8.2269,
+          "p99": 9.2558,
+          "mean": 7.9552
+        },
+        "auto": {
+          "n": 101,
+          "median": 7.8597,
+          "p95": 8.2272,
+          "p99": 9.1117,
+          "mean": 8.0085
+        }
+      },
+      "bestMedian": "v8",
+      "ratioToFasterMedian": 0.995
+    },
+    {
+      "iterations": 1000000,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 197.2024,
+          "p95": 199.8453,
+          "p99": 201.2968,
+          "mean": 197.3494
+        },
+        "v8": {
+          "n": 101,
+          "median": 8.6764,
+          "p95": 9.1628,
+          "p99": 9.3988,
+          "mean": 8.7318
+        },
+        "auto": {
+          "n": 101,
+          "median": 8.631,
+          "p95": 8.8705,
+          "p99": 9.0104,
+          "mean": 8.6436
+        }
+      },
+      "bestMedian": "v8",
+      "ratioToFasterMedian": 0.995
+    }
+  ],
+  "combined": {
+    "quickjs": {
+      "n": 707,
+      "median": 9.3504,
+      "p95": 197.8682,
+      "p99": 199.6113,
+      "mean": 41.1833
+    },
+    "v8": {
+      "n": 707,
+      "median": 7.3918,
+      "p95": 8.806,
+      "p99": 9.7217,
+      "mean": 7.5954
+    },
+    "auto": {
+      "n": 707,
+      "median": 7.2547,
+      "p95": 8.7045,
+      "p99": 9.0099,
+      "mean": 6.3653
+    }
+  },
+  "method": "Local workerd with external clock, one request per fresh guest. Per-engine straight line from two calibration medians for this one integer recurrence. Rotating sizes and modes. Test seeds and lengths are disjoint. No measurements from the test feed the router."
+}

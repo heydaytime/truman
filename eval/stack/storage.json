@@ -1,0 +1,438 @@
+{
+  "environment": {
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66",
+    "sqlite": "3.54.1",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "availableCpus": 12
+  },
+  "settings": {
+    "warmSamples": 201,
+    "warmups": 8,
+    "counts": [
+      1,
+      100,
+      1000
+    ],
+    "engine": "quickjs",
+    "limits": {
+      "storageBytes": 4194304,
+      "maxCalls": 0,
+      "maxToolBytes": 0
+    }
+  },
+  "methodology": {
+    "isolation": "Fresh process per row. First run excludes host startup, Box opening and file seeding. Warm samples exclude first run and warmups. p95 and p99 use nearest rank.",
+    "memory": "Bytes after two main-thread GCs. Process RSS includes workers. Peak RSS is the cumulative process high-water mark. Heap and external are main-thread only. Array buffers overlap external. Signed growth can be noisy, especially for a single Box.",
+    "footprint": "Initial after Node SDK import. Created before worker startup. Baseline after exercising and destroying warmup Boxes on one shared worker. Idle Boxes are empty. Exercised Boxes each hold one unique marker and one history entry. Destroyed retains the runtime. Closed releases it.",
+    "persistence": "A script reads one binary file, updates a counter and final byte, rewrites the full file and prints a receipt. Sequential calls include planning, execution and commit. SQLite uses TMPDIR with WAL and FULL synchronous mode. Loopback uses the authenticated HTTP client and server in one process, no TLS. Only code and receipts cross HTTP after seeding.",
+    "burst": "Repeated simultaneous batches on 16 independent memory Boxes. Throughput divides jobs by summed batch wall time, excluding validation. Submit-to-dispatch spans engine.execute to Worker.postMessage including pool bookkeeping, excluding planning, transport and worker execution. Queued jobs were dispatched asynchronously.",
+    "verification": "Every script checks the previous marker. Every output and revision is checked. Each final file is compared byte for byte."
+  },
+  "footprint": [
+    {
+      "boxes": 1,
+      "bytes": {
+        "initial": {
+          "rss": 60301312,
+          "heapUsed": 6060912,
+          "external": 3023411,
+          "arrayBuffers": 144179,
+          "peakRss": 60436480
+        },
+        "created": {
+          "rss": 63381504,
+          "heapUsed": 6277176,
+          "external": 4164071,
+          "arrayBuffers": 144183,
+          "peakRss": 64888832
+        },
+        "baseline": {
+          "rss": 114294784,
+          "heapUsed": 6791184,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 114294784
+        },
+        "idle": {
+          "rss": 114688000,
+          "heapUsed": 6813848,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 114688000
+        },
+        "exercised": {
+          "rss": 116260864,
+          "heapUsed": 6911696,
+          "external": 4294939,
+          "arrayBuffers": 144184,
+          "peakRss": 116260864
+        },
+        "destroyed": {
+          "rss": 116260864,
+          "heapUsed": 6904520,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 116260864
+        },
+        "closed": {
+          "rss": 101539840,
+          "heapUsed": 6875832,
+          "external": 3115286,
+          "arrayBuffers": 144179,
+          "peakRss": 116391936
+        }
+      },
+      "growthFromWarmBytes": {
+        "idle": {
+          "rss": 393216,
+          "heapUsed": 22664,
+          "external": 0,
+          "arrayBuffers": 0
+        },
+        "exercised": {
+          "rss": 1966080,
+          "heapUsed": 120512,
+          "external": 1,
+          "arrayBuffers": 1
+        },
+        "destroyed": {
+          "rss": 1966080,
+          "heapUsed": 113336,
+          "external": 0,
+          "arrayBuffers": 0
+        }
+      },
+      "closedVsInitialBytes": {
+        "rss": 41238528,
+        "heapUsed": 814920,
+        "external": 91875,
+        "arrayBuffers": 0
+      }
+    },
+    {
+      "boxes": 100,
+      "bytes": {
+        "initial": {
+          "rss": 60219392,
+          "heapUsed": 6061080,
+          "external": 3023411,
+          "arrayBuffers": 144179,
+          "peakRss": 60395520
+        },
+        "created": {
+          "rss": 63598592,
+          "heapUsed": 6276704,
+          "external": 4164071,
+          "arrayBuffers": 144183,
+          "peakRss": 64860160
+        },
+        "baseline": {
+          "rss": 116600832,
+          "heapUsed": 6791352,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 116600832
+        },
+        "idle": {
+          "rss": 117256192,
+          "heapUsed": 6951960,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 117256192
+        },
+        "exercised": {
+          "rss": 130084864,
+          "heapUsed": 7360704,
+          "external": 4295128,
+          "arrayBuffers": 144373,
+          "peakRss": 139812864
+        },
+        "destroyed": {
+          "rss": 130084864,
+          "heapUsed": 6990296,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 139812864
+        },
+        "closed": {
+          "rss": 107642880,
+          "heapUsed": 6959824,
+          "external": 3115286,
+          "arrayBuffers": 144179,
+          "peakRss": 139812864
+        }
+      },
+      "growthFromWarmBytes": {
+        "idle": {
+          "rss": 655360,
+          "heapUsed": 160608,
+          "external": 0,
+          "arrayBuffers": 0
+        },
+        "exercised": {
+          "rss": 13484032,
+          "heapUsed": 569352,
+          "external": 190,
+          "arrayBuffers": 190
+        },
+        "destroyed": {
+          "rss": 13484032,
+          "heapUsed": 198944,
+          "external": 0,
+          "arrayBuffers": 0
+        }
+      },
+      "closedVsInitialBytes": {
+        "rss": 47423488,
+        "heapUsed": 898744,
+        "external": 91875,
+        "arrayBuffers": 0
+      }
+    },
+    {
+      "boxes": 1000,
+      "bytes": {
+        "initial": {
+          "rss": 60125184,
+          "heapUsed": 6061032,
+          "external": 3023411,
+          "arrayBuffers": 144179,
+          "peakRss": 60256256
+        },
+        "created": {
+          "rss": 63336448,
+          "heapUsed": 6276656,
+          "external": 4164071,
+          "arrayBuffers": 144183,
+          "peakRss": 64712704
+        },
+        "baseline": {
+          "rss": 114683904,
+          "heapUsed": 6791304,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 114683904
+        },
+        "idle": {
+          "rss": 119795712,
+          "heapUsed": 8281912,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 119795712
+        },
+        "exercised": {
+          "rss": 142884864,
+          "heapUsed": 10225184,
+          "external": 4297828,
+          "arrayBuffers": 147073,
+          "peakRss": 162324480
+        },
+        "destroyed": {
+          "rss": 144547840,
+          "heapUsed": 7395096,
+          "external": 4294938,
+          "arrayBuffers": 144183,
+          "peakRss": 162324480
+        },
+        "closed": {
+          "rss": 129638400,
+          "heapUsed": 7269984,
+          "external": 3115286,
+          "arrayBuffers": 144179,
+          "peakRss": 162324480
+        }
+      },
+      "growthFromWarmBytes": {
+        "idle": {
+          "rss": 5111808,
+          "heapUsed": 1490608,
+          "external": 0,
+          "arrayBuffers": 0
+        },
+        "exercised": {
+          "rss": 28200960,
+          "heapUsed": 3433880,
+          "external": 2890,
+          "arrayBuffers": 2890
+        },
+        "destroyed": {
+          "rss": 29863936,
+          "heapUsed": 603792,
+          "external": 0,
+          "arrayBuffers": 0
+        }
+      },
+      "closedVsInitialBytes": {
+        "rss": 69513216,
+        "heapUsed": 1208952,
+        "external": 91875,
+        "arrayBuffers": 0
+      }
+    }
+  ],
+  "persistent": [
+    {
+      "backend": "memory",
+      "fileBytes": 64,
+      "filesystemType": null,
+      "hostStartMs": 7.8975930000000005,
+      "openMs": 0.6348760000000055,
+      "seedMs": 0.666489999999996,
+      "firstRunMs": 97.67187700000001,
+      "warmMs": {
+        "count": 201,
+        "median": 1.8707349999999678,
+        "p95": 4.929601000000048,
+        "p99": 5.074450000000013
+      }
+    },
+    {
+      "backend": "memory",
+      "fileBytes": 131072,
+      "filesystemType": null,
+      "hostStartMs": 7.883272000000005,
+      "openMs": 0.6418759999999963,
+      "seedMs": 6.246762000000004,
+      "firstRunMs": 93.647152,
+      "warmMs": {
+        "count": 201,
+        "median": 5.361368000000084,
+        "p95": 9.877659999999878,
+        "p99": 15.335037000000057
+      }
+    },
+    {
+      "backend": "sqlite",
+      "fileBytes": 64,
+      "filesystemType": 61267,
+      "hostStartMs": 7.906021999999993,
+      "openMs": 8.139454,
+      "seedMs": 1.957335999999998,
+      "firstRunMs": 95.52952699999999,
+      "warmMs": {
+        "count": 201,
+        "median": 5.082523000000037,
+        "p95": 9.84508900000003,
+        "p99": 10.210083000000054
+      }
+    },
+    {
+      "backend": "sqlite",
+      "fileBytes": 131072,
+      "filesystemType": 61267,
+      "hostStartMs": 7.985684000000006,
+      "openMs": 8.483780999999993,
+      "seedMs": 8.47105400000001,
+      "firstRunMs": 95.865218,
+      "warmMs": {
+        "count": 201,
+        "median": 15.599643000000015,
+        "p95": 20.747761999999966,
+        "p99": 28.83739400000013
+      }
+    },
+    {
+      "backend": "loopback",
+      "fileBytes": 64,
+      "filesystemType": 61267,
+      "hostStartMs": 12.197164999999998,
+      "openMs": 30.01046000000001,
+      "seedMs": 9.439683000000002,
+      "firstRunMs": 99.90883199999999,
+      "warmMs": {
+        "count": 201,
+        "median": 8.673110999999949,
+        "p95": 15.824631999999838,
+        "p99": 18.12253099999998
+      }
+    },
+    {
+      "backend": "loopback",
+      "fileBytes": 131072,
+      "filesystemType": 61267,
+      "hostStartMs": 12.019158000000004,
+      "openMs": 29.234347999999983,
+      "seedMs": 23.30922700000002,
+      "firstRunMs": 103.61360800000003,
+      "warmMs": {
+        "count": 201,
+        "median": 22.433238999999958,
+        "p95": 28.258790999999746,
+        "p99": 35.96487500000012
+      }
+    }
+  ],
+  "bursts": [
+    {
+      "workers": 1,
+      "workersObserved": 1,
+      "boxes": 16,
+      "fileBytes": 64,
+      "firstBurstMs": 126.60021300000001,
+      "jobs": 3216,
+      "jobsPerSecond": 661.6526917830992,
+      "batchMs": {
+        "count": 201,
+        "median": 24.10066000000006,
+        "p95": 25.51440199999996,
+        "p99": 25.867102999999588
+      },
+      "requestMs": {
+        "count": 3216,
+        "median": 12.484195000000227,
+        "p95": 23.59130499999992,
+        "p99": 24.872757999999976
+      },
+      "submitToDispatchMs": {
+        "count": 3216,
+        "median": 10.148562500000025,
+        "p95": 20.89068300000008,
+        "p99": 22.06586500000003
+      },
+      "queuedJobs": 3015,
+      "queuedSubmitToDispatchMs": {
+        "count": 3015,
+        "median": 10.638707999999497,
+        "p95": 20.950443999999834,
+        "p99": 22.085213999999723
+      }
+    },
+    {
+      "workers": 4,
+      "workersObserved": 4,
+      "boxes": 16,
+      "fileBytes": 64,
+      "firstBurstMs": 116.752697,
+      "jobs": 3216,
+      "jobsPerSecond": 1509.4666971316706,
+      "batchMs": {
+        "count": 201,
+        "median": 10.62214599999993,
+        "p95": 13.495828999999958,
+        "p99": 14.626942999999983
+      },
+      "requestMs": {
+        "count": 3216,
+        "median": 5.812792500000057,
+        "p95": 10.934756000000107,
+        "p99": 12.9975629999999
+      },
+      "submitToDispatchMs": {
+        "count": 3216,
+        "median": 2.7880049999999983,
+        "p95": 6.424588999999969,
+        "p99": 8.339913000000024
+      },
+      "queuedJobs": 2412,
+      "queuedSubmitToDispatchMs": {
+        "count": 2412,
+        "median": 3.208096499999897,
+        "p95": 6.906374000000028,
+        "p99": 8.747759999999971
+      }
+    }
+  ]
+}

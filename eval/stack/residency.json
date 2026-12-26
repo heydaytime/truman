@@ -1,0 +1,1389 @@
+{
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "7.0.0-44-generic",
+    "availableCpus": 12,
+    "node": "v24.24.0",
+    "miniflare": "5.20261217.1",
+    "workerd": "1.20261217.1"
+  },
+  "repeats": 7,
+  "guestBytes": 4096,
+  "method": [
+    "Fresh Miniflare workerd process per engine, count and repetition. Both engine adapters are loaded. One prime guest of the selected engine completes before baseline.",
+    "One request starts fresh sandboxes on a shared parent Worker. Every guest retains a distinct 4 KiB array across a host call. The loopback observer samples before releasing the barrier. All guest data, output, placement and calls are checked.",
+    "Values in KiB cover the whole workerd process, including the parent and runtime allocations. Growth is paired against a warmed baseline without live guests. After is sampled on a separate request after all guests finished, without forced collection.",
+    "RSS and PSS come from smaps_rollup. When inaccessible, status provides VmRSS and PSS is null. Compare total held and signed growth together. Shared mappings, GC and allocator reuse affect changes."
+  ],
+  "rows": [
+    {
+      "implementation": "quickjs",
+      "guests": 1,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129752,
+            "pss": 127256
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 131424,
+            "pss": 128928
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131692,
+            "pss": 129196
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 127652,
+            "pss": 125223
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 130228,
+            "pss": 127799
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 130364,
+            "pss": 127935
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128812,
+            "pss": 126328
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 130940,
+            "pss": 128456
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131200,
+            "pss": 128716
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128428,
+            "pss": 126062
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 130676,
+            "pss": 128310
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 130820,
+            "pss": 128454
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129556,
+            "pss": 127102
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 132196,
+            "pss": 129742
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 132744,
+            "pss": 130290
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128592,
+            "pss": 126214
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 130336,
+            "pss": 127958
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 130840,
+            "pss": 128462
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 127948,
+            "pss": 125477
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 129784,
+            "pss": 127313
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 130588,
+            "pss": 128117
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 127652,
+            "median": 128592,
+            "max": 129752
+          },
+          "held": {
+            "min": 129784,
+            "median": 130676,
+            "max": 132196
+          },
+          "growth": {
+            "min": 1672,
+            "median": 2128,
+            "max": 2640
+          },
+          "afterGrowth": {
+            "min": 1940,
+            "median": 2392,
+            "max": 3188
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 125223,
+            "median": 126214,
+            "max": 127256
+          },
+          "held": {
+            "min": 127313,
+            "median": 128310,
+            "max": 129742
+          },
+          "growth": {
+            "min": 1672,
+            "median": 2128,
+            "max": 2640
+          },
+          "afterGrowth": {
+            "min": 1940,
+            "median": 2392,
+            "max": 3188
+          }
+        }
+      }
+    },
+    {
+      "implementation": "v8",
+      "guests": 1,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103568,
+            "pss": 101171
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104584,
+            "pss": 102187
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 104228,
+            "pss": 101831
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103148,
+            "pss": 100748
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104180,
+            "pss": 101780
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 103788,
+            "pss": 101388
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103204,
+            "pss": 100809
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104228,
+            "pss": 101833
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 103860,
+            "pss": 101465
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103216,
+            "pss": 100752
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104264,
+            "pss": 101800
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 103948,
+            "pss": 101484
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103388,
+            "pss": 100987
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104420,
+            "pss": 102019
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 104124,
+            "pss": 101723
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103648,
+            "pss": 101255
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104628,
+            "pss": 102235
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 104264,
+            "pss": 101871
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103208,
+            "pss": 100874
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 104256,
+            "pss": 101922
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 103884,
+            "pss": 101550
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 103148,
+            "median": 103216,
+            "max": 103648
+          },
+          "held": {
+            "min": 104180,
+            "median": 104264,
+            "max": 104628
+          },
+          "growth": {
+            "min": 980,
+            "median": 1032,
+            "max": 1048
+          },
+          "afterGrowth": {
+            "min": 616,
+            "median": 660,
+            "max": 736
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 100748,
+            "median": 100874,
+            "max": 101255
+          },
+          "held": {
+            "min": 101780,
+            "median": 101922,
+            "max": 102235
+          },
+          "growth": {
+            "min": 980,
+            "median": 1032,
+            "max": 1048
+          },
+          "afterGrowth": {
+            "min": 616,
+            "median": 660,
+            "max": 736
+          }
+        }
+      }
+    },
+    {
+      "implementation": "quickjs",
+      "guests": 4,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128580,
+            "pss": 126084
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136772,
+            "pss": 134276
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 137168,
+            "pss": 134672
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129092,
+            "pss": 126606
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136880,
+            "pss": 134394
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 137168,
+            "pss": 134682
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128532,
+            "pss": 126067
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136840,
+            "pss": 134375
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 137188,
+            "pss": 134723
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128664,
+            "pss": 126265
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136612,
+            "pss": 134213
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 136980,
+            "pss": 134581
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128860,
+            "pss": 126427
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136956,
+            "pss": 134523
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 137236,
+            "pss": 134803
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128156,
+            "pss": 125713
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136296,
+            "pss": 133853
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 137224,
+            "pss": 134781
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128580,
+            "pss": 126084
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 136648,
+            "pss": 134152
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 136976,
+            "pss": 134480
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 128156,
+            "median": 128580,
+            "max": 129092
+          },
+          "held": {
+            "min": 136296,
+            "median": 136772,
+            "max": 136956
+          },
+          "growth": {
+            "min": 7788,
+            "median": 8096,
+            "max": 8308
+          },
+          "afterGrowth": {
+            "min": 8076,
+            "median": 8396,
+            "max": 9068
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 125713,
+            "median": 126084,
+            "max": 126606
+          },
+          "held": {
+            "min": 133853,
+            "median": 134276,
+            "max": 134523
+          },
+          "growth": {
+            "min": 7788,
+            "median": 8096,
+            "max": 8308
+          },
+          "afterGrowth": {
+            "min": 8076,
+            "median": 8396,
+            "max": 9068
+          }
+        }
+      }
+    },
+    {
+      "implementation": "v8",
+      "guests": 4,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103252,
+            "pss": 100859
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 110640,
+            "pss": 108247
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 109092,
+            "pss": 106699
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103088,
+            "pss": 100689
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 110480,
+            "pss": 108081
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 108892,
+            "pss": 106493
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103244,
+            "pss": 100849
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 110620,
+            "pss": 108225
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 108988,
+            "pss": 106593
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103636,
+            "pss": 101243
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 111024,
+            "pss": 108631
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 109396,
+            "pss": 107003
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103256,
+            "pss": 100812
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 110652,
+            "pss": 108208
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 109080,
+            "pss": 106636
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103888,
+            "pss": 101552
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 111272,
+            "pss": 108936
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 109640,
+            "pss": 107304
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103956,
+            "pss": 101557
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 111324,
+            "pss": 108925
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 109732,
+            "pss": 107333
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 103088,
+            "median": 103256,
+            "max": 103956
+          },
+          "held": {
+            "min": 110480,
+            "median": 110652,
+            "max": 111324
+          },
+          "growth": {
+            "min": 7368,
+            "median": 7388,
+            "max": 7396
+          },
+          "afterGrowth": {
+            "min": 5744,
+            "median": 5776,
+            "max": 5840
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 100689,
+            "median": 100859,
+            "max": 101557
+          },
+          "held": {
+            "min": 108081,
+            "median": 108247,
+            "max": 108936
+          },
+          "growth": {
+            "min": 7368,
+            "median": 7388,
+            "max": 7396
+          },
+          "afterGrowth": {
+            "min": 5744,
+            "median": 5776,
+            "max": 5840
+          }
+        }
+      }
+    },
+    {
+      "implementation": "quickjs",
+      "guests": 8,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128632,
+            "pss": 126199
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 144112,
+            "pss": 141679
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 145356,
+            "pss": 142923
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129108,
+            "pss": 126694
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 144192,
+            "pss": 141778
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 144356,
+            "pss": 141942
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129168,
+            "pss": 126743
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 144784,
+            "pss": 142359
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 145828,
+            "pss": 143403
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128812,
+            "pss": 126316
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 144600,
+            "pss": 142104
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 144760,
+            "pss": 142264
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128492,
+            "pss": 126011
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 144196,
+            "pss": 141715
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 144544,
+            "pss": 142063
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128756,
+            "pss": 126323
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 143972,
+            "pss": 141539
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 145056,
+            "pss": 142623
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129108,
+            "pss": 126677
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 145172,
+            "pss": 142741
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 145504,
+            "pss": 143073
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 128492,
+            "median": 128812,
+            "max": 129168
+          },
+          "held": {
+            "min": 143972,
+            "median": 144196,
+            "max": 145172
+          },
+          "growth": {
+            "min": 15084,
+            "median": 15616,
+            "max": 16064
+          },
+          "afterGrowth": {
+            "min": 15248,
+            "median": 16300,
+            "max": 16724
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 126011,
+            "median": 126323,
+            "max": 126743
+          },
+          "held": {
+            "min": 141539,
+            "median": 141778,
+            "max": 142741
+          },
+          "growth": {
+            "min": 15084,
+            "median": 15616,
+            "max": 16064
+          },
+          "afterGrowth": {
+            "min": 15248,
+            "median": 16300,
+            "max": 16724
+          }
+        }
+      }
+    },
+    {
+      "implementation": "v8",
+      "guests": 8,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103552,
+            "pss": 101125
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 119800,
+            "pss": 117373
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 116300,
+            "pss": 113873
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103584,
+            "pss": 101193
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 119840,
+            "pss": 117449
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 116360,
+            "pss": 113969
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103744,
+            "pss": 101314
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 120140,
+            "pss": 117710
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 116712,
+            "pss": 114282
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103500,
+            "pss": 101100
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 119752,
+            "pss": 117352
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 116272,
+            "pss": 113872
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103460,
+            "pss": 101072
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 119768,
+            "pss": 117380
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 116312,
+            "pss": 113924
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103100,
+            "pss": 100636
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 119268,
+            "pss": 116804
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 115832,
+            "pss": 113368
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103184,
+            "pss": 100850
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 119372,
+            "pss": 117038
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 115968,
+            "pss": 113634
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 103100,
+            "median": 103500,
+            "max": 103744
+          },
+          "held": {
+            "min": 119268,
+            "median": 119768,
+            "max": 120140
+          },
+          "growth": {
+            "min": 16168,
+            "median": 16252,
+            "max": 16396
+          },
+          "afterGrowth": {
+            "min": 12732,
+            "median": 12776,
+            "max": 12968
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 100636,
+            "median": 101100,
+            "max": 101314
+          },
+          "held": {
+            "min": 116804,
+            "median": 117373,
+            "max": 117710
+          },
+          "growth": {
+            "min": 16168,
+            "median": 16252,
+            "max": 16396
+          },
+          "afterGrowth": {
+            "min": 12732,
+            "median": 12776,
+            "max": 12968
+          }
+        }
+      }
+    },
+    {
+      "implementation": "quickjs",
+      "guests": 16,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128468,
+            "pss": 126036
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 155292,
+            "pss": 152860
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 155524,
+            "pss": 153092
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128956,
+            "pss": 126470
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 155316,
+            "pss": 152830
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 155568,
+            "pss": 153082
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128980,
+            "pss": 126504
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 154760,
+            "pss": 152284
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 154980,
+            "pss": 152504
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129584,
+            "pss": 127088
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 155908,
+            "pss": 153412
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 156180,
+            "pss": 153684
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128704,
+            "pss": 126285
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 156108,
+            "pss": 153689
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 156356,
+            "pss": 153937
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 128976,
+            "pss": 126545
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 155212,
+            "pss": 152781
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 155524,
+            "pss": 153093
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 129036,
+            "pss": 126605
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 155104,
+            "pss": 152673
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 155332,
+            "pss": 152901
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 128468,
+            "median": 128976,
+            "max": 129584
+          },
+          "held": {
+            "min": 154760,
+            "median": 155292,
+            "max": 156108
+          },
+          "growth": {
+            "min": 25780,
+            "median": 26324,
+            "max": 27404
+          },
+          "afterGrowth": {
+            "min": 26000,
+            "median": 26596,
+            "max": 27652
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 126036,
+            "median": 126504,
+            "max": 127088
+          },
+          "held": {
+            "min": 152284,
+            "median": 152830,
+            "max": 153689
+          },
+          "growth": {
+            "min": 25780,
+            "median": 26324,
+            "max": 27404
+          },
+          "afterGrowth": {
+            "min": 26000,
+            "median": 26596,
+            "max": 27652
+          }
+        }
+      }
+    },
+    {
+      "implementation": "v8",
+      "guests": 16,
+      "samples": [
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103424,
+            "pss": 101007
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137380,
+            "pss": 134963
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 130856,
+            "pss": 128439
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103524,
+            "pss": 101060
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137524,
+            "pss": 135060
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131172,
+            "pss": 128708
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103624,
+            "pss": 101160
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137576,
+            "pss": 135112
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131280,
+            "pss": 128816
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103704,
+            "pss": 101305
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137708,
+            "pss": 135309
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131328,
+            "pss": 128929
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103568,
+            "pss": 101173
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137596,
+            "pss": 135201
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131328,
+            "pss": 128933
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103556,
+            "pss": 101102
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137568,
+            "pss": 135114
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131196,
+            "pss": 128742
+          }
+        },
+        {
+          "baseline": {
+            "source": "smaps_rollup",
+            "rss": 103836,
+            "pss": 101439
+          },
+          "held": {
+            "source": "smaps_rollup",
+            "rss": 137840,
+            "pss": 135443
+          },
+          "after": {
+            "source": "smaps_rollup",
+            "rss": 131468,
+            "pss": 129071
+          }
+        }
+      ],
+      "summary": {
+        "rss": {
+          "baseline": {
+            "min": 103424,
+            "median": 103568,
+            "max": 103836
+          },
+          "held": {
+            "min": 137380,
+            "median": 137576,
+            "max": 137840
+          },
+          "growth": {
+            "min": 33952,
+            "median": 34004,
+            "max": 34028
+          },
+          "afterGrowth": {
+            "min": 27432,
+            "median": 27640,
+            "max": 27760
+          }
+        },
+        "pss": {
+          "baseline": {
+            "min": 101007,
+            "median": 101160,
+            "max": 101439
+          },
+          "held": {
+            "min": 134963,
+            "median": 135114,
+            "max": 135443
+          },
+          "growth": {
+            "min": 33952,
+            "median": 34004,
+            "max": 34028
+          },
+          "afterGrowth": {
+            "min": 27432,
+            "median": 27640,
+            "max": 27760
+          }
+        }
+      }
+    }
+  ]
+}
