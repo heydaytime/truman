@@ -5,14 +5,14 @@ use axum::{
     extract::State,
     http::{HeaderMap, StatusCode, Uri},
     response::IntoResponse,
-    routing::post,
+    routing::{get, post},
 };
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
 };
 use tokio::net::TcpListener;
-use truman_gateway::{Config, Issuer, router};
+use truman_gateway::{Config, Issuer, SharedQuota, router, router_with_quota};
 use truman_guest::MAX_BYTES;
 
 async fn serve(app: Router) -> String {
@@ -217,15 +217,28 @@ async fn standalone_binary_serves_the_catalog() {
         }
     }
     let calls = Arc::new(AtomicUsize::new(0));
+    let issuer = Issuer::generate().unwrap();
+    let (a, b) = ("a".repeat(64), "b".repeat(64));
+    let catalog = serde_json::json!({"tasks":{"first":a,"second":b}});
+    let healthy = Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let current = healthy.clone();
+    let reported = catalog.to_string();
     let upstream = serve(
         Router::new()
+            .route(
+                "/health",
+                get(async move || {
+                    if current.load(Ordering::SeqCst) {
+                        reported
+                    } else {
+                        r#"{"tasks":{"wrong":"stale"}}"#.to_owned()
+                    }
+                }),
+            )
             .route("/v1/run/{digest}", post(endpoint))
             .with_state(calls.clone()),
     )
     .await;
-    let issuer = Issuer::generate().unwrap();
-    let (a, b) = ("a".repeat(64), "b".repeat(64));
-    let catalog = serde_json::json!({"tasks":{"first":a,"second":b}});
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("gateway-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -234,6 +247,8 @@ async fn standalone_binary_serves_the_catalog() {
         Command::new(env!("CARGO_BIN_EXE_truman-gateway"))
             .arg(&dir)
             .arg("127.0.0.1:0")
+            .env_remove("TRUMAN_RELEASE_PUBLIC_KEY")
+            .env_remove("TRUMAN_REDIS_URL")
             .env("TRUMAN_PUBLIC_KEY", issuer.public_key())
             .env("TRUMAN_AUDIENCE", "test")
             .env("TRUMAN_UPSTREAM", upstream)
@@ -266,8 +281,24 @@ async fn standalone_binary_serves_the_catalog() {
             serde_json::from_str::<serde_json::Value>(&body).unwrap(),
             catalog
         );
-        for digest in [a, b] {
-            let token = issuer.issue("u", "test", &digest, 60).unwrap();
+        assert_eq!(
+            http.get(format!("{url}/ready")).call().unwrap().status(),
+            200
+        );
+        healthy.store(false, Ordering::SeqCst);
+        assert_eq!(
+            http.get(format!("{url}/ready")).call().unwrap().status(),
+            503
+        );
+        assert_eq!(
+            http.post(format!("{url}/v1/run/{a}"))
+                .send_empty()
+                .unwrap()
+                .status(),
+            401
+        );
+        for digest in [&a, &b] {
+            let token = issuer.issue("private-user", "test", digest, 60).unwrap();
             let res = http
                 .post(format!("{url}/v1/run/{digest}"))
                 .header("authorization", format!("Bearer {token}"))
@@ -275,8 +306,267 @@ async fn standalone_binary_serves_the_catalog() {
                 .unwrap();
             assert_eq!(res.status(), 200);
         }
+        let metrics = http
+            .get(format!("{url}/metrics"))
+            .call()
+            .unwrap()
+            .body_mut()
+            .read_to_string()
+            .unwrap();
+        assert!(metrics.contains(r#"truman_gateway_requests_total{status="200"} 2"#));
+        assert!(metrics.contains(r#"truman_gateway_requests_total{status="401"} 1"#));
+        assert!(metrics.contains("truman_gateway_request_seconds_total "));
+        for value in ["private-user", "upstream-test", a.as_str(), b.as_str()] {
+            assert!(!metrics.contains(value));
+        }
     })
     .await
     .unwrap();
+    #[cfg(unix)]
+    {
+        assert!(
+            Command::new("kill")
+                .arg("-TERM")
+                .arg(gateway.0.id().to_string())
+                .status()
+                .unwrap()
+                .success()
+        );
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
+        loop {
+            if let Some(code) = gateway.0.try_wait().unwrap() {
+                assert!(code.success());
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "gateway did not drain"
+            );
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+    }
     assert_eq!(calls.load(Ordering::SeqCst), 2);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn stalled_redis_denies_requests_without_forwarding() {
+    for url in ["", "redis://example.com", "rediss://example.com/#insecure"] {
+        assert!(SharedQuota::new(url).is_err());
+    }
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let shared = SharedQuota::new(&format!("redis://{}", listener.local_addr().unwrap())).unwrap();
+    let issuer = Issuer::generate().unwrap();
+    let digest = "a".repeat(64);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let upstream = serve(
+        Router::new()
+            .route("/v1/run/{digest}", post(endpoint))
+            .with_state(calls.clone()),
+    )
+    .await;
+    let app = router_with_quota(config(&issuer, &digest, &upstream, 3), Some(shared)).unwrap();
+    let server = serve(app).await;
+    let token = issuer.issue("u", "app.prod", &digest, 60).unwrap();
+    let call = tokio::task::spawn_blocking(move || {
+        agent()
+            .post(format!("{server}/v1/run/{digest}"))
+            .header("Authorization", format!("Bearer {token}"))
+            .send("1")
+            .unwrap()
+            .status()
+    });
+    assert_eq!(
+        tokio::time::timeout(std::time::Duration::from_secs(3), call)
+            .await
+            .unwrap()
+            .unwrap(),
+        503
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "starts a throwaway redis-server on loopback with an append-only log"]
+async fn redis_replication_and_restart() {
+    use std::{
+        env, fs,
+        process::{Child, Command, Stdio},
+        time::{Duration, Instant},
+    };
+    struct Redis(Child);
+    impl Drop for Redis {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    let db_path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("redis-{}", std::process::id()));
+    fs::create_dir(&db_path).unwrap();
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let db = format!("redis://127.0.0.1:{port}");
+    let start = async || {
+        let mut server = Redis(
+            Command::new(
+                env::var_os("TRUMAN_REDIS_SERVER").unwrap_or_else(|| "redis-server".into()),
+            )
+            .args(["--bind", "127.0.0.1", "--port", &port.to_string(), "--dir"])
+            .arg(&db_path)
+            .args([
+                "--save",
+                "",
+                "--appendonly",
+                "yes",
+                "--appendfsync",
+                "always",
+            ])
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap(),
+        );
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !SharedQuota::new(&db).unwrap().ready().await {
+            assert!(
+                Instant::now() < deadline && server.0.try_wait().unwrap().is_none(),
+                "redis-server startup failed"
+            );
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+        server
+    };
+    let server = start().await;
+    let calls = Arc::new(AtomicUsize::new(0));
+    let upstream = serve(
+        Router::new()
+            .route("/v1/run/{digest}", post(endpoint))
+            .with_state(calls.clone()),
+    )
+    .await;
+    let issuer = Issuer::generate().unwrap();
+    let (a, b) = ("a".repeat(64), "b".repeat(64));
+    let replica = async |audience: &str| {
+        let backend = SharedQuota::new(&db).unwrap();
+        let mut app = Router::new();
+        for digest in [&a, &b] {
+            let mut cfg = config(&issuer, digest, &upstream, 5);
+            cfg.audience = audience.to_owned();
+            app = app.merge(router_with_quota(cfg, Some(backend.clone())).unwrap());
+        }
+        serve(app).await
+    };
+    let post = |origin: &str, digest: &str, subject: &str, audience: &str| {
+        let token = issuer.issue(subject, audience, digest, 120).unwrap();
+        let url = format!("{origin}/v1/run/{digest}");
+        tokio::task::spawn_blocking(move || {
+            agent()
+                .post(url)
+                .header("Authorization", format!("Bearer {token}"))
+                .send("1")
+                .unwrap()
+                .status()
+                .as_u16()
+        })
+    };
+    let replicas = [replica("app.prod").await, replica("app.prod").await];
+    let mut attempts = Vec::new();
+    for i in 0..20 {
+        attempts.push(post(&replicas[i % 2], &a, "alice", "app.prod"));
+    }
+    let mut admitted = 0;
+    for attempt in attempts {
+        match attempt.await.unwrap() {
+            200 => admitted += 1,
+            429 => (),
+            status => panic!("unexpected status {status}"),
+        }
+    }
+    assert_eq!(admitted, 5);
+    assert_eq!(calls.load(Ordering::SeqCst), 5);
+    assert_eq!(
+        post(&replicas[0], &b, "alice", "app.prod").await.unwrap(),
+        200
+    );
+    assert_eq!(
+        post(&replicas[1], &a, "bob", "app.prod").await.unwrap(),
+        200
+    );
+    assert_eq!(
+        post(&replica("app.dev").await, &a, "alice", "app.dev")
+            .await
+            .unwrap(),
+        200
+    );
+    assert_eq!(
+        post(&replica("app.prod").await, &a, "alice", "app.prod")
+            .await
+            .unwrap(),
+        429
+    );
+
+    drop(server);
+    assert_eq!(
+        post(&replicas[0], &a, "carol", "app.prod").await.unwrap(),
+        503
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 8);
+    let restarted = start().await;
+    assert_eq!(
+        post(&replica("app.prod").await, &a, "alice", "app.prod")
+            .await
+            .unwrap(),
+        429
+    );
+    assert_eq!(
+        post(&replica("app.prod").await, &a, "carol", "app.prod")
+            .await
+            .unwrap(),
+        200
+    );
+    drop(restarted);
+    fs::remove_dir_all(db_path).unwrap();
+}
+
+#[test]
+fn pinned_gateway_requires_complete_signed_artifacts_before_binding() {
+    use sha2::{Digest, Sha256};
+    use std::{fs, process::Command};
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("pinned-{}", std::process::id()));
+    let digest = format!("{:x}", Sha256::digest(b"task"));
+    let router = format!("{:x}", Sha256::digest(b"router"));
+    let tasks = std::collections::BTreeMap::from([("one".to_owned(), digest.clone())]);
+    let catalog = serde_json::json!({"tasks":tasks});
+    let manifest = serde_json::json!({"name":"one","digest":digest,"routerDigest":router});
+    fs::create_dir_all(dir.join("one")).unwrap();
+    fs::write(dir.join("catalog.json"), catalog.to_string()).unwrap();
+    fs::write(dir.join("registry.mjs"), truman_release::registry(&tasks)).unwrap();
+    fs::write(dir.join("one/manifest.json"), manifest.to_string()).unwrap();
+    fs::write(dir.join("one/one.wasm"), b"task").unwrap();
+    fs::write(dir.join("one/router.wasm"), b"router").unwrap();
+    let run = |key: Option<&str>| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_truman-gateway"));
+        cmd.arg(&dir)
+            .env_remove("TRUMAN_PUBLIC_KEY")
+            .env_remove("TRUMAN_REDIS_URL")
+            .env_remove("TRUMAN_RELEASE_PUBLIC_KEY");
+        if let Some(key) = key {
+            cmd.env("TRUMAN_RELEASE_PUBLIC_KEY", key);
+        }
+        let result = cmd.output().unwrap();
+        assert!(!result.status.success());
+        String::from_utf8(result.stderr).unwrap()
+    };
+    let key = Issuer::generate().unwrap().public_key();
+    assert!(run(Some(&key)).contains("missing release signature"));
+    fs::write(dir.join("release.sig"), [0; 64]).unwrap();
+    assert!(run(Some(&key)).contains("invalid release signature"));
+    assert!(run(None).contains("TRUMAN_RELEASE_PUBLIC_KEY"));
+    fs::write(dir.join("one/one.wasm"), b"modified").unwrap();
+    assert!(run(Some(&key)).contains("task digest mismatch"));
+    fs::remove_dir_all(dir).unwrap();
 }

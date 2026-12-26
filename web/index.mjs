@@ -10,14 +10,14 @@ function unpack(bytes) {
   return envelope.ok;
 }
 
-async function asset(url) {
-  const response = await fetch(url, { redirect: "error" });
+async function asset(url, signal) {
+  const response = await fetch(url, { redirect: "error", signal });
   if (!response.ok) throw new Error(`Unable to load ${url.pathname} (${response.status})`);
   return response;
 }
 
-async function compile(url, expected) {
-  const bytes = await (await asset(url)).arrayBuffer();
+async function compile(url, expected, signal) {
+  const bytes = await (await asset(url, signal)).arrayBuffer();
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const digest = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   if (digest !== expected) throw new Error(`Digest mismatch for ${url.pathname}`);
@@ -53,75 +53,139 @@ function profile({ baseMs, msPerKiB, msPerUnit, uploadMbps, available }, name) {
   };
 }
 
-// Each worker serializes calls. A guest trap only fails its own
-// invocation. A hung worker must be terminated, including any calls queued on it.
-async function localExecutor(module, timeoutMs, reuseInstance) {
-  const worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
-  const pending = new Map();
+// Keep pending inputs here until the worker is idle. A cancelled queued job
+// must never reach the guest, and terminating an active job must not replay it.
+function localExecutor(module, reuseInstance) {
+  let worker, active;
   let nextId = 0;
-  let failure;
+  const queue = new Set();
 
-  function stop(message) {
-    failure = new Error(message);
+  function discard() {
+    if (!worker) return;
+    worker.onmessage = worker.onerror = worker.onmessageerror = null;
     worker.terminate();
-    for (const call of pending.values()) {
-      clearTimeout(call.timer);
-      call.reject(failure);
-    }
-    pending.clear();
+    worker = undefined;
   }
 
-  worker.onerror = (event) => stop(event.message || "Truman worker failed");
-  worker.onmessageerror = () => stop("Invalid worker response");
-  worker.onmessage = ({ data: { id, output, error } }) => {
-    const call = pending.get(id);
-    if (!call) return;
-    clearTimeout(call.timer);
-    pending.delete(id);
-    if (error !== undefined) call.reject(new Error(error));
+  function finish(call, error, output) {
+    call.signal.removeEventListener("abort", call.cancel);
+    if (active === call) active = undefined;
+    else queue.delete(call);
+    if (error !== undefined) call.reject(error);
     else call.resolve(output);
-  };
+  }
 
-  function call(message, transfer) {
+  function failed(error) {
+    discard();
+    if (active) finish(active, error);
+    pump();
+  }
+
+  function pump() {
+    if (active) return;
+    for (const call of queue) {
+      if (call.signal.aborted) {
+        finish(call, call.signal.reason);
+        continue;
+      }
+      active = call;
+      queue.delete(call);
+      const { id, input } = call;
+      try {
+        const fresh = !worker;
+        if (fresh) {
+          worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+          worker.onerror = (event) => failed(new Error(event.message || "Truman worker failed"));
+          worker.onmessageerror = () => failed(new Error("Invalid worker response"));
+          worker.onmessage = ({ data }) => {
+            if (!active || data?.id !== active.id) return failed(new Error("Invalid worker response"));
+            finish(active, data.error === undefined ? undefined : new Error(data.error), data.output);
+            pump();
+          };
+        }
+        const message = fresh ? { id, module, reuseInstance, input } : { id, input };
+        worker.postMessage(message, input ? [input.buffer] : []);
+      } catch (error) {
+        discard();
+        finish(call, error);
+        continue;
+      }
+      return;
+    }
+  }
+
+  function run(input, signal) {
     return new Promise((resolve, reject) => {
-      if (failure) throw failure;
-      const id = nextId++;
-      worker.postMessage({ id, ...message }, transfer);
-      const timer = setTimeout(() => stop("Truman worker timed out"), timeoutMs);
-      pending.set(id, { resolve, reject, timer });
+      signal.throwIfAborted();
+      const call = { id: ++nextId, input, signal, resolve, reject };
+      call.cancel = () => {
+        if (active === call) discard();
+        finish(call, signal.reason);
+        pump();
+      };
+      signal.addEventListener("abort", call.cancel, { once: true });
+      queue.add(call);
+      pump();
     });
   }
-  // Ensure the worker and all its imports are loaded before going offline.
-  await call({ module, reuseInstance }, []);
-  return { run: (input) => call({ input }, [input.buffer]), pending: () => pending.size, stop };
+
+  return {
+    run,
+    pending: () => queue.size + Number(!!active),
+    stop(error) {
+      discard();
+      if (active) finish(active, error);
+      for (const call of queue) finish(call, error);
+    },
+  };
 }
 
-// The least-loaded worker determines how long the next local call would wait.
-// Initialize the requested pool before returning so it is available offline.
-async function localPool(module, timeoutMs, count, reuseInstance) {
-  const members = await Promise.allSettled(
-    Array.from({ length: count }, () => localExecutor(module, timeoutMs, reuseInstance)),
-  );
-  const failed = members.find((result) => result.status === "rejected");
-  if (failed) {
-    for (const result of members) {
-      if (result.status === "fulfilled") result.value.stop("Worker pool initialization failed");
-    }
-    throw failed.reason;
+async function localPool(module, signal, count, reuseInstance) {
+  const workers = Array.from({ length: count }, () => localExecutor(module, reuseInstance));
+  const stop = (error) => workers.forEach((worker) => worker.stop(error));
+  try {
+    // Prime worker modules now so ordinary calls can run offline.
+    await Promise.all(workers.map((worker) => worker.run(undefined, signal)));
+  } catch (error) {
+    stop(error);
+    throw error;
   }
-  const workers = members.map((result) => result.value);
   const next = () => workers.reduce((a, b) => (a.pending() <= b.pending() ? a : b));
   return {
     pending: () => next().pending(),
-    run: (input) => next().run(input),
-    stop: (message) => workers.forEach((worker) => worker.stop(message)),
+    run: (input, signal) => next().run(input, signal),
+    stop,
   };
+}
+
+export class TrumanBusyError extends Error {
+  constructor() {
+    super("Truman client at capacity");
+    this.name = "TrumanBusyError";
+  }
+}
+
+// A provider may ignore its signal. Stop awaiting it on abort and never
+// continue to fetch if it eventually returns credentials.
+function credential(remote, signal) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    Promise.resolve()
+      .then(() => {
+        signal.throwIfAborted();
+        return remote.token(signal);
+      })
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", abort));
+  });
 }
 
 class TransientFailure extends Error {}
 
 async function upload(remote, digest, input, signal) {
-  const token = await remote.token(signal);
+  const token = await credential(remote, signal);
   signal.throwIfAborted();
   if (!token || typeof token !== "string") throw new Error("Missing Truman bearer token");
   try {
@@ -155,11 +219,21 @@ export async function createTruman({
   device = {},
   remotes = [],
   timeoutMs = 10000,
+  maxInFlight = 64,
+  trustedManifest,
   localWorkers = 1,
   reuseInstance = false,
 }) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2147483647) {
     throw new RangeError("Invalid timeoutMs");
+  }
+  if (!Number.isInteger(maxInFlight) || maxInFlight < 1 || maxInFlight > 1024) {
+    throw new RangeError("maxInFlight must be an integer from 1 through 1024");
+  }
+  const pins = trustedManifest === undefined ? undefined : { ...trustedManifest };
+  const validDigest = (s) => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
+  if (pins && (!validDigest(pins.digest) || !validDigest(pins.routerDigest))) {
+    throw new TypeError("trustedManifest requires digest and routerDigest");
   }
   if (!Number.isInteger(localWorkers) || localWorkers < 1 || localWorkers > 8) {
     throw new RangeError("localWorkers must be an integer from 1 through 8");
@@ -184,19 +258,26 @@ export async function createTruman({
 
   const dir = new URL(assets, location.href);
   if (!dir.pathname.endsWith("/")) dir.pathname += "/";
-  const { name, digest, routerDigest } = await (await asset(new URL("manifest.json", dir))).json();
+  const startup = AbortSignal.timeout(timeoutMs);
+  const { name, digest, routerDigest } = await (
+    await asset(new URL("manifest.json", dir), startup)
+  ).json();
+  if (pins && (pins.digest !== digest || pins.routerDigest !== routerDigest)) {
+    throw new Error("Digest mismatch for trusted manifest");
+  }
   if (typeof name !== "string" || !/^[A-Za-z0-9_-]+$/.test(name)) throw new Error("Invalid task name");
   const [guest, router] = await Promise.all([
-    compile(new URL(`${name}.wasm`, dir), digest),
-    compile(new URL("router.wasm", dir), routerDigest),
+    compile(new URL(`${name}.wasm`, dir), digest, startup),
+    compile(new URL("router.wasm", dir), routerDigest, startup),
   ]);
   let route = bind(router);
-  const local = await localPool(guest, timeoutMs, localWorkers, reuseInstance);
+  const local = await localPool(guest, startup, localWorkers, reuseInstance);
   const closed = new AbortController();
 
   const epoch = performance.now();
   const now = () => Math.floor(performance.now() - epoch);
   let history = [];
+  let inFlight = 0;
 
   function decide(bytes, placement = "auto", units) {
     if (
@@ -239,48 +320,66 @@ export async function createTruman({
     resetHistory() {
       history = [];
     },
-    async run(value, placement = "auto") {
+    async run(value, placement = "auto", { signal: caller } = {}) {
       closed.signal.throwIfAborted();
-      const json = JSON.stringify(value);
-      if (json === undefined) throw new TypeError("Expected JSON input");
-      const input = encoder.encode(json);
-      const bytes = input.byteLength;
-      if (bytes > MAX_BYTES) throw new RangeError("Input exceeds 1 MiB");
-      const units = workUnits?.(value, bytes);
-      const decision = decide(bytes, placement, units);
-      const target = decision.target;
-      const session = history;
-      const queued = target === "device" && local.pending() > 0;
-      function observe(elapsedMs) {
-        // Queue delay must not inflate the learned idle duration of a task.
-        if (session !== history || queued || settings.enabled === false) return;
-        history.push({ target, bytes, workUnits: units, finishedMs: now(), elapsedMs });
-        if (history.length > 64) history.shift();
-      }
-      const start = performance.now();
+      caller?.throwIfAborted();
+      if (inFlight >= maxInFlight) throw new TrumanBusyError();
+      const deadline = new AbortController();
+      const signals = [closed.signal, deadline.signal];
+      if (caller !== undefined) signals.push(caller);
+      const signal = AbortSignal.any(signals);
+      const timer = setTimeout(
+        () => deadline.abort(new DOMException("Truman call timed out", "TimeoutError")),
+        timeoutMs,
+      );
+      inFlight++;
       try {
-        const output =
-          target === "device"
-            ? await local.run(input)
-            : await upload(
-                endpoints.get(target),
-                digest,
-                input,
-                AbortSignal.any([closed.signal, AbortSignal.timeout(timeoutMs)]),
-              );
-        const result = unpack(output);
-        observe(performance.now() - start);
-        return { value: result, decision };
-      } catch (error) {
-        if (error instanceof TransientFailure) observe(null);
-        throw error;
+        const json = JSON.stringify(value);
+        if (json === undefined) throw new TypeError("Expected JSON input");
+        const input = encoder.encode(json);
+        const bytes = input.byteLength;
+        if (bytes > MAX_BYTES) throw new RangeError("Input exceeds 1 MiB");
+        const units = workUnits?.(value, bytes);
+        const decision = decide(bytes, placement, units);
+        signal.throwIfAborted();
+        const target = decision.target;
+        const session = history;
+        const queued = target === "device" && local.pending() > 0;
+        function observe(elapsedMs) {
+          // Queue delay must not inflate the learned idle duration of a task.
+          if (session !== history || queued || settings.enabled === false) return;
+          history.push({ target, bytes, workUnits: units, finishedMs: now(), elapsedMs });
+          if (history.length > 64) history.shift();
+        }
+        const start = performance.now();
+        try {
+          const output =
+            target === "device"
+              ? await local.run(input, signal)
+              : await upload(endpoints.get(target), digest, input, signal);
+          signal.throwIfAborted();
+          const result = unpack(output);
+          observe(performance.now() - start);
+          return { value: result, decision };
+        } catch (error) {
+          if (signal.aborted) {
+            if (target !== "device" && deadline.signal.aborted) observe(null);
+            throw signal.reason;
+          }
+          if (error instanceof TransientFailure) observe(null);
+          throw error;
+        }
+      } finally {
+        clearTimeout(timer);
+        inFlight--;
       }
     },
     close() {
       history = [];
       route = null;
-      closed.abort(new Error("Truman client closed"));
-      local.stop("Truman client closed");
+      const error = new Error("Truman client closed");
+      local.stop(error);
+      closed.abort(error);
     },
   };
 }

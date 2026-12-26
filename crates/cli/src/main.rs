@@ -10,12 +10,7 @@ use std::{
     process::Command,
 };
 
-fn identifier(s: &str) -> bool {
-    s.starts_with(|c: char| c.is_ascii_lowercase())
-        && s.bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-        && !matches!(s, "router" | "truman" | "truman_router")
-}
+use truman_release::{identifier, registry};
 
 fn checked(cmd: &mut Command) -> Result<()> {
     let status = cmd.status()?;
@@ -53,58 +48,6 @@ truman_guest::export!(sum);
     )?;
     fs::write(task.join("sample.json"), "[1, 2, 3]\n")?;
     checked(Command::new("cargo").args(["check", "-p", name]))?;
-    Ok(())
-}
-
-fn registry(tasks: &BTreeMap<String, String>) -> String {
-    let mut registry = String::new();
-    let mut entries = Vec::new();
-    for (idx, (name, digest)) in tasks.iter().enumerate() {
-        registry.push_str(&format!("import task{idx} from './{name}/{name}.wasm';\n"));
-        entries.push(format!("['{digest}',task{idx}]"));
-    }
-    registry.push_str(&format!(
-        "export default new Map([{}]);\n",
-        entries.join(",")
-    ));
-    registry
-}
-
-fn verify(root: &Path) -> Result<()> {
-    let catalog: serde_json::Value = serde_json::from_slice(&fs::read(root.join("catalog.json"))?)?;
-    let tasks: BTreeMap<String, String> = serde_json::from_value(catalog["tasks"].clone())?;
-    ensure!(!tasks.is_empty(), "empty catalog");
-    let mut digests = BTreeSet::new();
-    let mut router_digests = BTreeSet::new();
-    for (name, digest) in &tasks {
-        ensure!(
-            identifier(name) && digests.insert(digest),
-            "invalid task or duplicate digest"
-        );
-        let dir = root.join(name);
-        let module = fs::read(dir.join(format!("{name}.wasm")))?;
-        let router = fs::read(dir.join("router.wasm"))?;
-        let meta: serde_json::Value =
-            serde_json::from_slice(&fs::read(dir.join("manifest.json"))?)?;
-        let actual = format!("{:x}", Sha256::digest(&module));
-        let router_digest = format!("{:x}", Sha256::digest(&router));
-        ensure!(
-            actual == *digest
-                && meta["name"] == *name
-                && meta["digest"] == actual
-                && meta["routerDigest"] == router_digest,
-            "manifest or artifact mismatch for {name}"
-        );
-        router_digests.insert(router_digest);
-    }
-    ensure!(
-        router_digests.len() == 1,
-        "tasks use different router builds"
-    );
-    ensure!(
-        fs::read_to_string(root.join("registry.mjs"))? == registry(&tasks),
-        "worker registry mismatch"
-    );
     Ok(())
 }
 
@@ -165,7 +108,7 @@ fn build(names: &[String]) -> Result<()> {
     fs::write(staging.join("registry.mjs"), registry(&tasks))?;
     let catalog = json!({"tasks":tasks}).to_string();
     fs::write(staging.join("catalog.json"), &catalog)?;
-    verify(staging)?;
+    truman_release::check_build(staging)?;
     let old = Path::new("target/previous-package");
     if old.exists() {
         fs::remove_dir_all(old)?;
@@ -195,14 +138,44 @@ fn main() -> Result<()> {
     let lock = fs::File::create("target/truman-build.lock")?;
     lock.lock()?;
     match command.as_deref() {
-        Some("verify") if names.is_empty() => verify(Path::new("dist")),
+        Some("verify") => {
+            let (signed, paths) = match names.split_first() {
+                Some((flag, rest)) if flag == "--signed" => (true, rest),
+                _ => (false, names.as_slice()),
+            };
+            let path = match paths {
+                [] => Path::new("dist"),
+                [path] if !path.starts_with('-') => Path::new(path),
+                _ => bail!("usage: truman verify [--signed] [directory]"),
+            };
+            truman_release::verify(path, signed)?;
+            Ok(())
+        }
+        Some("sign") if names.is_empty() => {
+            use std::io::{IsTerminal, Read};
+            ensure!(
+                !std::io::stdin().is_terminal(),
+                "pipe a dedicated Base64 signing seed on stdin"
+            );
+            let mut input = zeroize::Zeroizing::new(String::new());
+            std::io::stdin().take(128).read_to_string(&mut input)?;
+            ensure!(
+                input.len() < 128,
+                "expected one Base64 signing seed on stdin"
+            );
+            let public = truman_release::sign(Path::new("dist"), input.trim_end())?;
+            println!("{public}");
+            Ok(())
+        }
         Some("new") if names.len() == 1 => scaffold(&names[0]),
         Some("build") => {
             if names.is_empty() {
-                names = vec!["invoices".into(), "itinerary".into()];
+                names = vec!["invoices".into(), "itinerary".into(), "triage".into()];
             }
             build(&names)
         }
-        _ => bail!("usage: truman new <task> | truman build [task ...] | truman verify"),
+        _ => bail!(
+            "usage: truman new <task> | truman build [task ...] | truman sign | truman verify [--signed] [directory]"
+        ),
     }
 }

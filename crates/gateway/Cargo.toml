@@ -5,15 +5,19 @@ edition = "2024"
 license = "MIT"
 
 [dependencies]
+truman-service = { path = "../service" }
 anyhow = "1"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 base64 = "0.23"
 ed25519-dalek = { version = "3", features = ["pkcs8", "alloc"] }
 getrandom = "0.4"
 jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
+redis = { version = "1.8.5", default-features = false, features = ["tokio-rustls-comp", "connection-manager"] }
+sha2 = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
 tower-http = { version = "0.7", features = ["cors", "set-header"] }
+truman-release = { path = "../release" }
 truman-guest = { path = "../guest" }
 ureq = { version = "=3.5.2", default-features = false, features = ["rustls"] }

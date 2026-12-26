@@ -42,11 +42,30 @@ For work that scales independently of payload size, pass a synchronous `workUnit
 
 Keep one client per task and customer session. Local calls work offline after initialization. Cold offline launch requires caching all app assets, including worker modules. The [playground service worker](../examples/playground/offline.js) caches an explicit list of static assets for a single build.
 
-`localWorkers` defaults to 1 and accepts 1 through 8. Each worker processes calls sequentially and the SDK picks the one with the fewest outstanding calls. More workers increase startup and memory costs. A timeout terminates the affected worker and rejects its pending calls. Recreate the client after a worker timeout. Call `close()` on teardown.
+## Concurrency and cancellation
 
-Each local invocation gets fresh guest memory by default. For reviewed, stateless code only, `reuseInstance: true` keeps a Wasm instance per worker for this client. This can reduce allocation pressure during sustained bursts. Guest memory and globals can persist between calls, so never share clients across customers. A trap discards the instance. The demo opts in for its two tasks.
+`localWorkers` defaults to 1 and accepts 1 through 8. Each worker processes calls sequentially and the SDK picks the one with the fewest outstanding calls. More workers increase startup and memory costs. `maxInFlight` defaults to 64 and accepts 1 through 1024. Each client counts local, queued and remote calls together. At capacity `run` rejects with the exported `TrumanBusyError` before serializing data, calling a token provider or selecting a destination. Use a small limit on memory-constrained devices and coalesce obsolete requests in the app.
+
+```js
+const controller = new AbortController();
+const result = invoices.run(batch, "auto", { signal: controller.signal });
+controller.abort();
+try {
+  await result;
+} catch (error) {
+  if (error.name !== "AbortError") throw error;
+}
+```
+
+`timeoutMs` defaults to 10,000. It bounds startup fetches and worker initialization, then gives each invocation its own deadline including queueing, token acquisition and transport. Browser timers can be delayed by synchronous application code or a suspended tab. The SDK rejects expired calls with `TimeoutError`, skips queued work on cancellation and discards a worker interrupted during execution. Subsequent local calls can start a replacement worker. Cache the worker modules for recovery while offline.
+
+Caller cancellation rejects with the signal's reason and does not train timing history. `close()` cancels queued and running calls and prevents further use. A token provider should honor the supplied signal. The SDK stops waiting even if the provider ignores it and never uploads using a late grant. Cancelling a network request cannot recall bytes already sent or guarantee that a server stopped processing. No interrupted call is replayed.
+
+Each local invocation gets fresh guest memory by default. For reviewed, stateless code only, `reuseInstance: true` keeps a Wasm instance per worker for this client. This can reduce allocation pressure during sustained bursts. Guest memory and globals can persist between calls, so never share clients across customers. A trap discards the instance.
 
 ## Deployment boundary
+
+By default the asset origin is trusted to supply the manifest. To pin both executable modules, embed `manifest.json` from an independently verified release in the application bundle and pass its contents as `trustedManifest` to `createTruman`. Both `digest` and `routerDigest` must be lowercase SHA-256 hex strings. A mismatch rejects initialization before requesting either module. The SDK also hashes the actual bytes before compiling each module. Fetching pins from the same mutable endpoint would forfeit the extra check.
 
 The [customer gateway](../crates/gateway/README.md) accepts short-lived grants from the application backend and forwards authorized calls. Obtain the grant using the signed-in session. Keep the upstream service credential on the server. Supply only app-approved origins. The SDK refuses HTTP outside loopback and rejects redirects.
 

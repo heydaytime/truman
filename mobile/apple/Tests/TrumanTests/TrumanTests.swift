@@ -51,6 +51,40 @@ final class TrumanTests: XCTestCase {
         XCTAssertThrowsError(try client.findDuplicates(invoices: batch))
     }
 
+    func testPrivateLogAnalysis() throws {
+        let config = #"{"device":{"baseMs":9999},"remotes":[{"name":"edge","url":"https://example.invalid","token":"unused"}]}"#
+        let client = try TaskClient(task: .triage, config: config)
+        let ok = #"{"status":"ok","prompt":"private π","usage":{"total_tokens":2}}"#
+        let failed = #"{"status":"timeout","usage":{"input_tokens":3,"output_tokens":1}}"#
+        let rows = Array(repeating: ok, count: 200) + Array(repeating: failed, count: 201)
+        let text = try client.analyzeJsonl(jsonl: rows.joined(separator: "\r\n"))
+        XCTAssertFalse(text.contains("private"))
+        let report = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        XCTAssertEqual(report["windows"] as? [[Int]], [[100,0],[100,0],[100,100],[100,100],[1,1]])
+        XCTAssertEqual(report["totals"] as? [String: Int],
+                       ["runs": 401, "failures": 201, "tokens": 1204, "failedTokens": 804])
+        XCTAssertEqual((report["shift"] as? [String: Any])?["after"] as? Int, 200)
+        let input = #"{"scan":"{\"status\":\"ok\",\"prompt\":\"private\"}"}"#
+        XCTAssertEqual(try client.decide(bytes: 200).target, "device")
+        XCTAssertTrue(try client.runJson(input: input).contains(#""target":"device""#))
+        XCTAssertThrowsError(try client.runJson(input: input, placement: "edge")) { error in
+            XCTAssertEqual(error as? TrumanError, .Execution(detail: "no eligible target for edge"))
+        }
+        XCTAssertEqual(client.diagnostics(), "[]")
+    }
+
+    func testPrivateLogErrors() throws {
+        let client = try TaskClient(task: .triage)
+        XCTAssertThrowsError(try client.analyzeJsonl(jsonl: #"{"status":"secret"}"#)) { error in
+            XCTAssertFalse(String(describing: error).contains("secret"))
+        }
+        XCTAssertThrowsError(try client.runJson(input: #"{"secret":"private"}"#)) { error in
+            XCTAssertFalse(String(describing: error).contains("secret"))
+        }
+        let disabled = try TaskClient(task: .triage, config: #"{"device":{"available":false}}"#)
+        XCTAssertThrowsError(try disabled.analyzeJsonl(jsonl: #"{"status":"ok"}"#))
+    }
+
     func testBatches() throws {
         let client = try TaskClient(task: .invoices)
         let routes = try TaskClient(task: .itinerary)

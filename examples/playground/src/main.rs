@@ -76,7 +76,8 @@ impl Session {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let catalog: Value = serde_json::from_slice(&fs::read("dist/catalog.json")?)?;
+    let package = env::args().nth(1).unwrap_or_else(|| "dist".into());
+    let catalog: Value = serde_json::from_slice(&fs::read(format!("{package}/catalog.json"))?)?;
     let tasks: BTreeMap<String, String> = serde_json::from_value(catalog["tasks"].clone())?;
     let cloud = env::var("TRUMAN_CLOUD_URL").ok();
     let session = Arc::new(Session {
@@ -93,8 +94,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .get(name)
             .ok_or("build both demo tasks first")?;
         for file in ["manifest.json", "router.wasm", &format!("{name}.wasm")] {
-            let path = format!("dist/{name}/{file}");
-            files.insert(format!("/{path}"), path);
+            files.insert(
+                format!("/dist/{name}/{file}"),
+                format!("{package}/{name}/{file}"),
+            );
         }
         let gateway = |audience: &str, upstream: String, token: String| {
             truman_gateway::router(Config {
