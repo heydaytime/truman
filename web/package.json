@@ -9,5 +9,15 @@
   "devDependencies": {
     "playwright": "1.66.1",
     "wrangler": "4.177.0"
-  }
+  },
+  "version": "0.2.0",
+  "license": "MIT",
+  "files": [
+    "index.mjs",
+    "index.d.mts",
+    "abi.mjs",
+    "worker.mjs",
+    "LICENSE"
+  ],
+  "types": "./index.d.mts"
 }

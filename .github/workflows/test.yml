@@ -21,6 +21,24 @@ jobs:
       - run: npm ci --prefix web
       - run: web/node_modules/.bin/playwright install --with-deps chromium --only-shell
       - run: ./truman test
+      - name: Exercise shared quotas across replicas and Redis restart
+        run: |
+          if ! command -v redis-server; then
+            sudo apt-get update
+            sudo apt-get install -y redis-server
+          fi
+          cargo test --locked -p truman-gateway --test http redis_replication_and_restart -- --ignored --exact
+      - name: Verify signed services from a standalone directory
+        run: |
+          cargo build --locked -p truman-cli -p truman-host -p truman-gateway
+          mkdir -p target/smoke/bin
+          cp -R dist target/smoke/
+          cp target/debug/{truman,truman-host,truman-gateway} target/smoke/bin/
+          cd target/smoke
+          pin=$(openssl rand -base64 32 | bin/truman sign)
+          TRUMAN_RELEASE_PUBLIC_KEY="$pin" node ../../scripts/check-bundle.mjs
+      - name: Check the mobile bridge and agent trace limits
+        run: cargo test --manifest-path mobile/Cargo.toml --locked --tests
       - name: Check the local playground and offline launch
         run: |
           cargo build --locked -p truman-host -p truman-playground
