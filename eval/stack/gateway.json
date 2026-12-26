@@ -1,0 +1,1 @@
+{"platform":"linux","arch":"x64","concurrency":4,"completed":10000,"durationMs":2307.2,"medianMs":0.799,"p95Ms":1.305,"wrongTask":401,"readinessAfterShutdown":503,"callAfterShutdown":502}

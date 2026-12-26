@@ -1,0 +1,244 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "cpu": "Cortex-A76",
+  "parallelism": 4,
+  "startLoad": [
+    0.01,
+    0.01,
+    0
+  ],
+  "endLoad": [
+    0.38,
+    0.09,
+    0.03
+  ],
+  "digest": "de1ed3953d2c85c40cd6d5e0f17894ab469811a4700c32af2d2d9cf83db9eb18",
+  "trials": 11,
+  "profiles": [
+    {
+      "local": true,
+      "target": "device",
+      "implementation": "wasm",
+      "memoryMiB": 64,
+      "requiredMemoryMiB": 32,
+      "slots": 1,
+      "cpus": 1,
+      "maxParallelism": 1,
+      "baseMs": 1.0084777905588713,
+      "msPerUnit": 0.0000029902618014107434
+    },
+    {
+      "local": false,
+      "target": "home",
+      "implementation": "wasmtime",
+      "memoryMiB": 64,
+      "baseMs": 6.622711858925665,
+      "msPerUnit": 0.0000010351763429191536
+    }
+  ],
+  "results": [
+    {
+      "stops": 8,
+      "ms": {
+        "device": {
+          "n": 101,
+          "median": 0.81952,
+          "p95": 1.22443,
+          "p99": 3.81017,
+          "mean": 0.97606
+        },
+        "home": {
+          "n": 101,
+          "median": 7.89078,
+          "p95": 69.68179,
+          "p99": 80.44226,
+          "mean": 15.5565
+        },
+        "auto": {
+          "n": 101,
+          "median": 0.88418,
+          "p95": 1.44487,
+          "p99": 4.33817,
+          "mean": 1.05657
+        }
+      },
+      "picked": {
+        "device": 101
+      },
+      "measured": 99,
+      "remoteBytes": 0,
+      "fastestMedian": "device",
+      "ratioToBestMedian": 1.079
+    },
+    {
+      "stops": 11,
+      "ms": {
+        "device": {
+          "n": 101,
+          "median": 1.08781,
+          "p95": 2.69941,
+          "p99": 6.9075,
+          "mean": 1.29532
+        },
+        "home": {
+          "n": 101,
+          "median": 7.72139,
+          "p95": 34.48712,
+          "p99": 79.98466,
+          "mean": 13.04612
+        },
+        "auto": {
+          "n": 101,
+          "median": 1.23274,
+          "p95": 2.43224,
+          "p99": 3.67926,
+          "mean": 1.37849
+        }
+      },
+      "picked": {
+        "device": 101
+      },
+      "measured": 99,
+      "remoteBytes": 0,
+      "fastestMedian": "device",
+      "ratioToBestMedian": 1.133
+    },
+    {
+      "stops": 13,
+      "ms": {
+        "device": {
+          "n": 101,
+          "median": 2.66244,
+          "p95": 3.10909,
+          "p99": 5.34046,
+          "mean": 2.81234
+        },
+        "home": {
+          "n": 101,
+          "median": 7.60337,
+          "p95": 33.86986,
+          "p99": 80.66109,
+          "mean": 12.65661
+        },
+        "auto": {
+          "n": 101,
+          "median": 2.87187,
+          "p95": 3.62213,
+          "p99": 5.46935,
+          "mean": 2.94568
+        }
+      },
+      "picked": {
+        "device": 101
+      },
+      "measured": 99,
+      "remoteBytes": 0,
+      "fastestMedian": "device",
+      "ratioToBestMedian": 1.079
+    },
+    {
+      "stops": 14,
+      "ms": {
+        "device": {
+          "n": 101,
+          "median": 5.54002,
+          "p95": 6.79633,
+          "p99": 7.06917,
+          "mean": 5.66032
+        },
+        "home": {
+          "n": 101,
+          "median": 9.069,
+          "p95": 68.08709,
+          "p99": 111.77939,
+          "mean": 15.70323
+        },
+        "auto": {
+          "n": 101,
+          "median": 5.27622,
+          "p95": 7.18408,
+          "p99": 7.50372,
+          "mean": 5.66508
+        }
+      },
+      "picked": {
+        "device": 101
+      },
+      "measured": 99,
+      "remoteBytes": 0,
+      "fastestMedian": "device",
+      "ratioToBestMedian": 0.952
+    },
+    {
+      "stops": 15,
+      "ms": {
+        "device": {
+          "n": 101,
+          "median": 10.05361,
+          "p95": 12.09948,
+          "p99": 12.38487,
+          "mean": 10.25582
+        },
+        "home": {
+          "n": 101,
+          "median": 10.98415,
+          "p95": 77.2222,
+          "p99": 123.84904,
+          "mean": 18.77714
+        },
+        "auto": {
+          "n": 101,
+          "median": 11.38734,
+          "p95": 12.86365,
+          "p99": 16.68799,
+          "mean": 12.03112
+        }
+      },
+      "picked": {
+        "home": 8,
+        "device": 93
+      },
+      "measured": 97,
+      "remoteBytes": 2172,
+      "fastestMedian": "device",
+      "ratioToBestMedian": 1.133
+    },
+    {
+      "stops": 16,
+      "ms": {
+        "device": {
+          "n": 101,
+          "median": 21.89437,
+          "p95": 23.63617,
+          "p99": 24.38328,
+          "mean": 22.1591
+        },
+        "home": {
+          "n": 101,
+          "median": 16.30678,
+          "p95": 79.53728,
+          "p99": 100.33552,
+          "mean": 26.94809
+        },
+        "auto": {
+          "n": 101,
+          "median": 21.92414,
+          "p95": 23.77451,
+          "p99": 31.69667,
+          "mean": 21.95469
+        }
+      },
+      "picked": {
+        "home": 12,
+        "device": 89
+      },
+      "measured": 97,
+      "remoteBytes": 3482,
+      "fastestMedian": "home",
+      "ratioToBestMedian": 1.344
+    }
+  ],
+  "methodology": "Sequential. Real signed itinerary module, 6- and 16-stop calibration, disjoint inputs for evaluation. Rotating mode and size. Every route and length checked. Warm local worker with fresh instances, authenticated loopback, optional direct authenticated Cloudflare over HTTPS. No gateway in this test. Automatic sees only its own observations. Elapsed from SDK includes planning. The loopback tunnel forwards to a different physical host."
+}

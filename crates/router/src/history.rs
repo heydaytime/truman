@@ -92,29 +92,32 @@ impl History {
     ) -> Option<f64> {
         let work_bucket = |units: u32| u32::BITS - units.saturating_sub(1).leading_zeros();
         // The median limits the effect of one slow initialization or network spike.
-        let mut times: Vec<_> = self
-            .0
-            .iter()
-            .rev()
-            .filter(|s| {
-                s.target == name
-                    && bucket(s.bytes) == bucket(bytes)
-                    && s.work_units.map(work_bucket) == work_units.map(work_bucket)
-                    && s.finished_ms <= now_ms
-                    && now_ms - s.finished_ms < ttl_ms
-            })
-            .filter_map(|s| s.elapsed_ms)
-            .take(5)
-            .collect();
-        if times.len() < 2 {
-            return None;
-        }
-        times.sort_by(f64::total_cmp);
-        let mid = times.len() / 2;
-        if times.len().is_multiple_of(2) {
-            Some(times[mid] * 0.5 + times[mid - 1] * 0.5)
-        } else {
-            Some(times[mid])
-        }
+        recent_median(
+            self.0
+                .iter()
+                .rev()
+                .filter(|s| {
+                    s.target == name
+                        && bucket(s.bytes) == bucket(bytes)
+                        && s.work_units.map(work_bucket) == work_units.map(work_bucket)
+                        && s.finished_ms <= now_ms
+                        && now_ms - s.finished_ms < ttl_ms
+                })
+                .filter_map(|s| s.elapsed_ms),
+        )
+    }
+}
+
+pub(crate) fn recent_median(times: impl Iterator<Item = f64>) -> Option<f64> {
+    let mut times: Vec<_> = times.take(5).collect();
+    if times.len() < 2 {
+        return None;
+    }
+    times.sort_by(f64::total_cmp);
+    let mid = times.len() / 2;
+    if times.len().is_multiple_of(2) {
+        Some(times[mid] * 0.5 + times[mid - 1] * 0.5)
+    } else {
+        Some(times[mid])
     }
 }

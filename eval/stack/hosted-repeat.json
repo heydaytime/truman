@@ -1,0 +1,175 @@
+{
+  "method": "Hosted private service through a persistent Wrangler binding connection. Includes proxy and network latency. Rotating sizes and modes. One fresh guest per call. Deployment's existing profiles, no fitting on these trials. The separate durable write, rollback, cross-engine read and destroy checks passed.",
+  "repetitions": 101,
+  "warmups": 3,
+  "rows": [
+    {
+      "workUnits": 128,
+      "choices": {
+        "quickjs": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 20.5778,
+          "p95": 81.0716,
+          "p99": 100.973,
+          "mean": 25.717
+        },
+        "v8": {
+          "n": 101,
+          "median": 26.4282,
+          "p95": 85.6624,
+          "p99": 95.0807,
+          "mean": 33.2075
+        },
+        "auto": {
+          "n": 101,
+          "median": 20.7472,
+          "p95": 42.3863,
+          "p99": 84.3183,
+          "mean": 23.7067
+        }
+      }
+    },
+    {
+      "workUnits": 16384,
+      "choices": {
+        "quickjs": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 22.6335,
+          "p95": 41.0213,
+          "p99": 89.8579,
+          "mean": 28.7862
+        },
+        "v8": {
+          "n": 101,
+          "median": 26.001,
+          "p95": 86.8317,
+          "p99": 93.8341,
+          "mean": 33.889
+        },
+        "auto": {
+          "n": 101,
+          "median": 22.3463,
+          "p95": 77.8353,
+          "p99": 96.5552,
+          "mean": 27.5248
+        }
+      }
+    },
+    {
+      "workUnits": 32768,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 27.3634,
+          "p95": 86.5852,
+          "p99": 91.1024,
+          "mean": 33.4156
+        },
+        "v8": {
+          "n": 101,
+          "median": 27.7577,
+          "p95": 82.5305,
+          "p99": 105.6018,
+          "mean": 34.0336
+        },
+        "auto": {
+          "n": 101,
+          "median": 26.9449,
+          "p95": 58.6982,
+          "p99": 104.5982,
+          "mean": 32.6217
+        }
+      }
+    },
+    {
+      "workUnits": 100000,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 41.2911,
+          "p95": 101.926,
+          "p99": 127.5238,
+          "mean": 49.9772
+        },
+        "v8": {
+          "n": 101,
+          "median": 31.676,
+          "p95": 90.166,
+          "p99": 107.3717,
+          "mean": 38.4037
+        },
+        "auto": {
+          "n": 101,
+          "median": 31.705,
+          "p95": 98.6075,
+          "p99": 108.3467,
+          "mean": 38.587
+        }
+      }
+    },
+    {
+      "workUnits": 1000000,
+      "choices": {
+        "v8": 101
+      },
+      "ms": {
+        "quickjs": {
+          "n": 101,
+          "median": 229.8337,
+          "p95": 319.6197,
+          "p99": 377.703,
+          "mean": 247.0944
+        },
+        "v8": {
+          "n": 101,
+          "median": 40.0942,
+          "p95": 106.5178,
+          "p99": 140.6564,
+          "mean": 50.1927
+        },
+        "auto": {
+          "n": 101,
+          "median": 39.3981,
+          "p95": 97.9495,
+          "p99": 134.8201,
+          "mean": 51.0248
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "quickjs": {
+      "n": 505,
+      "median": 32.8475,
+      "p95": 277.6355,
+      "p99": 321.8755,
+      "mean": 76.9981
+    },
+    "v8": {
+      "n": 505,
+      "median": 30.4477,
+      "p95": 91.6087,
+      "p99": 114.5725,
+      "mean": 37.9453
+    },
+    "auto": {
+      "n": 505,
+      "median": 28.6779,
+      "p95": 84.3183,
+      "p99": 111.8145,
+      "mean": 34.693
+    }
+  }
+}

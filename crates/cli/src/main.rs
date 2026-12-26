@@ -134,6 +134,16 @@ fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let command = args.next();
     let mut names = args.collect::<Vec<_>>();
+    if command.as_deref() == Some("plan") && names.is_empty() {
+        use std::io::Read;
+        let mut data = Vec::new();
+        std::io::stdin().take(1_048_577).read_to_end(&mut data)?;
+        ensure!(data.len() <= 1_048_576, "planner metadata exceeds 1 MiB");
+        let request = serde_json::from_slice(&data).context("expected a plan request on stdin")?;
+        let result = truman_router::planner::plan(&request).map_err(anyhow::Error::msg)?;
+        println!("{}", serde_json::to_string_pretty(&result)?);
+        return Ok(());
+    }
     fs::create_dir_all("target")?;
     let lock = fs::File::create("target/truman-build.lock")?;
     lock.lock()?;
@@ -175,7 +185,7 @@ fn main() -> Result<()> {
             build(&names)
         }
         _ => bail!(
-            "usage: truman new <task> | truman build [task ...] | truman sign | truman verify [--signed] [directory]"
+            "usage: truman new <task> | truman build [task ...] | truman plan | truman sign | truman verify [--signed] [directory]"
         ),
     }
 }

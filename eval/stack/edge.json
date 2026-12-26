@@ -1,0 +1,229 @@
+{
+  "method": "Outside wall clock per batch including one round trip on a persistent Wrangler binding connection. A private caller Worker serially calls the deployed service once per item. Control constructs inputs and returns placeholders without calling the service. Rotating cases and modes. Each output verified independently. No public routes.",
+  "n": 51,
+  "warmups": 2,
+  "rows": [
+    {
+      "name": "tiny",
+      "count": 16,
+      "choices": {
+        "quickjs": 816
+      },
+      "batchMs": {
+        "control": {
+          "n": 51,
+          "median": 12.9348,
+          "p95": 77.7487,
+          "mean": 24.5646
+        },
+        "quickjs": {
+          "n": 51,
+          "median": 79.2317,
+          "p95": 176.8588,
+          "mean": 112.9914
+        },
+        "v8": {
+          "n": 51,
+          "median": 256.281,
+          "p95": 428.0122,
+          "mean": 283.3157
+        },
+        "auto": {
+          "n": 51,
+          "median": 82.7774,
+          "p95": 165.1828,
+          "mean": 103.4813
+        }
+      },
+      "fasterPinnedRounds": {
+        "quickjs": 50,
+        "v8": 1
+      }
+    },
+    {
+      "name": "sum",
+      "count": 16,
+      "choices": {
+        "quickjs": 816
+      },
+      "batchMs": {
+        "control": {
+          "n": 51,
+          "median": 12.9191,
+          "p95": 34.0859,
+          "mean": 17.4731
+        },
+        "quickjs": {
+          "n": 51,
+          "median": 91.6179,
+          "p95": 221.5367,
+          "mean": 124.0364
+        },
+        "v8": {
+          "n": 51,
+          "median": 268.6294,
+          "p95": 368.773,
+          "mean": 281.9062
+        },
+        "auto": {
+          "n": 51,
+          "median": 84.4106,
+          "p95": 198.749,
+          "mean": 99.9269
+        }
+      },
+      "fasterPinnedRounds": {
+        "quickjs": 50,
+        "v8": 1
+      }
+    },
+    {
+      "name": "16384",
+      "count": 16,
+      "choices": {
+        "quickjs": 816
+      },
+      "batchMs": {
+        "control": {
+          "n": 51,
+          "median": 12.8343,
+          "p95": 80.5485,
+          "mean": 21.3367
+        },
+        "quickjs": {
+          "n": 51,
+          "median": 165.0737,
+          "p95": 337.9302,
+          "mean": 196.6865
+        },
+        "v8": {
+          "n": 51,
+          "median": 292.0286,
+          "p95": 401.9804,
+          "mean": 298.695
+        },
+        "auto": {
+          "n": 51,
+          "median": 168.5195,
+          "p95": 358.8623,
+          "mean": 214.8243
+        }
+      },
+      "fasterPinnedRounds": {
+        "quickjs": 44,
+        "v8": 7
+      }
+    },
+    {
+      "name": "32768",
+      "count": 16,
+      "choices": {
+        "v8": 816
+      },
+      "batchMs": {
+        "control": {
+          "n": 51,
+          "median": 12.7662,
+          "p95": 79.0502,
+          "mean": 24.4559
+        },
+        "quickjs": {
+          "n": 51,
+          "median": 248.121,
+          "p95": 468.6733,
+          "mean": 310.4075
+        },
+        "v8": {
+          "n": 51,
+          "median": 319.7268,
+          "p95": 528.5866,
+          "mean": 340.5281
+        },
+        "auto": {
+          "n": 51,
+          "median": 301.3892,
+          "p95": 459.7711,
+          "mean": 327.4383
+        }
+      },
+      "fasterPinnedRounds": {
+        "quickjs": 37,
+        "v8": 14
+      }
+    },
+    {
+      "name": "100000",
+      "count": 8,
+      "choices": {
+        "v8": 408
+      },
+      "batchMs": {
+        "control": {
+          "n": 51,
+          "median": 12.8605,
+          "p95": 116.7005,
+          "mean": 27.1908
+        },
+        "quickjs": {
+          "n": 51,
+          "median": 283.5242,
+          "p95": 516.8781,
+          "mean": 325.1736
+        },
+        "v8": {
+          "n": 51,
+          "median": 219.1805,
+          "p95": 334.9005,
+          "mean": 225.5095
+        },
+        "auto": {
+          "n": 51,
+          "median": 221.3352,
+          "p95": 392.2031,
+          "mean": 244.1836
+        }
+      },
+      "fasterPinnedRounds": {
+        "quickjs": 3,
+        "v8": 48
+      }
+    },
+    {
+      "name": "1000000",
+      "count": 2,
+      "choices": {
+        "v8": 102
+      },
+      "batchMs": {
+        "control": {
+          "n": 51,
+          "median": 13.2293,
+          "p95": 61.134,
+          "mean": 20.5323
+        },
+        "quickjs": {
+          "n": 51,
+          "median": 572.712,
+          "p95": 1123.2898,
+          "mean": 695.3539
+        },
+        "v8": {
+          "n": 51,
+          "median": 87.6223,
+          "p95": 154.4282,
+          "mean": 102.1048
+        },
+        "auto": {
+          "n": 51,
+          "median": 81.2973,
+          "p95": 139.2299,
+          "mean": 92.4158
+        }
+      },
+      "fasterPinnedRounds": {
+        "quickjs": 0,
+        "v8": 51
+      }
+    }
+  ]
+}

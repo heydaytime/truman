@@ -1,0 +1,100 @@
+{
+  "platform": "x86_64",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "k": 5,
+  "timing": "Fresh process per trial. GPU setup, transfers, search and ranking included. CPU follows GPU. Input generation, GPU discovery and process launch excluded.",
+  "cases": [
+    {
+      "rows": 1024,
+      "queries": 1,
+      "cpuLanes": 1,
+      "cpuMs": {
+        "n": 31,
+        "median": 0.023428,
+        "p95": 0.029888,
+        "p99": 0.051651,
+        "mean": 0.024562,
+        "min": 0.022513,
+        "max": 0.051651
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 128.728574,
+        "p95": 136.358704,
+        "p99": 142.408769,
+        "mean": 130.530743,
+        "min": 126.254315,
+        "max": 142.408769
+      }
+    },
+    {
+      "rows": 16384,
+      "queries": 8,
+      "cpuLanes": 12,
+      "cpuMs": {
+        "n": 31,
+        "median": 0.727211,
+        "p95": 0.993822,
+        "p99": 1.15015,
+        "mean": 0.769428,
+        "min": 0.642494,
+        "max": 1.15015
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 130.695709,
+        "p95": 138.030576,
+        "p99": 140.475225,
+        "mean": 131.385705,
+        "min": 127.168444,
+        "max": 140.475225
+      }
+    },
+    {
+      "rows": 131072,
+      "queries": 32,
+      "cpuLanes": 12,
+      "cpuMs": {
+        "n": 31,
+        "median": 9.700769,
+        "p95": 10.881758,
+        "p99": 14.170214,
+        "mean": 9.935241,
+        "min": 9.614779,
+        "max": 14.170214
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 146.972449,
+        "p95": 150.339643,
+        "p99": 154.243466,
+        "mean": 146.837196,
+        "min": 143.497812,
+        "max": 154.243466
+      }
+    },
+    {
+      "rows": 262144,
+      "queries": 64,
+      "cpuLanes": 12,
+      "cpuMs": {
+        "n": 31,
+        "median": 38.452082,
+        "p95": 38.589356,
+        "p99": 39.817502,
+        "mean": 38.481621,
+        "min": 38.266845,
+        "max": 39.817502
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 194.48318,
+        "p95": 203.558656,
+        "p99": 218.283424,
+        "mean": 195.472413,
+        "min": 190.025799,
+        "max": 218.283424
+      }
+    }
+  ]
+}

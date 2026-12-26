@@ -1,0 +1,176 @@
+{
+  "platform": "x86_64",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "k": 5,
+  "timing": "Fresh process per trial. GPU setup, transfers, search and ranking included. CPU follows GPU in fresh processes. Resident trials alternate CPU and GPU with the same corpus, after four warm-ups. Input generation, GPU discovery and process launch excluded.",
+  "cases": [
+    {
+      "rows": 1024,
+      "queries": 1,
+      "cpuLanes": 1,
+      "cpuMs": {
+        "n": 31,
+        "median": 0.021343,
+        "p95": 0.029626,
+        "p99": 0.029961,
+        "mean": 0.02195,
+        "min": 0.020548,
+        "max": 0.029961
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 79.765411,
+        "p95": 81.618076,
+        "p99": 91.66757,
+        "mean": 79.333599,
+        "min": 75.662137,
+        "max": 91.66757
+      },
+      "warmCpuMs": {
+        "n": 201,
+        "median": 0.022856,
+        "p95": 0.023099,
+        "p99": 0.029644,
+        "mean": 0.022648,
+        "min": 0.015701,
+        "max": 0.038067
+      },
+      "warmGpuMs": {
+        "n": 201,
+        "median": 0.05185,
+        "p95": 0.053766,
+        "p99": 0.058167,
+        "mean": 0.051766,
+        "min": 0.044951,
+        "max": 0.067703
+      },
+      "warmAuto": "cpu"
+    },
+    {
+      "rows": 16384,
+      "queries": 8,
+      "cpuLanes": 12,
+      "cpuMs": {
+        "n": 31,
+        "median": 0.853784,
+        "p95": 1.264261,
+        "p99": 1.292725,
+        "mean": 0.907937,
+        "min": 0.733398,
+        "max": 1.292725
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 78.989293,
+        "p95": 82.733615,
+        "p99": 82.733736,
+        "mean": 79.406242,
+        "min": 76.651878,
+        "max": 82.733736
+      },
+      "warmCpuMs": {
+        "n": 201,
+        "median": 0.425988,
+        "p95": 0.486953,
+        "p99": 0.58934,
+        "mean": 0.437031,
+        "min": 0.410346,
+        "max": 0.625162
+      },
+      "warmGpuMs": {
+        "n": 201,
+        "median": 0.373244,
+        "p95": 0.390695,
+        "p99": 0.404312,
+        "mean": 0.375231,
+        "min": 0.35097,
+        "max": 0.410882
+      },
+      "warmAuto": "gpu"
+    },
+    {
+      "rows": 131072,
+      "queries": 32,
+      "cpuLanes": 12,
+      "cpuMs": {
+        "n": 31,
+        "median": 9.667941,
+        "p95": 11.14356,
+        "p99": 14.190564,
+        "mean": 9.951787,
+        "min": 9.604588,
+        "max": 14.190564
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 82.07827,
+        "p95": 89.012565,
+        "p99": 89.0192,
+        "mean": 82.677782,
+        "min": 79.815571,
+        "max": 89.0192
+      },
+      "warmCpuMs": {
+        "n": 201,
+        "median": 9.370996,
+        "p95": 9.639261,
+        "p99": 9.754358,
+        "mean": 9.409008,
+        "min": 9.263508,
+        "max": 9.773899
+      },
+      "warmGpuMs": {
+        "n": 201,
+        "median": 2.991388,
+        "p95": 3.02967,
+        "p99": 3.041459,
+        "mean": 2.990277,
+        "min": 2.955752,
+        "max": 3.049731
+      },
+      "warmAuto": "gpu"
+    },
+    {
+      "rows": 262144,
+      "queries": 64,
+      "cpuLanes": 12,
+      "cpuMs": {
+        "n": 31,
+        "median": 38.494305,
+        "p95": 43.903809,
+        "p99": 56.042177,
+        "mean": 39.30114,
+        "min": 38.365634,
+        "max": 56.042177
+      },
+      "gpuMs": {
+        "n": 31,
+        "median": 90.170604,
+        "p95": 94.858478,
+        "p99": 95.156924,
+        "mean": 91.325992,
+        "min": 88.832712,
+        "max": 95.156924
+      },
+      "warmCpuMs": {
+        "n": 201,
+        "median": 38.058063,
+        "p95": 39.062066,
+        "p99": 52.371788,
+        "mean": 38.482409,
+        "min": 37.794639,
+        "max": 55.940921
+      },
+      "warmGpuMs": {
+        "n": 201,
+        "median": 10.322192,
+        "p95": 10.386453,
+        "p99": 10.444667,
+        "mean": 10.323634,
+        "min": 10.228479,
+        "max": 10.482858
+      },
+      "warmAuto": "gpu"
+    }
+  ]
+}
