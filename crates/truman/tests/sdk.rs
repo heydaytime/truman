@@ -86,3 +86,71 @@ fn redirects_cannot_exfiltrate_input_or_trigger_local_fallback() {
     assert!(err.contains("307"), "{err}");
     mock.join().unwrap();
 }
+
+#[test]
+fn retained_client_learns_only_successes_and_keeps_work_buckets_separate() {
+    let config: Config = serde_json::from_value(json!({
+        "device":{"msPerUnit":100.0},
+        "remotes":[{"name":"home","token":"test","url":"https://example.invalid","baseMs":1000.0}]
+    }))
+    .unwrap();
+    let app = Client::new(
+        &json!({"name":"invoices","digest":"1".repeat(64)}).to_string(),
+        config,
+        invoices::execute,
+    )
+    .unwrap();
+    let destination = |units| {
+        app.decide_with_work(SAMPLE.len(), "auto", units)
+            .unwrap()
+            .target
+    };
+    assert_eq!(destination(1), "device");
+    assert_eq!(destination(64), "home");
+    app.run_bytes_with_work::<Report>(SAMPLE, "device", 64)
+        .unwrap();
+    assert_eq!(destination(64), "home");
+    app.run_bytes_with_work::<Report>(SAMPLE, "device", 64)
+        .unwrap();
+    assert_eq!(destination(64), "device");
+    assert_eq!(destination(65), "home");
+    assert!(
+        app.run_bytes_with_work::<Report>(br#"{"wrong":[]}"#, "device", 64)
+            .is_err()
+    );
+    assert_eq!(app.diagnostics().len(), 2);
+    app.reset_history();
+    assert!(app.diagnostics().is_empty());
+    assert_eq!(destination(64), "home");
+}
+
+#[test]
+fn transport_failure_is_observed_once_and_auth_errors_never_train() {
+    for status in [503, 401] {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let app = client(&url, &["private"]).unwrap();
+        let mock = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            let mut buf = [0; 4096];
+            let mut read = 0;
+            while !buf[..read].ends_with(SAMPLE) {
+                let n = socket.read(&mut buf[read..]).unwrap();
+                assert!(n > 0);
+                read += n;
+            }
+            write!(
+                socket,
+                "HTTP/1.1 {status} Failure\r\nContent-Length: 0\r\n\r\n"
+            )
+            .unwrap();
+        });
+        let err = app.run_bytes::<Report>(SAMPLE, "auto").unwrap_err();
+        assert!(err.contains(&status.to_string()), "{err}");
+        mock.join().unwrap();
+        assert_eq!(app.diagnostics().len(), usize::from(status == 503));
+        assert_eq!(app.decide(1, "auto").is_err(), status == 503);
+        assert_eq!(app.decide(1, "private").unwrap().target, "private");
+        assert!(app.decide(1, "device").is_err());
+    }
+}

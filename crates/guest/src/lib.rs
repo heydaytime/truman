@@ -33,7 +33,7 @@ pub fn dispatch<I: DeserializeOwned, O: Serialize>(
 }
 
 /// Exposes a native byte entry point and a no-import Wasm ABI.
-/// One caller owns the buffer until the next call. Hosts discard each instance.
+/// One caller owns the buffer until the next allocation or invocation.
 #[macro_export]
 macro_rules! export {
     ($function:path) => {

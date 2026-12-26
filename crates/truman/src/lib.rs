@@ -1,8 +1,12 @@
 //! Blocking native SDK. Bind each function to its own configuration and artifact.
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use std::time::Duration;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use truman_guest::{MAX_BYTES, Reply};
-pub use truman_router::{DEVICE, Decision, Policy, Profile, Request, Target, plan};
+use truman_router::plan_with_history;
+pub use truman_router::{
+    Adaptive, DEVICE, Decision, History, Observation, Policy, Profile, Request, Target, plan,
+};
 
 #[derive(Deserialize)]
 pub struct Manifest {
@@ -22,6 +26,7 @@ pub struct Remote {
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
+    pub adaptive: Adaptive,
     pub policy: Policy,
     pub device: Profile,
     pub remotes: Vec<Remote>,
@@ -33,7 +38,15 @@ pub struct Run<T> {
     pub value: T,
 }
 
+#[derive(Default)]
+struct Session {
+    generation: u64,
+    history: History,
+}
+
 pub struct Client {
+    epoch: Instant,
+    session: Mutex<Session>,
     manifest: Manifest,
     config: Config,
     local: fn(&[u8]) -> Vec<u8>,
@@ -82,6 +95,8 @@ impl Client {
             .build()
             .into();
         Ok(Self {
+            epoch: Instant::now(),
+            session: Mutex::default(),
             manifest,
             config,
             local,
@@ -102,12 +117,80 @@ impl Client {
     }
 
     pub fn decide(&self, bytes: usize, placement: &str) -> Result<Decision, String> {
-        plan(Request {
+        self.decide_with_work(bytes, placement, None)
+    }
+
+    pub fn decide_with_work(
+        &self,
+        bytes: usize,
+        placement: &str,
+        work_units: impl Into<Option<u32>>,
+    ) -> Result<Decision, String> {
+        Ok(self.choose(bytes, placement, work_units.into())?.0)
+    }
+
+    /// A snapshot of this client's bounded observations. Times use a monotonic
+    /// clock relative to client creation. No task data or credentials are stored.
+    pub fn diagnostics(&self) -> History {
+        self.session.lock().unwrap().history.clone()
+    }
+
+    /// Outstanding calls from the old session cannot repopulate the history.
+    pub fn reset_history(&self) {
+        let mut session = self.session.lock().unwrap();
+        session.generation += 1;
+        session.history = History::default();
+    }
+
+    fn now_ms(&self) -> u64 {
+        self.epoch.elapsed().as_millis() as u64
+    }
+
+    fn observe(
+        &self,
+        generation: u64,
+        decision: &Decision,
+        bytes: usize,
+        work_units: Option<u32>,
+        elapsed_ms: Option<f64>,
+    ) {
+        if !self.config.adaptive.enabled {
+            return;
+        }
+        let mut session = self.session.lock().unwrap();
+        if session.generation == generation {
+            session.history.record(Observation {
+                target: decision.target.clone(),
+                bytes,
+                work_units,
+                finished_ms: self.now_ms(),
+                elapsed_ms,
+            })
+        }
+    }
+
+    fn choose(
+        &self,
+        bytes: usize,
+        placement: &str,
+        work_units: Option<u32>,
+    ) -> Result<(Decision, u64), String> {
+        let request = Request {
             bytes,
             placement: placement.into(),
             policy: self.config.policy.clone(),
             targets: self.targets(),
-        })
+        };
+        let session = self.session.lock().unwrap();
+        let decision = plan_with_history(
+            request,
+            self.config.adaptive,
+            &session.history,
+            self.now_ms(),
+            0,
+            work_units,
+        )?;
+        Ok((decision, session.generation))
     }
 
     pub fn run<I: Serialize, O: DeserializeOwned>(
@@ -115,8 +198,19 @@ impl Client {
         input: &I,
         placement: &str,
     ) -> Result<Run<O>, String> {
+        self.run_with_work(input, placement, None)
+    }
+
+    /// Supply an app-defined work estimate without changing how input bytes
+    /// are counted for privacy policy or transfer cost.
+    pub fn run_with_work<I: Serialize, O: DeserializeOwned>(
+        &self,
+        input: &I,
+        placement: &str,
+        work_units: impl Into<Option<u32>>,
+    ) -> Result<Run<O>, String> {
         let bytes = serde_json::to_vec(input).map_err(|e| e.to_string())?;
-        self.run_bytes(&bytes, placement)
+        self.run_bytes_with_work(&bytes, placement, work_units)
     }
 
     /// The requested placement is always checked against this client's policy.
@@ -125,7 +219,18 @@ impl Client {
         input: &[u8],
         placement: &str,
     ) -> Result<Run<O>, String> {
-        let decision = self.decide(input.len(), placement)?;
+        self.run_bytes_with_work(input, placement, None)
+    }
+
+    pub fn run_bytes_with_work<O: DeserializeOwned>(
+        &self,
+        input: &[u8],
+        placement: &str,
+        work_units: impl Into<Option<u32>>,
+    ) -> Result<Run<O>, String> {
+        let work_units = work_units.into();
+        let (decision, generation) = self.choose(input.len(), placement, work_units)?;
+        let start = Instant::now();
         let output = if decision.target == DEVICE {
             (self.local)(input)
         } else {
@@ -139,13 +244,26 @@ impl Client {
                 return Err("expected nonempty bearer token".into());
             }
             let url = format!("{}/v1/run/{}", origin(&remote.url)?, self.manifest.digest);
+            let transport_error = |e: ureq::Error| {
+                if matches!(
+                    e,
+                    ureq::Error::Io(_)
+                        | ureq::Error::Timeout(_)
+                        | ureq::Error::HostNotFound
+                        | ureq::Error::ConnectionFailed
+                        | ureq::Error::StatusCode(408 | 429 | 500..=599)
+                ) {
+                    self.observe(generation, &decision, input.len(), work_units, None);
+                }
+                format!("{} execution failed: {e}", remote.name)
+            };
             let mut res = self
                 .http
                 .post(url)
                 .header("Content-Type", "application/json")
                 .header("Authorization", format!("Bearer {}", remote.token))
                 .send(input)
-                .map_err(|e| format!("{} execution failed: {e}", remote.name))?;
+                .map_err(transport_error)?;
             if res.status() != 200 {
                 return Err(format!("unexpected HTTP status {}", res.status()));
             }
@@ -153,13 +271,22 @@ impl Client {
                 .with_config()
                 .limit(MAX_BYTES as u64)
                 .read_to_vec()
-                .map_err(|e| e.to_string())?
+                .map_err(transport_error)?
         };
         if output.len() > MAX_BYTES {
             return Err("output exceeds 1 MiB".into());
         }
         match parse(&output)? {
-            Reply::Ok(value) => Ok(Run { decision, value }),
+            Reply::Ok(value) => {
+                self.observe(
+                    generation,
+                    &decision,
+                    input.len(),
+                    work_units,
+                    Some(start.elapsed().as_secs_f64() * 1000.0),
+                );
+                Ok(Run { decision, value })
+            }
             Reply::Error(message) => Err(message),
         }
     }
