@@ -1,6 +1,8 @@
 //! Customer-scoped, bounded gateway for one operator-approved Truman task.
 mod credentials;
+mod quota;
 pub use credentials::Issuer;
+pub use quota::SharedQuota;
 
 use anyhow::{Context, Result, ensure};
 use axum::{
@@ -64,13 +66,40 @@ impl Limits {
     }
 }
 
+enum Quota {
+    Local(Mutex<Limits>),
+    Redis {
+        backend: SharedQuota,
+        audience: String,
+        digest: String,
+        max: u32,
+    },
+}
+
+impl Quota {
+    async fn charge(&self, subject: String) -> Result<(), Status> {
+        match self {
+            Self::Local(limits) => limits
+                .lock()
+                .map_err(|_| Status::INTERNAL_SERVER_ERROR)?
+                .charge(subject, Instant::now()),
+            Self::Redis {
+                backend,
+                audience,
+                digest,
+                max,
+            } => backend.charge(audience, digest, &subject, *max).await,
+        }
+    }
+}
+
 struct Gateway {
     verifier: Verifier,
     url: String,
     authorization: String,
     http: ureq::Agent,
     slots: Arc<Semaphore>,
-    limits: Mutex<Limits>,
+    quota: Quota,
 }
 
 fn upstream(raw: &str) -> Result<String> {
@@ -95,6 +124,11 @@ fn upstream(raw: &str) -> Result<String> {
 
 /// Mount only POST /v1/run/<digest> and its CORS preflight. Merge routers for distinct digests.
 pub fn router(config: Config) -> Result<Router> {
+    router_with_quota(config, None)
+}
+
+/// Provide a shared backend for a replicated service or None for process-local limits.
+pub fn router_with_quota(config: Config, shared: Option<SharedQuota>) -> Result<Router> {
     let verifier = Verifier::new(&config.public_key, &config.audience, &config.digest)?;
     ensure!(
         config.requests_per_minute > 0,
@@ -117,11 +151,19 @@ pub fn router(config: Config) -> Result<Router> {
             .build()
             .into(),
         slots: Arc::new(Semaphore::new(32)),
-        limits: Mutex::new(Limits {
-            window_start: Instant::now(),
-            counts: HashMap::new(),
-            max: config.requests_per_minute,
-        }),
+        quota: match shared {
+            Some(backend) => Quota::Redis {
+                backend,
+                audience: config.audience,
+                digest: config.digest,
+                max: config.requests_per_minute,
+            },
+            None => Quota::Local(Mutex::new(Limits {
+                window_start: Instant::now(),
+                counts: HashMap::new(),
+                max: config.requests_per_minute,
+            })),
+        },
     };
     Ok(Router::new()
         .route(&route, post(execute))
@@ -157,11 +199,7 @@ async fn execute(
         .clone()
         .try_acquire_owned()
         .map_err(|_| Status::SERVICE_UNAVAILABLE)?;
-    gateway
-        .limits
-        .lock()
-        .map_err(|_| Status::INTERNAL_SERVER_ERROR)?
-        .charge(claims.sub, Instant::now())?;
+    gateway.quota.charge(claims.sub).await?;
 
     let input = timeout(
         Duration::from_secs(10),

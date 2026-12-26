@@ -48,10 +48,17 @@ export interface Config<Input = unknown> {
   remotes?: Remote[];
   timeoutMs?: number;
   localWorkers?: number;
+  maxInFlight?: number;
+  trustedManifest?: { digest: string; routerDigest: string };
   reuseInstance?: boolean;
 }
+export class TrumanBusyError extends Error {}
 export interface Truman<Input, Output> {
-  run(input: Input, placement?: Placement): Promise<{ value: Output; decision: Decision }>;
+  run(
+    input: Input,
+    placement?: Placement,
+    options?: { signal?: AbortSignal },
+  ): Promise<{ value: Output; decision: Decision }>;
   decide(bytes: number, placement?: Placement, workUnits?: number): Decision;
   diagnostics(): Observation[];
   resetHistory(): void;

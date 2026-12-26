@@ -2,13 +2,15 @@
 
 Truman lets an app run a customer's own computation on their device, a self-hosted server or Cloudflare. The app chooses the destinations it trusts. A local Rust router picks one for each call. Devices never register as workers or take jobs from other customers.
 
-This testing release includes [invoice matching](examples/invoices/src/lib.rs) and [exact route planning](examples/itinerary/src/lib.rs). An app can use its own Rust functions. The same source runs natively on Apple, Android and Rust clients and as WebAssembly in the browser, on Wasmtime and on Cloudflare. JavaScript connects browser and Worker APIs to Wasm. There is no Node.js service on the execution path.
+[Try the live agent trace inspector](https://truman-trace.belose-mihir.workers.dev) · [Pilot evidence and demo guide](PILOT.md) · [Deployment and rollback](deploy/README.md)
+
+This pilot release includes [agent trace analysis](examples/triage/src/lib.rs), [invoice matching](examples/invoices/src/lib.rs) and [exact route planning](examples/itinerary/src/lib.rs). An app can use its own Rust functions. The same source runs natively on Apple, Android and Rust clients and as WebAssembly in the browser, on Wasmtime and on Cloudflare. JavaScript connects browser and Worker APIs to Wasm. There is no Node.js service on the execution path.
 
 [Measured results](MEASUREMENTS.md) include direct execution, tuned local worker pools, automatic placement, network calls and the limitations we found.
 
 ## Playground
 
-With rustup, the pinned toolchain, the `wasm32-unknown-unknown` target, Bash, OpenSSL and curl, `./truman demo` builds both tasks and starts the [playground](http://127.0.0.1:8790). It runs an authenticated Wasmtime host on port 8788 and two loopback gateways on 8791 and 8790. The first release build compiles Wasmtime. The launcher owns the demo processes.
+With rustup, the pinned toolchain, the `wasm32-unknown-unknown` target, Bash, OpenSSL and curl, `./truman demo` builds the three tasks and starts the [playground](http://127.0.0.1:8790). It runs an authenticated Wasmtime host on port 8788 and two loopback gateways on 8791 and 8790. The first release build compiles Wasmtime. The launcher owns the demo processes.
 
 The browser and local server work without a cloud account. Setting `TRUMAN_CLOUD_URL` to a deployed Worker origin and supplying its server credential in `TRUMAN_TOKEN` enables Cloudflare. The playground acts as the app backend for one trusted local user. It issues short-lived grants only after a remote has been selected. Use synthetic data and keep this demo on loopback.
 
@@ -18,7 +20,7 @@ The browser and local server work without a cloud account. Setting `TRUMAN_CLOUD
 
 ## Build one release
 
-The repository launcher uses Cargo and the checked-in lockfile. These commands exercise the two included tasks.
+The repository launcher uses Cargo and the checked-in lockfile. These commands build the catalog and exercise the route planner.
 
 ```sh
 ./truman build
@@ -26,12 +28,14 @@ The repository launcher uses Cargo and the checked-in lockfile. These commands e
 ./truman run itinerary < examples/itinerary/sample.json
 ```
 
-`./truman new totals` creates a Rust workspace task in `tasks/totals/` with a sample input. `./truman build invoices itinerary totals` packages exactly those tasks, replacing the previous catalog. An unqualified build always selects the two built-in examples. The CLI validates module hashes, a common router build, manifests and the Worker registry before replacing `dist/`.
+`./truman new totals` creates a Rust workspace task in `tasks/totals/` with a sample input. `./truman build invoices itinerary triage totals` packages exactly those tasks, replacing the previous catalog. An unqualified build always selects the three built-in examples. The CLI validates module hashes, a common router build, manifests and the Worker registry before replacing `dist/`.
 
 - `dist/catalog.json` maps task names to SHA-256 digests. `dist/registry.mjs` bundles those tasks into one Worker.
 - Each `dist/<name>/` contains `manifest.json`, `router.wasm` and `<name>.wasm`. Serve all three from a trusted origin.
-- Distribute a single verified package to every destination. We observed different Wasm digests from independent macOS and Linux builds of the same source. Use `./truman demo --prebuilt`, `./truman deploy --prebuilt` and `./mobile/build.sh apple --prebuilt` or `android --prebuilt` to consume the same bundle. The demo and mobile examples require both built-ins.
-- Digests detect mismatches. They do not authenticate the publisher or prove that a linked native function matches a Wasm module. Build native implementations from the same release and keep previous digests reachable while older apps depend on them.
+- Distribute a single verified package to every destination. We observed different Wasm digests from independent macOS and Linux builds of the same source. Use `./truman demo --prebuilt`, `./truman deploy --prebuilt` and `./mobile/build.sh apple --prebuilt` or `android --prebuilt` to consume the same bundle. The playground uses invoices and itinerary. The mobile SDK requires all three built-ins.
+- The [release verifier](crates/cli/README.md) authenticates the package with a pinned Ed25519 key. Unsigned development builds only detect mismatches. Neither check proves that a linked native function matches a Wasm module. Build native implementations from the same release and keep previous digests reachable while older apps depend on them.
+
+A signed build supports `./truman bundle`, which assembles the platform-specific CLI, Wasmtime host, gateway, signed task catalog and installable browser SDK. The CLI binary in that archive directly supports package verification. The repository launcher orchestrates builds and deployments.
 
 ## Embed a task
 
@@ -102,13 +106,13 @@ Use one client per task and customer session. `run_with_work` supports tasks lik
 
 ## Remote execution
 
-An app backend authenticates the customer and issues a short-lived grant for an approved task and destination. The [gateway](crates/gateway/README.md) validates the signature, customer, audience, expiry and digest, applies a per-customer quota and adds the upstream credential. The app owns identity and authorization. Quotas are per process. Use shared limits for multiple replicas, TLS outside loopback and server-only secret storage. Never ship an upstream token to customers.
+An app backend authenticates the customer and issues a short-lived grant for an approved task and destination. The [gateway](crates/gateway/README.md) validates the signature, customer, audience, expiry and digest, applies a per-customer quota and adds the upstream credential. The app owns identity and authorization. Quotas default to per-process counts. Configure the shared Redis backend for multiple replicas, TLS outside loopback and server-only secret storage. Never ship an upstream token to customers.
 
 | Endpoint | Execution and deployment |
 | --- | --- |
 | [Wasmtime host](crates/host) | `./truman serve` loads the built catalog on 127.0.0.1:8788 with `TRUMAN_TOKEN`. It rejects imports, compiles once and gives each call a fresh instance with 32 MiB linear memory and 500 million fuel units. Up to eight slots per process. |
 | [Cloudflare Worker](cloudflare/index.mjs) | `./truman deploy --prebuilt` deploys the catalog with project-local Wrangler and sets `TRUMAN_TOKEN`. Requires cloud credentials and a [configured Worker name](cloudflare/wrangler.jsonc). Uses the platform's Wasm limits and a fresh instance per request. |
-| [Native example](crates/host/examples/native.rs) | `cargo run --release --locked -p truman-host --example native` serves both linked demo functions on 127.0.0.1:8792 with `TRUMAN_TOKEN`. Only for trusted bounded functions. No Wasm sandbox or fuel limit. |
+| [Native example](crates/host/examples/native.rs) | `cargo run --release --locked -p truman-host --example native` serves the three linked demo functions on 127.0.0.1:8792 with `TRUMAN_TOKEN`. Only for trusted bounded functions. No Wasm sandbox or fuel limit. |
 
 `GET /health` reports the task catalog. `POST /v1/run/<digest>` takes bearer-authenticated JSON and returns `{"ok": value}` or `{"error": message}`. Both directions are capped at 1 MiB. A non-200 status is a transport failure. Callers provide inputs only. These services never accept a client-supplied module, filesystem path or destination.
 
@@ -116,6 +120,6 @@ Choose bounded, reviewed, side-effect-free tasks. Local code and results are und
 
 ## Verification
 
-With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, `npm ci --prefix web` installs development tools. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build and tamper checks, and Chromium against local workerd. There are separate [mobile tests](mobile/README.md).
+With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, `npm ci --prefix web` installs development tools. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build and tamper checks, Chromium against local workerd and the trace inspector with offline replay. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md).
 
 With the playground running, `node --test web/playground.test.mjs` verifies routing, result agreement, private mode and offline reload. `node web/measure.mjs target/results.json` records timings and validates every output. Both use generated data and exercise the real Worker when configured. See [methods and results](MEASUREMENTS.md).

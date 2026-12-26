@@ -1,4 +1,6 @@
 //! Native binding for the same task and policy engine used by the Rust SDK.
+mod logs;
+
 use invoices::{Duplicate, Invoice, Report as InvoiceSummary};
 use itinerary::{Point, Route};
 use std::sync::Arc;
@@ -69,6 +71,7 @@ pub struct RouteReport {
 pub enum TrumanTask {
     Invoices,
     Itinerary,
+    Triage,
 }
 
 impl From<String> for TrumanError {
@@ -89,7 +92,8 @@ pub struct TaskClient {
 impl TaskClient {
     #[uniffi::constructor(default(config = "{}"))]
     pub fn new(task: TrumanTask, config: String) -> Result<Arc<Self>, TrumanError> {
-        let config = serde_json::from_str(&config).map_err(|e| e.to_string())?;
+        let mut config: truman::Config =
+            serde_json::from_str(&config).map_err(|e| e.to_string())?;
         let client = match task {
             TrumanTask::Invoices => truman::Client::new(
                 include_str!("../../dist/invoices/manifest.json"),
@@ -101,6 +105,15 @@ impl TaskClient {
                 config,
                 itinerary::execute,
             ),
+            TrumanTask::Triage => {
+                // Even a caller-supplied pin cannot make raw logs leave the device.
+                config.remotes.clear();
+                truman::Client::new(
+                    include_str!("../../dist/triage/manifest.json"),
+                    config,
+                    triage::execute,
+                )
+            }
         }?;
         Ok(Arc::new(Self { task, client }))
     }
@@ -136,6 +149,18 @@ impl TaskClient {
             .run_with_work(&itinerary::Trip { points }, &placement, units)?)
     }
 
+    /// Inspect up to 100,000 agent events locally, returning only aggregates.
+    pub fn analyze_jsonl(&self, jsonl: String) -> Result<String, TrumanError> {
+        if self.task != TrumanTask::Triage {
+            return Err(TrumanError::Execution {
+                detail: "analyzeJsonl requires the triage task".into(),
+            });
+        }
+        // Check permission and availability before streaming independent local blocks.
+        self.client.decide(0, truman::DEVICE)?;
+        Ok(logs::analyze(&jsonl)?)
+    }
+
     /// Returns a JSON object with decision and value. Only bundled tasks may execute.
     #[uniffi::method(default(placement = "auto"))]
     pub fn run_json(&self, input: String, placement: String) -> Result<String, TrumanError> {
@@ -154,6 +179,14 @@ impl TaskClient {
                 let trip: itinerary::Trip =
                     serde_json::from_str(&input).map_err(|e| e.to_string())?;
                 serde_json::to_string(&self.shortest_route(trip.points, placement)?)
+            }
+            TrumanTask::Triage => {
+                let decision = self.client.decide(input.len(), &placement)?;
+                let task = serde_json::from_str(&input).map_err(|_| TrumanError::Execution {
+                    detail: "expected a triage scan or windows object".into(),
+                })?;
+                let value = triage::triage(task)?;
+                serde_json::to_string(&truman::Run { decision, value })
             }
         }
         .map_err(|e| e.to_string().into())

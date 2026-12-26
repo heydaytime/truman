@@ -5,6 +5,8 @@ edition = "2024"
 license = "MIT"
 
 [dependencies]
+truman-service = { path = "../service" }
+truman-release = { path = "../release" }
 anyhow = "1"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 serde_json = "1"
@@ -20,3 +22,4 @@ tower = { version = "0.5", features = ["util"] }
 wat = "1"
 invoices = { path = "../../examples/invoices" }
 itinerary = { path = "../../examples/itinerary" }
+triage = { path = "../../examples/triage" }

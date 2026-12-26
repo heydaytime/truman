@@ -3,10 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH"
 case "${1:-}" in
-  new|build|verify) exec cargo run --quiet --locked -p truman-cli -- "$@" ;;
-  demo|deploy|test) command=$1; shift; exec "scripts/$command.sh" "$@" ;;
+  new|build|sign|verify) exec cargo run --quiet --locked -p truman-cli -- "$@" ;;
+  demo|deploy|test|bundle) command=$1; shift; exec "scripts/$command.sh" "$@" ;;
   run) [[ $# == 2 ]] || { echo "usage: ./truman run <task> < input.json" >&2; exit 2; }
        exec cargo run --quiet --release --locked -p truman-host -- dist --run "$2" ;;
   serve) shift; exec cargo run --release --locked -p truman-host -- dist "${1:-127.0.0.1:8788}" ;;
-  *) echo "usage: ./truman new <task> | build [task ...] | verify | run <task> | demo | serve [address] | deploy | test" >&2; exit 2 ;;
+  *) echo "usage: ./truman new <task> | build [task ...] | sign | verify [--signed] [directory] | run <task> | demo | serve [address] | deploy | bundle | test" >&2; exit 2 ;;
 esac

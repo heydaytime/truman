@@ -10,6 +10,7 @@ esac
 if [[ ${2:-} == --prebuilt ]]; then ../truman verify; else ../truman build; fi
 export CARGO_TARGET_DIR="$PWD/target"
 export MACOSX_DEPLOYMENT_TARGET=13.0 IPHONEOS_DEPLOYMENT_TARGET=15.0
+cargo test --locked --tests
 cargo build --locked --release --lib
 cargo build --locked --features bindgen --bin bindgen
 case "$(uname -s)" in
