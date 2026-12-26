@@ -4,7 +4,6 @@ use std::{
     time::Duration,
 };
 
-use crate::{Executor, MAX_BYTES};
 use anyhow::{Context, Result, ensure};
 use axum::{
     Router,
@@ -21,6 +20,7 @@ use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 use tokio::{sync::Semaphore, task::spawn_blocking, time::timeout};
 use tower_http::cors::{Any, CorsLayer};
+use truman_engine::{Engine, Executor, MAX_BYTES};
 
 /// The operator explicitly links native tasks. Remote callers can supply only JSON.
 pub enum Task {
@@ -94,13 +94,18 @@ pub fn app(modules: BTreeMap<String, Task>, token: &str, slots: Arc<Semaphore>) 
     );
     ensure!(!modules.is_empty(), "at least one task is required");
     let mut router = Router::new();
+    let engine = Engine::new()?;
     let mut seen = BTreeSet::new();
     let mut tasks = BTreeMap::new();
     for (name, task) in modules {
         let (digest, executor) = match task {
             Task::Wasm(wasm) => (
                 format!("{:x}", Sha256::digest(&wasm)),
-                Backend::Wasm(Executor::new(&wasm).with_context(|| format!("loading {name}"))?),
+                Backend::Wasm(
+                    engine
+                        .compile(&wasm)
+                        .with_context(|| format!("loading {name}"))?,
+                ),
             ),
             Task::Linked { digest, execute } => {
                 ensure!(
@@ -141,7 +146,7 @@ mod tests {
 
     #[tokio::test]
     async fn authenticate_and_route_exact_digest_with_limits() {
-        let wasm = wat::parse_str(include_str!("../tests/echo.wat")).unwrap();
+        let wasm = wat::parse_str(include_str!("../../engine/tests/echo.wat")).unwrap();
         let slots = Arc::new(Semaphore::new(1));
         let tasks = || BTreeMap::from([("echo".into(), Task::Wasm(wasm.clone()))]);
         assert!(app(tasks(), "", slots.clone()).is_err());

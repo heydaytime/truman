@@ -1,4 +1,8 @@
-# Signed task releases
+# Truman CLI
+
+`./truman plan` reads a [placement request](../router/PLANNER.md) as JSON on stdin and prints the selected target, implementation, parallelism, estimates and rejections. It needs no task build, credentials or running server. With no eligible destination it reports an error and exits unsuccessfully. Planning never executes a job.
+
+## Signed task releases
 
 An operator can pin the key of the team that publishes Truman tasks. The CLI, Wasmtime host and deployment launcher use the [same verifier](../release/src/lib.rs). The trust anchor comes from deployment configuration, never from the artifacts being verified.
 

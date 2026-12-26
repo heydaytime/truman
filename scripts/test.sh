@@ -7,4 +7,9 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 scripts/test-package.sh
 ./truman build
-WRANGLER_SEND_METRICS=false npm test --prefix web
+export WRANGLER_SEND_METRICS=false
+cargo build --locked -p truman-box -p truman-host
+npm test --prefix boxes
+node --test crates/box/tests/interop.mjs
+cargo test --locked --manifest-path demos/vector/Cargo.toml
+npm test --prefix web

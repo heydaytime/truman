@@ -2,11 +2,23 @@
 
 Truman lets an app run a customer's own computation on their device, a self-hosted server or Cloudflare. The app chooses the destinations it trusts. A local Rust router picks one for each call. Devices never register as workers or take jobs from other customers.
 
-[Pilot measurements](PILOT.md) · [Deployment and rollback](deploy/README.md)
+[Full stack measurements](STACK-MEASUREMENTS.md) · [Box SDK](boxes/README.md) · [Policy and placement](crates/router/PLANNER.md) · [Deployment and rollback](deploy/README.md)
 
-This pilot release includes [agent trace analysis](examples/triage/src/lib.rs), [invoice matching](examples/invoices/src/lib.rs) and [exact route planning](examples/itinerary/src/lib.rs). An app can use its own Rust functions. The same source runs natively on Apple, Android and Rust clients and as WebAssembly in the browser, on Wasmtime and on Cloudflare. JavaScript connects browser and Worker APIs to Wasm. There is no Node.js service on the execution path.
+Start with a **task** when you know the computation. Start with a **box** when an agent needs to write a short program, work on private files and come back later. An app can keep a box on the device while giving the agent a tool that sends only approved inputs to a backend. A thousand idle boxes can share one worker pool.
 
-[Measured results](MEASUREMENTS.md) include direct execution, tuned local worker pools, automatic placement, network calls and the limitations we found.
+## Choose a layer
+
+| Need | Entry point | What the application supplies |
+| --- | --- | --- |
+| Execute one compiled function | [Rust engine](crates/engine/src/lib.rs) or [catalog task](#embed-a-task) | Trusted native function or verified import-free Rust/Wasm module |
+| Choose an implementation and location | [Resource planner](crates/router/PLANNER.md), [Rust dispatcher](crates/truman/examples/dispatch.rs), [TypeScript Task](boxes/README.md#place-a-task) | Approved handlers, constraints, capacity, estimates and a work measure |
+| Run a disposable program | [Sandbox](boxes/ENGINE.md) or [Rust sandbox](crates/sandbox/README.md) | Script, explicit staged files, tool grants and limits |
+| Give an agent a private computer | [Box](boxes/README.md) or [Rust Box](crates/box/README.md) | One customer workspace and the operations the app authorizes |
+| Operate a backend | [Task gateway](crates/gateway/README.md), [private Box server](boxes/SERVER.md) or [Cloudflare binding](boxes/README.md#cloudflare) | Customer identity, authorization and deployment policy |
+
+The catalog includes [agent trace analysis](examples/triage/src/lib.rs), [invoice matching](examples/invoices/src/lib.rs) and [exact route planning](examples/itinerary/src/lib.rs). The same Rust source runs natively on Apple, Android and Rust clients and as WebAssembly in the browser, on Wasmtime and on Cloudflare. An optional [vector search example](demos/vector/README.md) runs equivalent CPU and GPU implementations. Compiled tasks and the Rust Box run without Node. Node hosts the optional private Box server and JavaScript SDK.
+
+The [application example](boxes/examples/application.mjs) runs a local task, an authenticated server task and an agent with a restricted tool. The [pilot](PILOT.md) and [earlier measurements](MEASUREMENTS.md) cover the catalog clients.
 
 ## Playground
 
@@ -35,7 +47,7 @@ The repository launcher uses Cargo and the checked-in lockfile. These commands b
 - Distribute a single verified package to every destination. We observed different Wasm digests from independent macOS and Linux builds of the same source. Use `./truman demo --prebuilt`, `./truman deploy --prebuilt` and `./mobile/build.sh apple --prebuilt` or `android --prebuilt` to consume the same bundle. The playground uses invoices and itinerary. The mobile SDK requires all three built-ins.
 - The [release verifier](crates/cli/README.md) authenticates the package with a pinned Ed25519 key. Unsigned development builds only detect mismatches. Neither check proves that a linked native function matches a Wasm module. Build native implementations from the same release and keep previous digests reachable while older apps depend on them.
 
-A signed build supports `./truman bundle`, which assembles the platform-specific CLI, Wasmtime host, gateway, signed task catalog and installable browser SDK. The CLI binary in that archive directly supports package verification. The repository launcher orchestrates builds and deployments.
+A signed build supports `./truman bundle`, which assembles the platform-specific CLI, Wasmtime host, gateway, Rust Box executable, signed task catalog, notices and both SDK archives. The CLI binary in that archive directly supports package verification. The repository launcher orchestrates builds and deployments.
 
 ## Embed a task
 
@@ -64,7 +76,9 @@ println!("{} found {} duplicates", run.decision.target, run.value.duplicates.len
 
 A default client is local only. Bind a separate policy to each task. In an agent application, expose approved functions and typed arguments to the model. Keep configuration, credentials, routing permissions and result disclosure under app control. A local task result can still contain private data.
 
-## Placement contract
+## Catalog client placement
+
+The browser, mobile and typed Rust catalog clients provide a device budget and approved remote origins for a single packaged task. For CPU and GPU choices, parallel batches, multiple implementations, capabilities, cost and hard placement constraints, use the [resource planner](crates/router/PLANNER.md). The two request types are distinct.
 
 The [router](crates/router/src/lib.rs) runs entirely inside the caller. Both native and browser clients use this Rust implementation. Its inputs are the serialized byte count, optional task-specific work units, current profiles, recent timings, the app policy and the requested placement.
 
@@ -120,6 +134,6 @@ Choose bounded, reviewed, side-effect-free tasks. Local code and results are und
 
 ## Verification
 
-With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, `npm ci --prefix web` installs development tools. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build and tamper checks, and Chromium against local workerd. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md).
+With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, install development dependencies with `npm ci --prefix web` and `npm ci --ignore-scripts --prefix boxes`. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build, tamper checks, cross-language SQLite tests, CPU checks, Chromium and local workerd. It creates a new development catalog. Run it before signing. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md) and [GPU checks](demos/vector/README.md).
 
 With the playground running, `node --test web/playground.test.mjs` verifies routing, result agreement, private mode and offline reload. `node web/measure.mjs target/results.json` records timings and validates every output. Both use generated data and exercise the real Worker when configured. See [methods and results](MEASUREMENTS.md).
