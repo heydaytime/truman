@@ -1,0 +1,8 @@
+[defaults.bindings.swift]
+module_name = "Truman"
+ffi_module_name = "TrumanFFI"
+
+[defaults.bindings.kotlin]
+package_name = "dev.truman.sdk"
+cdylib_name = "truman_mobile"
+android = true

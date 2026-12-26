@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/*","examples/invoices","examples/playground"]
+resolver = "3"
+
+[profile.dev]
+debug = 0
+
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true
