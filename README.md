@@ -2,7 +2,7 @@
 
 Truman lets an app run a customer's own computation on their device, a self-hosted server or Cloudflare. The app chooses the destinations it trusts. A local Rust router picks one for each call. Devices never register as workers or take jobs from other customers.
 
-[Try the live agent trace inspector](https://truman-trace.belose-mihir.workers.dev) · [Pilot evidence and demo guide](PILOT.md) · [Deployment and rollback](deploy/README.md)
+[Pilot measurements](PILOT.md) · [Deployment and rollback](deploy/README.md)
 
 This pilot release includes [agent trace analysis](examples/triage/src/lib.rs), [invoice matching](examples/invoices/src/lib.rs) and [exact route planning](examples/itinerary/src/lib.rs). An app can use its own Rust functions. The same source runs natively on Apple, Android and Rust clients and as WebAssembly in the browser, on Wasmtime and on Cloudflare. JavaScript connects browser and Worker APIs to Wasm. There is no Node.js service on the execution path.
 
@@ -120,6 +120,6 @@ Choose bounded, reviewed, side-effect-free tasks. Local code and results are und
 
 ## Verification
 
-With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, `npm ci --prefix web` installs development tools. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build and tamper checks, Chromium against local workerd and the trace inspector with offline replay. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md).
+With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, `npm ci --prefix web` installs development tools. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build and tamper checks, and Chromium against local workerd. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md).
 
 With the playground running, `node --test web/playground.test.mjs` verifies routing, result agreement, private mode and offline reload. `node web/measure.mjs target/results.json` records timings and validates every output. Both use generated data and exercise the real Worker when configured. See [methods and results](MEASUREMENTS.md).
