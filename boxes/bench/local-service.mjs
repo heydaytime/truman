@@ -20,9 +20,9 @@ async function smoke(service) {
     assert.equal(first.decision.implementation, "quickjs");
     assert.equal(first.revision, 1);
     await assert.rejects(async () =>
-      service.run(id, 'write("key","0"); throw Error("cancel")', { implementation: "v8" }),
+      service.run(id, 'write("key","0"); throw Error("cancel")', { implementation: "v8", allowDynamicWorker: true }),
     );
-    const second = await service.run(id, 'console.log(read("key"))', { implementation: "v8" });
+    const second = await service.run(id, 'console.log(read("key"))', { implementation: "v8", allowDynamicWorker: true });
     assert.equal(second.decision.implementation, "v8");
     assert.equal(second.output, "42");
     assert.equal(second.revision, 2);
@@ -62,7 +62,7 @@ async function measure(service) {
       for (let j = 0; j < workUnits; j++) expected = (expected * 1664525 + 1013904223) % 4294967296;
       for (let lane = 0; lane < modes.length; lane++) {
         const mode = modes[(r + i + lane) % modes.length];
-        const options = mode === "auto" ? { workUnits } : { implementation: mode, workUnits };
+        const options = mode === "auto" ? { workUnits } : { implementation: mode, workUnits, allowDynamicWorker: mode === "v8" };
         const start = performance.now();
         const result = await service.evaluate({ code, input: [seed, workUnits] }, options);
         const ms = performance.now() - start;

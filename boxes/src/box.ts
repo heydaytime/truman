@@ -121,6 +121,12 @@ class Session {
     this.limits = budgets(options, storage);
     this.#hardBudget = options.limits?.fuel !== undefined || options.limits?.memoryMiB !== undefined;
   }
+  usesDynamicWorker(implementation: string) {
+    return this.#engines.some((engine) => {
+      const candidate = engine.profile();
+      return candidate.implementation === implementation && candidate.capabilities?.includes("dynamic-worker");
+    });
+  }
   #scope(names?: string[]) {
     if (names === undefined) return this.#tools;
     if (!Array.isArray(names) || new Set(names).size !== names.length)
@@ -254,6 +260,9 @@ export class Sandbox {
   readonly #session: Session;
   constructor(options: SandboxOptions) {
     this.#session = new Session(options, options.limits?.storageBytes ?? defaultLimits.storageBytes);
+  }
+  usesDynamicWorker(implementation: string) {
+    return this.#session.usesDynamicWorker(implementation);
   }
   get limits() {
     return this.#session.limits;

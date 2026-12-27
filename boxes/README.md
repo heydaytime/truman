@@ -109,7 +109,9 @@ The [private service](SERVER.md) binds to loopback, uses per-tenant credentials 
 
 Use the [ordinary Worker](../cloudflare/index.mjs) for tasks shipped with the application. It selects a bundled Wasm module by digest and gives each invocation fresh Wasm memory. No Dynamic Worker is created.
 
-The script service below is for runtime-supplied JavaScript. Its V8 path calls `.load()` for each execution, including automatic V8 selections. See [creation pricing](https://developers.cloudflare.com/dynamic-workers/pricing/). The latency profile has no creation fee configured. Pin QuickJS to exclude this expense and omit V8 candidates from the outer router when fresh Dynamic Workers are disallowed. Registering a V8 binding explicitly opts into that path. A workspace owner ID is separate from a loader cache ID.
+The private script service runs runtime-supplied JavaScript in QuickJS by default. Automatic selection cannot create a Dynamic Worker. If QuickJS cannot meet the deadline or resource constraints, the call fails. Regular request, CPU and storage charges can still apply.
+
+A direct binding call must supply both `implementation: "v8"` and `allowDynamicWorker: true` to request a fresh Dynamic Worker. A V8 pin alone is rejected, including pins from older clients. Each authorized invocation uses `.load()` and can incur a [creation fee](https://developers.cloudflare.com/dynamic-workers/pricing/). A workspace owner ID is separate from a loader cache ID.
 
 The [local benchmark](../STACK-MEASUREMENTS.md#ordinary-workers-and-dynamic-loading-on-local-workerd) uses stable IDs only for known pure functions with immutable code and configuration. A cached isolate can retain mutable globals across calls. The general script sandbox must keep those globals separate.
 
@@ -121,13 +123,15 @@ const answer = await env.TRUMAN.evaluate({
   input: { value: 21 },
 });
 await env.TRUMAN.run(owner, 'write("answer","42")', { metered: true });
-const read = await env.TRUMAN.run(owner, 'console.log(read("answer"))', { implementation: "v8" });
+const read = await env.TRUMAN.run(owner, 'console.log(read("answer"))');
 ```
 
-`evaluate` returns `{output, decision}`. `run` uses one SQLite-backed Durable Object per owner and returns a full receipt. `destroy(owner)` deletes the owner's files and snapshots. Both script methods accept `{ implementation?, workUnits?, metered? }`. The service grants no host tools. Each script runs at the storage location. The inner decision's `local` field is relative to that location.
+`evaluate` returns `{output, decision}`. `run` uses one SQLite-backed Durable Object per owner and returns a full receipt. `destroy(owner)` deletes the owner's files and snapshots. Both script methods accept [ServiceOptions](src/binding.ts). The service grants no host tools. Each script runs at the storage location. The inner decision's `local` field is relative to that location.
 
-The deployed profile uses QuickJS for an unclassified program. For a supplied `workUnits` estimate it switches to V8 near 55,000 integer steps, [calibrated](bench/calibrate.mjs) from the historical [loop measurements](../eval/stack/edge.json) comparing QuickJS against fresh V8. The crossover does not apply to bundled code or reusable Workers. Different work needs its own calibration. Source length does not predict runtime. Use `metered: true` to require interpreter metering. An incompatible V8 pin fails.
+`workUnits` supplies a timing estimate calibrated on a specific [integer recurrence](../eval/stack/edge.json). It cannot authorize paid execution. Use `metered: true` to require interpreter metering. An incompatible V8 pin fails.
 
-To add this service as a candidate in the application's outer router, use `bindingClient(env.TRUMAN, "v8")` or `bindingClient(env.TRUMAN, "quickjs")` from `@truman/box/cloudflare` as the client in `scriptHandler`. Set `local: false` and use the matching implementation. The adapter checks the returned decision. Cancelling an RPC stops the caller's wait and cannot undo a remote commit.
+For an outer task use `scriptHandler` with `local: false` and a matching `bindingClient(env.TRUMAN, "quickjs")` or `bindingClient(env.TRUMAN, "v8")`. The V8 client passes the paid opt-in on invocation. The SDK excludes its handler from automatic choices, including target-only pins. A task caller must select `implementation: "v8"` explicitly. Call the client directly only when that expense is authorized. Cancelling a call cannot undo a remote commit.
+
+The Box planner prices candidates with the `dynamic-worker` capability at a minimum of 2,000 micro-USD per call. A batch counts each input. Set `policy.maxCostMicros` to limit the estimated cost of a task or batch before dispatch. This estimate covers the creation fee at the marginal rate and ignores included quotas. It does not cap total account spending, requests, CPU or storage.
 
 A fresh [Dynamic Worker](https://developers.cloudflare.com/dynamic-workers/api-reference/) runs V8 without the parent's bindings and with outbound access disabled. The platform enforces [CPU and subrequest limits](https://developers.cloudflare.com/dynamic-workers/usage/limits/). A hard interpreter fuel or heap requirement needs QuickJS. Neither engine gives a script a host filesystem. See [measurements](../STACK-MEASUREMENTS.md) for the performance decision and its limits.

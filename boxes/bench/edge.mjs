@@ -83,6 +83,7 @@ async function measure(probe) {
   const accounting = usage.report();
   const calls = (warmups + n) * cases.reduce((sum, [, count]) => sum + count, 0) + 3;
   for (const mode of modes) assert.equal(accounting.byMode[mode].executions, calls);
+  assert.equal(accounting.byMode.auto.creations, 0, "Automatic routing must never create a Dynamic Worker");
   assert.equal(accounting.byMode.stable.creations, 3);
   assert.equal(accounting.byMode["fresh-direct"].observedBoots, calls);
   return { n, warmups, firstUseMs, rows, accounting };

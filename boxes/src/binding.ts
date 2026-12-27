@@ -4,12 +4,11 @@ import type { ScriptRequest, ScriptService } from "./script.js";
 
 type Implementation = "quickjs" | "v8";
 
-/** Options for the private Worker. Work units use the deployed service's calibrated scale. */
-export interface ServiceOptions {
-  implementation?: Implementation;
-  workUnits?: number;
-  metered?: boolean;
-}
+/** A V8 call authorizes one fresh Dynamic Worker. Work units alone never authorize it. */
+export type ServiceOptions = { workUnits?: number } & (
+  | { implementation?: "quickjs"; metered?: boolean; allowDynamicWorker?: false }
+  | { implementation: "v8"; metered?: false; allowDynamicWorker: true }
+);
 
 export interface ServiceBinding {
   evaluate(request: ScriptRequest, options?: ServiceOptions): Promise<{ output: string; decision: Decision }>;
@@ -25,9 +24,13 @@ export function bindingClient(
   if (implementation !== "quickjs" && implementation !== "v8") throw new Error("Unknown engine");
   return {
     implementation,
+    dynamicWorker: implementation === "v8",
     async evaluate(request, signal) {
       signal?.throwIfAborted();
-      const { output, decision } = await binding.evaluate(request, { implementation });
+      const { output, decision } = await binding.evaluate(
+        request,
+        implementation === "v8" ? { implementation, allowDynamicWorker: true } : { implementation },
+      );
       signal?.throwIfAborted();
       if (decision?.implementation !== implementation || typeof output !== "string")
         throw new Error("Unexpected script service result");

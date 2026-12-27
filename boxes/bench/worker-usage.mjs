@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
+import { dynamicWorkerCreationMicros as creationMicros } from "../dist/planner.js";
 
-// https://developers.cloudflare.com/dynamic-workers/pricing/
-const creationMicros = 2_000;
 export const modes = ["control", "standard", "wasm", "stable", "fresh-direct", "quickjs", "fresh", "auto"];
 
 // Use one ledger across all batches, sizes and warmups for one modeled day.

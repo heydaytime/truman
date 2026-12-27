@@ -29,6 +29,7 @@ test("local Worker baselines agree and only the direct loader paths share fixtur
     }
   }
   const { byMode } = usage.report();
+  assert.equal(byMode.auto.creations, 0);
   assert.equal(byMode.stable.creations, 3);
   assert.equal(byMode["fresh-direct"].observedBoots, 8);
   assert.equal(byMode["fresh-direct"].creations, 8);

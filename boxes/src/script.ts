@@ -10,6 +10,7 @@ export interface ScriptRequest {
 export interface ScriptService {
   /** The service must execute this implementation or fail the request. */
   readonly implementation: string;
+  readonly dynamicWorker?: boolean;
   evaluate(request: ScriptRequest, signal?: AbortSignal): Promise<{ output: string }>;
 }
 
@@ -35,6 +36,13 @@ export function scriptHandler(
   profile: Candidate,
   destination: { sandbox: Sandbox } | { client: ScriptService },
 ): Handler {
+  // These handlers pin the inner implementation. Preserve the opt-in requirement
+  // on the outer task before the original caller's selection is lost.
+  const dynamic = "sandbox" in destination
+    ? destination.sandbox.usesDynamicWorker(profile.implementation)
+    : destination.client.dynamicWorker;
+  if (dynamic)
+    profile = { ...profile, capabilities: [...new Set([...(profile.capabilities ?? []), "dynamic-worker"])] };
   if ("sandbox" in destination) {
     if (profile.local !== true) throw new Error("A sandbox is an embedded implementation");
     const { sandbox } = destination;

@@ -60,7 +60,9 @@ export default class LocalProbe extends TrumanService {
     const workUnits = name === "tiny" ? 1 : name === "sum" ? 256 : Number(name);
     const { program, run, definition, code } = name === "tiny" ? tiny : name === "sum" ? sum : loop;
     const implementation = mode === "fresh" ? "v8" : mode;
-    const options = mode === "auto" ? { workUnits } : { workUnits, implementation };
+    const options = mode === "auto" ? { workUnits } : {
+      workUnits, implementation, allowDynamicWorker: implementation === "v8",
+    };
     const results = [];
     for (let i = 0; i < count; i++) {
       const seed = 50001 + round * count + i;
