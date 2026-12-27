@@ -10,11 +10,8 @@ import { createTruman, verifiedModule, workerHandler, remoteHandler } from "@tru
 
 const n = Number(process.env.BENCH_N ?? 101);
 assert.ok(Number.isInteger(n) && n > 0 && n <= 1001);
-const network = process.argv.includes("--cloudflare");
-const batch = process.argv.includes("--batch");
-assert(!(batch && network), "The batch sweep uses only the dedicated test host");
-const cloud = "https://truman-invoices.belose-mihir.workers.dev";
-if (network) assert.ok(process.env.TRUMAN_TOKEN, "A private Truman test token is required");
+const batch = process.argv[2] === "--batch";
+assert.deepEqual(process.argv.slice(2), batch ? ["--batch"] : [], "Only local placement and --batch are supported");
 const pin = process.env.TRUMAN_RELEASE_PUBLIC_KEY ?? (await readFile("deploy/pilot.pub", "utf8")).trim();
 const { digest } = JSON.parse(await readFile("dist/itinerary/manifest.json"));
 const mod = await verifiedModule(await readFile("dist/itinerary/itinerary.wasm"), digest);
@@ -102,17 +99,6 @@ async function measurements(origin) {
       { digest, origin, token: () => localKey },
     ),
   ];
-  if (network) {
-    const live = await fetch(cloud + "/health", { signal: AbortSignal.timeout(10000), redirect: "error" });
-    assert.equal(live.status, 200);
-    assert.equal((await live.json()).tasks.itinerary, digest);
-    handlers.push(
-      remoteHandler(
-        { local: false, target: "cloudflare", implementation: "wasm", memoryMiB: 64 },
-        { digest, origin: cloud, token: () => process.env.TRUMAN_TOKEN },
-      ),
-    );
-  }
   const targets = handlers.map((h) => h.profile.target);
   const policy = { maxRemoteBytes: batch ? 16384 : 4096, deadlineMs: 5000 };
   const calibrationTask = runtime.task(handlers, { policy, workUnits: units, ttlMs: 0 });
@@ -212,7 +198,7 @@ async function measurements(origin) {
       (batch
         ? "Each sample is a parallel batch on one destination. Up to four local workers and eight host slots. "
         : "") +
-      "Sequential. Real signed itinerary module, 6- and 16-stop calibration, disjoint inputs for evaluation. Rotating mode and size. Every route and length checked. Warm local worker with fresh instances, authenticated loopback, optional direct authenticated Cloudflare over HTTPS. No gateway in this test. Automatic sees only its own observations. Elapsed from SDK includes planning." +
+      "Sequential. Real signed itinerary module, 6- and 16-stop calibration, disjoint inputs for evaluation. Rotating mode and size. Every route and length checked. Warm local worker with fresh instances, authenticated loopback. No gateway in this test. Automatic sees only its own observations. Elapsed from SDK includes planning." +
       (tunnel
         ? " The loopback tunnel forwards to a different physical host."
         : " Local and loopback share one physical host."),

@@ -78,6 +78,10 @@ export interface Decision {
   rejected: { target: string; implementation: string; reason: string }[];
 }
 
+// Marginal creation fee only, independent of CPU, requests and remaining allowance.
+// https://developers.cloudflare.com/dynamic-workers/pricing/
+export const dynamicWorkerCreationMicros = 2_000;
+
 /** Use the release's Rust planner. No credentials or payloads enter this module. */
 export class Planner {
   readonly #run: ReturnType<typeof bind>;
@@ -85,7 +89,18 @@ export class Planner {
     this.#run = bind(router);
   }
   plan(request: PlanRequest): Decision {
-    const plan = unpack(this.#run(encode({ plan: request }, MAX_BYTES, "planner metadata"))) as Decision;
+    // Apply the pin requirement before scoring, including preview, batches and learned timings.
+    const candidates = request.candidates.map((candidate) => {
+      if (!candidate.capabilities?.includes("dynamic-worker")) return candidate;
+      return {
+        ...candidate,
+        available: request.implementation === candidate.implementation ? candidate.available : false,
+        costMicros: Math.max(candidate.costMicros ?? 0, dynamicWorkerCreationMicros),
+      };
+    });
+    const plan = unpack(
+      this.#run(encode({ plan: { ...request, candidates } }, MAX_BYTES, "planner metadata")),
+    ) as Decision;
     if (!plan || !Number.isInteger(plan.parallelism) || !Array.isArray(plan.rejected))
       throw new Error("Expected a resource-aware Truman router");
     return plan;

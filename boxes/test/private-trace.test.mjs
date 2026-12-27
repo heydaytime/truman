@@ -21,30 +21,25 @@ test("an offline browser box can later offload only host-computed failure counts
     ],
   });
 
-  const live = process.env.TRUMAN_TEST_CLOUDFLARE === "1";
-  const upstream = live ? process.env.TRUMAN_TOKEN : randomUUID();
-  assert.ok(upstream, "The hosted smoke test requires the private test credential");
+  const upstream = randomUUID();
   delete process.env.TRUMAN_TOKEN;
-  let origin = "https://truman-invoices.belose-mihir.workers.dev";
-  if (!live) {
-    const worker = await unstable_dev(path("cloudflare/index.mjs"), {
-      config: path("cloudflare/wrangler.jsonc"),
-      ip: "127.0.0.1",
-      port: 0,
-      local: true,
-      persist: false,
-      logLevel: "error",
-      vars: { TRUMAN_TOKEN: upstream },
-      experimental: {
-        disableExperimentalWarning: true,
-        disableDevRegistry: true,
-        forceLocal: true,
-        watch: false,
-      },
-    });
-    t.after(() => worker.stop());
-    origin = "http://127.0.0.1:" + worker.port;
-  }
+  const worker = await unstable_dev(path("cloudflare/index.mjs"), {
+    config: path("cloudflare/wrangler.jsonc"),
+    ip: "127.0.0.1",
+    port: 0,
+    local: true,
+    persist: false,
+    logLevel: "error",
+    vars: { TRUMAN_TOKEN: upstream },
+    experimental: {
+      disableExperimentalWarning: true,
+      disableDevRegistry: true,
+      forceLocal: true,
+      watch: false,
+    },
+  });
+  t.after(() => worker.stop());
+  const origin = "http://127.0.0.1:" + worker.port;
   const { page, browser, unexpected } = await browserSession();
   t.after(() => browser.close());
 

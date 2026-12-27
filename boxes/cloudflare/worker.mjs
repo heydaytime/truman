@@ -8,8 +8,7 @@ import { encode, integer, MiB } from "../dist/common.js";
 const limits = { storageBytes: 4 * MiB, maxCalls: 0, maxToolBytes: 0 };
 
 function runtime(env) {
-  // A unit is one step of the integer recurrence in bench/selection.mjs.
-  // Fit the hosted profiles with node boxes/bench/calibrate.mjs eval/stack/edge.json.
+  // Latency estimates for the integer fixture. They never authorize a Worker creation.
   return new Truman(new Planner(router), [
     cloudflareEngine(interpreter, { profile: { baseMs: 5.7, msPerUnit: 0.000274 } }),
     dynamicEngine(env.LOADER, { profile: { baseMs: 19.81, msPerUnit: 0.0000177 } }),
@@ -21,12 +20,15 @@ function choice(options = {}) {
     !options ||
     typeof options !== "object" ||
     Array.isArray(options) ||
-    Object.keys(options).some((key) => !["implementation", "workUnits", "metered"].includes(key))
+    Object.keys(options).some((key) => !["implementation", "workUnits", "metered", "allowDynamicWorker"].includes(key))
   )
     throw new Error("Invalid execution options");
-  const { implementation, workUnits = 1, metered = false } = options;
-  if (implementation !== undefined && implementation !== "quickjs" && implementation !== "v8")
+  const { implementation = "quickjs", workUnits = 1, metered = false, allowDynamicWorker = false } = options;
+  if (implementation !== "quickjs" && implementation !== "v8")
     throw new Error("Unknown engine");
+  // A legacy client can send a V8 pin after making an automatic routing decision.
+  if (allowDynamicWorker !== (implementation === "v8"))
+    throw new Error("A paid Dynamic Worker requires implementation v8 and allowDynamicWorker: true together");
   if (typeof metered !== "boolean") throw new Error("Expected a boolean metered constraint");
   return {
     implementation,

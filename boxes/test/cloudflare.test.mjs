@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { localWorker } from "./platforms.mjs";
-import { bindingClient } from "@truman/box/cloudflare";
+import { bindingClient, dynamicEngine, Sandbox } from "@truman/box/cloudflare";
 import { createTruman, scriptHandler } from "@truman/box/node";
 
 test("Box deployment has only private bindings and no web or preview targets", async () => {
@@ -76,11 +76,11 @@ test("Durable Object shares one workspace between fresh Dynamic Workers and mete
     assert.equal(toolError.ok, false);
     assert.doesNotMatch(toolError.error, /host-private-value/);
   }
-  const dynamic = await run('console.log(read("sales"));write("numbers",new Uint8Array([1,255]));', {
+  const automatic = await run('console.log(read("sales"));write("numbers",new Uint8Array([1,255]));', {
     workUnits: 500,
   });
-  assert.ok(dynamic.ok, dynamic.error);
-  assert.equal(dynamic.result.decision.implementation, "v8");
+  assert.ok(automatic.ok, automatic.error);
+  assert.equal(automatic.result.decision.implementation, "quickjs");
   const metered = await run(
     'console.log(read("numbers",{bytes:true})[1])',
     { workUnits: 500 },
@@ -104,9 +104,18 @@ test("private service binding evaluates a job and partitions durable files by ap
     input: { value: 42 },
   };
   for (const implementation of ["quickjs", "v8"]) {
-    const out = await service.evaluate(request, { implementation });
+    const out = await service.evaluate(request, { implementation, allowDynamicWorker: implementation === "v8" });
     assert.equal(out.output, "42");
     assert.equal(out.decision.implementation, implementation);
+    assert.equal(out.decision.estimatedCostMicros, implementation === "v8" ? 2000 : 0);
+  }
+  // Identical source must not let a prior invocation retain another owner's input.
+  const code = 'console.log(globalThis.previous ?? "clean"); globalThis.previous = read("input.json")';
+  for (const implementation of ["quickjs", "v8"]) {
+    for (const input of ["first", "second"]) {
+      const result = await service.evaluate({ code, input }, { implementation, allowDynamicWorker: implementation === "v8" });
+      assert.equal(result.output, "clean");
+    }
   }
   const candidates = ["quickjs", "v8"].map((implementation) =>
     scriptHandler(
@@ -115,11 +124,14 @@ test("private service binding evaluates a job and partitions durable files by ap
     ),
   );
   const task = host.task(candidates);
+  assert.equal(task.preview(request).implementation, "quickjs");
+  assert.equal((await task.run(request, { target: "cloudflare" })).decision.implementation, "quickjs");
   for (const implementation of ["quickjs", "v8"]) {
     const run = await task.run(request, { implementation });
     assert.deepEqual(run.value, { output: "42" });
     assert.equal(run.sentBytes, Buffer.byteLength(JSON.stringify(request)));
     assert.equal(run.decision.implementation, implementation);
+    assert.equal(run.decision.estimatedCostMicros, implementation === "v8" ? 2000 : 0);
   }
   await assert.rejects(
     host.task(candidates, { policy: { localOnly: true } }).run(request),
@@ -133,13 +145,26 @@ test("private service binding evaluates a job and partitions durable files by ap
   await assert.rejects(wrong.evaluate(request, AbortSignal.abort()), { name: "AbortError" });
   assert.equal((await service.evaluate(request)).decision.implementation, "quickjs");
   assert.equal((await service.evaluate(request, { workUnits: 49152 })).decision.implementation, "quickjs");
-  assert.equal((await service.evaluate(request, { workUnits: 61440 })).decision.implementation, "v8");
+  for (const workUnits of [61440, 1000000]) {
+    const { decision } = await service.evaluate(request, { workUnits });
+    assert.equal(decision.implementation, "quickjs");
+    assert.equal(decision.estimatedCostMicros, 0);
+  }
+  await assert.rejects(async () => service.evaluate(request, { workUnits: 0xffffffff }), /deadlineMs/);
+  for (const options of [
+    { implementation: "v8" },
+    { implementation: "v8", allowDynamicWorker: 1 },
+    { allowDynamicWorker: true },
+  ]) {
+    await assert.rejects(async () => service.evaluate(request, options), /allowDynamicWorker/);
+    await assert.rejects(async () => service.run("owner_a", 'write("word","bad")', options), /allowDynamicWorker/);
+  }
   assert.equal(
     (await service.evaluate(request, { workUnits: 100000, metered: true })).decision.implementation,
     "quickjs",
   );
   await assert.rejects(
-    async () => service.evaluate(request, { implementation: "v8", metered: true }),
+    async () => service.evaluate(request, { implementation: "v8", allowDynamicWorker: true, metered: true }),
     /metered/,
   );
   const first = await service.run("owner_a", 'write("word","one")', { implementation: "quickjs" });
@@ -148,7 +173,13 @@ test("private service binding evaluates a job and partitions durable files by ap
     workUnits: 100000,
   });
   assert.equal(again.output, "one");
-  assert.equal(again.decision.implementation, "v8");
+  assert.equal(again.decision.implementation, "quickjs");
+  const paid = await service.run("owner_a", 'console.log(read("word"))', {
+    implementation: "v8", allowDynamicWorker: true,
+  });
+  assert.equal(paid.output, "two");
+  assert.equal(paid.decision.estimatedCostMicros, 2000);
+  assert.equal((await service.run("owner_a", "console.log(1)")).decision.implementation, "quickjs");
   assert.equal((await service.run("owner_b", "console.log(list())")).output, "[]");
   await service.destroy("owner_a");
   assert.equal((await service.run("owner_a", "console.log(list())")).output, "[]");
@@ -160,4 +191,48 @@ test("private service binding evaluates a job and partitions durable files by ap
   await assert.rejects(async () => service.evaluate(request, { workUnits: 0 }), /workUnits/);
   await assert.rejects(async () => service.evaluate(request, { metered: 1 }), /boolean/);
   await assert.rejects(async () => service.evaluate(request, { tools: ["network"] }), /Invalid execution/);
+});
+
+test("dynamic script tasks require a per-call pin and price every batch item before invoking", async (t) => {
+  const host = await createTruman();
+  t.after(() => host.close());
+  const request = { code: "console.log(1)", input: null };
+  let calls = 0;
+  const binding = {
+    async evaluate(_, options) {
+      calls++;
+      assert.deepEqual(options, { implementation: "v8", allowDynamicWorker: true });
+      return { output: "1", decision: { implementation: "v8" } };
+    },
+  };
+  const profile = { target: "custom", implementation: "v8", local: false, memoryMiB: 128, costMicros: 0 };
+  const handler = scriptHandler(profile, { client: bindingClient(binding, "v8") });
+  const task = host.task([handler], { policy: { maxCostMicros: 3999 } });
+  const pin = { implementation: "v8" };
+  assert.throws(() => task.preview(request), /no eligible/);
+  await assert.rejects(task.run(request, { target: "custom" }), /no eligible/);
+  await assert.rejects(task.batch([request, request], 1), /no eligible/);
+  await assert.rejects(task.batch([request, request], 1, pin), /maxCostMicros/);
+  assert.equal(calls, 0);
+  const result = await host.task([handler], { policy: { maxCostMicros: 4000 } })
+    .batch([request, request], 1, pin);
+  assert.equal(result.decision.estimatedCostMicros, 4000);
+  assert.equal(calls, 2);
+  await assert.rejects(task.run(request), /no eligible/);
+  assert.equal(calls, 2);
+});
+
+test("a wrapped dynamic sandbox cannot trigger a load through automatic routing", async (t) => {
+  const host = await createTruman();
+  t.after(() => host.close());
+  let loads = 0;
+  const engine = dynamicEngine({ load() { loads++; throw Error("Unexpected load"); } });
+  const sandbox = new Sandbox({ planner: host.planner, engines: [engine] });
+  const profile = { target: "device", implementation: "v8", local: true, memoryMiB: 128 };
+  const task = host.task([scriptHandler(profile, { sandbox })]);
+  const request = { code: "console.log(42)", input: null };
+  await assert.rejects(task.run(request), /no eligible/);
+  await assert.rejects(sandbox.evaluate(request.code), /no eligible/);
+  assert.equal(task.preview(request, { implementation: "v8" }).estimatedCostMicros, 2000);
+  assert.equal(loads, 0);
 });

@@ -1,4 +1,5 @@
 // End-to-end smoke test against the running demo. Sends only its generated sample batch.
+import { openLocalPlayground } from "./local-playground.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -14,7 +15,7 @@ test("playground routes the same task and fails closed", async (t) => {
     if (request.method() === "POST") posts.push(request.url());
   });
   page.on("pageerror", (error) => t.diagnostic(error.message));
-  await page.goto("http://127.0.0.1:8790");
+  await openLocalPlayground(page);
   const read = (id) => page.locator("#" + id).innerText();
   const verify = async (target, expected) => {
     await page.waitForSelector("#run:enabled", { timeout: 16000 });
@@ -34,8 +35,7 @@ test("playground routes the same task and fails closed", async (t) => {
   await page.selectOption("#count", "2000");
   await run("auto", "slow", "Local server");
   assert.equal(posts.length, 1);
-  const cloud = await page.locator('option[value="cloudflare"]').isEnabled();
-  if (cloud) await run("cloudflare", "standard", "Cloudflare");
+  assert.equal(await page.locator('option[value="cloudflare"]').isDisabled(), true);
   await run("auto", "standard", "Browser");
   t.diagnostic(await read("history"));
   if (process.env.TRUMAN_SCREENSHOT) {
@@ -46,18 +46,18 @@ test("playground routes the same task and fails closed", async (t) => {
   await page.click("#run");
   await page.waitForSelector("#run:enabled");
   assert.match(await read("error"), /no eligible target/);
-  assert.equal(posts.length, cloud ? 2 : 1);
+  assert.equal(posts.length, 1);
   await run("auto", "busy", "Browser");
-  assert.equal(posts.length, cloud ? 2 : 1);
+  assert.equal(posts.length, 1);
   await page.uncheck("#private");
   await page.click("#itinerary");
   await page.selectOption("#count", "16");
-  const destinations = cloud ? ["device", "home", "cloudflare"] : ["device", "home"];
+  const destinations = ["device", "home"];
   const lengths = new Set();
   for (const target of destinations) {
     await page.selectOption("#placement", target);
     await page.click("#run");
-    await verify({ device: "Browser", home: "Local server", cloudflare: "Cloudflare" }[target], "16");
+    await verify({ device: "Browser", home: "Local server" }[target], "16");
     lengths.add(await read("total"));
     assert.equal(await page.locator("#map circle").count(), 16);
   }
@@ -65,22 +65,6 @@ test("playground routes the same task and fails closed", async (t) => {
   if (process.env.TRUMAN_MAP) await page.screenshot({ path: process.env.TRUMAN_MAP, fullPage: true });
   await page.click("#clear");
   assert.equal(await page.locator("#history tr").count(), 0);
-  if (cloud) {
-    const status = await page.evaluate(async () => {
-      const { token } = await (
-        await fetch("/access/home/invoices", { headers: { "X-Truman-Demo": "1" } })
-      ).json();
-      const { digest } = await (await fetch("/dist/invoices/manifest.json")).json();
-      return (
-        await fetch("/v1/run/" + digest, {
-          method: "POST",
-          headers: { Authorization: "Bearer " + token },
-          body: "{}",
-        })
-      ).status;
-    });
-    assert.equal(status, 401);
-  }
   await page.click("#offline");
   await page.waitForFunction(() => document.querySelector("#offline").textContent.startsWith("Saved"));
   const assets = await page.evaluate(async () => {
