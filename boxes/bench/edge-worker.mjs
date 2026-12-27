@@ -1,11 +1,7 @@
-// Temporary, binding-only benchmark caller. No HTTP entrypoint or caller-supplied programs.
-import { WorkerEntrypoint } from "cloudflare:workers";
+import TrumanService from "../cloudflare/worker.mjs";
+export { WorkspaceDO } from "../cloudflare/worker.mjs";
 
-export default class EdgeProbe extends WorkerEntrypoint {
-  // Cloudflare requires one registered event handler. The probe has no queue binding.
-  queue() {
-    throw Error("Only private service RPC is supported");
-  }
+export default class LocalProbe extends TrumanService {
   async sample(round, mode, name, count) {
     if (
       !Number.isInteger(round) ||
@@ -38,7 +34,7 @@ export default class EdgeProbe extends WorkerEntrypoint {
       if (mode === "control") {
         results.push({ picked: "control", output: "0000000000" });
       } else {
-        const { decision, output } = await this.env.TRUMAN.evaluate({ code, input }, options);
+        const { decision, output } = await this.evaluate({ code, input }, options);
         results.push({ picked: decision.implementation, output });
       }
     }

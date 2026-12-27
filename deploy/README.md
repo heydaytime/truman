@@ -23,7 +23,7 @@ The [Node Box service](../boxes/SERVER.md) listens only on loopback. Use a dedic
 
 The [Cloudflare service](../boxes/README.md#cloudflare) is a separate Worker, `truman-boxes`. Its [configuration](../boxes/cloudflare/wrangler.jsonc) disables workers.dev and preview URLs. Keep it free of routes, triggers, static assets and HTTP handlers. The trusted application calls it through a service binding. A catalog deployment never publishes or updates this service.
 
-Build the Box SDK against the verified catalog. Use the project Wrangler binary with `deploy --config boxes/cloudflare/wrangler.jsonc --dry-run` to inspect the bindings before deploying that configuration. Verify the deployed subdomain and previews are disabled and no routes or custom domains are attached. The [hosted benchmark](../boxes/bench/hosted.mjs) first checks cross-engine persistence, rollback and deletion on a fresh synthetic ID. Reverting code preserves Durable Object data and migrations. Test schema compatibility before switching versions. Keep application authorization separate from release credentials.
+Build the Box SDK against the verified catalog. Use the project Wrangler binary with `deploy --config boxes/cloudflare/wrangler.jsonc --dry-run` to inspect the bindings before deploying that configuration. Verify the deployed subdomain and previews are disabled and no routes or custom domains are attached. The [local service benchmark](../boxes/bench/local-service.mjs) uses workerd to check cross-engine persistence, rollback and deletion on a fresh synthetic ID. Reverting code preserves Durable Object data and migrations. Test schema compatibility before switching versions. Keep application authorization separate from release credentials.
 
 ## Promotion and rollback
 

@@ -1,4 +1,5 @@
 // Run the playground first. All inputs are generated in the browser.
+import { openLocalPlayground } from "./local-playground.mjs";
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
 
@@ -7,11 +8,10 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
-  await page.goto("http://127.0.0.1:8790");
+  await openLocalPlayground(page);
   await page.waitForSelector("#history tr");
   const results = await page.evaluate(async () => {
     const { clientFor, batch, trip } = await import("/tasks.mjs");
-    const { cloud } = await (await fetch("/settings")).json();
     const encoder = new TextEncoder(),
       decoder = new TextDecoder();
     const rows = [],
@@ -67,8 +67,8 @@ try {
 
     for (const task of ["invoices", "itinerary"]) {
       const direct = await directWorker(task);
-      const client = await clientFor(task, { cloud });
-      const fixed = await clientFor(task, { cloud, adaptive: false });
+      const client = await clientFor(task, {});
+      const fixed = await clientFor(task, { adaptive: false });
       const sizes = task === "invoices" ? [100, 2000, 10000] : [8, 14, 16];
       for (const count of sizes) {
         const input = task === "invoices" ? batch(count) : trip(count);
@@ -108,12 +108,11 @@ try {
             width === 1
               ? []
               : await Promise.all(Array.from({ length: width }, () => directWorker(task)));
-          const parallel = width === 1 ? null : await clientFor(task, { cloud, localWorkers: width });
+          const parallel = width === 1 ? null : await clientFor(task, { localWorkers: width });
           if (pool.length) {
             samples.pool = [];
             samples.parallel = [];
           }
-          if (cloud && width === 1) samples.cloudflare = [];
           const modes = Object.keys(samples);
           for (let round = 0; round < 23; round++) {
             modes.push(modes.shift());

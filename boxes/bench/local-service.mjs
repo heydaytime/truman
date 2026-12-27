@@ -1,15 +1,10 @@
-// Explicit opt-in. The application calls a private Worker through a service binding.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { writeFile, mkdir } from "node:fs/promises";
-import { withRemote } from "./remote.mjs";
+import { localWorker } from "../test/platforms.mjs";
 
-const holdout = process.argv[3] === "--holdout";
-assert.deepEqual(
-  process.argv.slice(2),
-  holdout ? ["--cloudflare", "--holdout"] : ["--cloudflare"],
-  "Remote benchmark requires --cloudflare and optionally --holdout",
-);
+const holdout = process.argv[2] === "--holdout";
+assert.deepEqual(process.argv.slice(2), holdout ? ["--holdout"] : [], "Use only --holdout or no arguments");
 const repetitions = Number(process.env.BENCH_N ?? 51);
 assert(Number.isInteger(repetitions) && repetitions > 0 && repetitions <= 501);
 const modes = ["quickjs", "v8", "auto"];
@@ -89,7 +84,7 @@ async function measure(service) {
   }
   return {
     method:
-      "Hosted private service through a persistent Wrangler binding connection. Includes proxy and network latency. Rotating sizes and modes. One fresh guest per call. Deployment's existing profiles, no fitting on these trials. The separate durable write, rollback, cross-engine read and destroy checks passed.",
+      "Local workerd service through Miniflare RPC. Rotating sizes and modes. One fresh guest per call. Configured profiles, no fitting on these trials. The separate durable write, rollback, cross-engine read and destroy checks passed.",
     repetitions,
     warmups,
     rows,
@@ -97,9 +92,13 @@ async function measure(service) {
   };
 }
 await mkdir("target", { recursive: true });
-const result = await withRemote("truman-boxes", async (service) => {
+const worker = await localWorker('export {default,WorkspaceDO} from "../cloudflare/worker.mjs";');
+try {
+  const service = await worker.getWorker();
   await smoke(service);
-  return measure(service);
-});
-const output = holdout ? "target/hosted-holdout.json" : "target/hosted.json";
-await writeFile(output, JSON.stringify(result, null, 2) + "\n");
+  const result = await measure(service);
+  const output = holdout ? "target/local-service-holdout.json" : "target/local-service.json";
+  await writeFile(output, JSON.stringify(result, null, 2) + "\n");
+} finally {
+  await worker.dispose();
+}

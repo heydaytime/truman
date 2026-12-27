@@ -1,10 +1,9 @@
 // Service-binding calls can finish without advancing a hosted clock. Use an external timer.
 import assert from "node:assert/strict";
 import { writeFile, mkdir } from "node:fs/promises";
-import { withRemote } from "./remote.mjs";
+import { localWorker } from "../test/platforms.mjs";
 
-const service = process.argv[2];
-assert.match(service, /^truman-eval-[a-f0-9]{10}$/);
+assert.deepEqual(process.argv.slice(2), [], "Local batch benchmark takes no service name");
 const n = Number(process.env.BENCH_N ?? 31),
   warmups = 2;
 assert(Number.isInteger(n) && n > 0 && n <= 1001);
@@ -75,12 +74,17 @@ async function measure(probe) {
   }
   return {
     method:
-      "Outside wall clock per batch including one round trip on a persistent Wrangler binding connection. A private caller Worker serially calls the deployed service once per item. Control constructs inputs and returns placeholders without calling the service. Rotating cases and modes. Each output verified independently. No public routes.",
+      "Outside wall clock per batch including one local Miniflare RPC. A local workerd probe evaluates each item serially. Control constructs inputs and returns placeholders without calling the service. Rotating cases and modes. Each output verified independently. No public routes.",
     n,
     warmups,
     rows,
   };
 }
 await mkdir("target", { recursive: true });
-const result = await withRemote(service, measure);
-await writeFile("target/edge.json", JSON.stringify(result, null, 2) + "\n");
+const worker = await localWorker('export {default,WorkspaceDO} from "../bench/edge-worker.mjs";');
+try {
+  const result = await measure(await worker.getWorker());
+  await writeFile("target/local-batch.json", JSON.stringify(result, null, 2) + "\n");
+} finally {
+  await worker.dispose();
+}

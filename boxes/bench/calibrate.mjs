@@ -1,9 +1,9 @@
 // Fit one linear latency profile for each hosted engine from the private batch experiment.
-// Input is the edge.mjs report. Only the four measured, numeric loop lengths enter the fit.
+// Input is the recorded hosted batch report. Only the four measured, numeric loop lengths enter the fit.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const { rows } = JSON.parse(await readFile(process.argv[2] ?? "target/edge.json", "utf8"));
+const { rows } = JSON.parse(await readFile(process.argv[2] ?? "eval/stack/edge.json", "utf8"));
 const loops = rows.filter(({ name }) => /^[1-9][0-9]*$/.test(name));
 assert(loops.length >= 2);
 
