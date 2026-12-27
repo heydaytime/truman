@@ -9,7 +9,7 @@ test("Box deployment has only private bindings and no web or preview targets", a
   const config = JSON.parse(await readFile(new URL("../cloudflare/wrangler.jsonc", import.meta.url), "utf8"));
   assert.equal(config.workers_dev, false);
   assert.equal(config.preview_urls, false);
-  for (const key of ["route", "routes", "assets", "triggers", "env"])
+  for (const key of ["route", "routes", "assets", "triggers", "env", "worker_loaders"])
     assert.ok(!Object.hasOwn(config, key), `Unexpected deployment target: ${key}`);
   assert.equal(config.observability.enabled, false);
   assert.equal(config.name, "truman-boxes");

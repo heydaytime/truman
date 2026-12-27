@@ -8,11 +8,9 @@ import { encode, integer, MiB } from "../dist/common.js";
 const limits = { storageBytes: 4 * MiB, maxCalls: 0, maxToolBytes: 0 };
 
 function runtime(env) {
-  // Latency estimates for the integer fixture. They never authorize a Worker creation.
-  return new Truman(new Planner(router), [
-    cloudflareEngine(interpreter, { profile: { baseMs: 5.7, msPerUnit: 0.000274 } }),
-    dynamicEngine(env.LOADER, { profile: { baseMs: 19.81, msPerUnit: 0.0000177 } }),
-  ]);
+  const engines = [cloudflareEngine(interpreter, { profile: { baseMs: 5.7, msPerUnit: 0.000274 } })];
+  if (env.LOADER) engines.push(dynamicEngine(env.LOADER, { profile: { baseMs: 19.81, msPerUnit: 0.0000177 } }));
+  return new Truman(new Planner(router), engines);
 }
 
 function choice(options = {}) {
