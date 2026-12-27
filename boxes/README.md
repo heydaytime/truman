@@ -107,6 +107,12 @@ The [private service](SERVER.md) binds to loopback, uses per-tenant credentials 
 
 ## Cloudflare
 
+Use the [ordinary Worker](../cloudflare/index.mjs) for tasks shipped with the application. It selects a bundled Wasm module by digest and gives each invocation fresh Wasm memory. No Dynamic Worker is created.
+
+The script service below is for runtime-supplied JavaScript. Its V8 path calls `.load()` for each execution, including automatic V8 selections. See [creation pricing](https://developers.cloudflare.com/dynamic-workers/pricing/). The latency profile has no creation fee configured. Pin QuickJS to exclude this expense and omit V8 candidates from the outer router when fresh Dynamic Workers are disallowed. Registering a V8 binding explicitly opts into that path. A workspace owner ID is separate from a loader cache ID.
+
+The [local benchmark](../STACK-MEASUREMENTS.md#ordinary-workers-and-dynamic-loading-on-local-workerd) uses stable IDs only for known pure functions with immutable code and configuration. A cached isolate can retain mutable globals across calls. The general script sandbox must keep those globals separate.
+
 The [private service](cloudflare/worker.mjs) has no HTTP handler. An authenticated application Worker can call it through a [service binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/rpc/) named `TRUMAN`. The customer app must authorize and map the caller to a stable opaque ID, unique across all apps sharing the service. Any app holding the binding has full authority over this namespace. Do not pass an ID chosen by a guest or an unauthenticated request.
 
 ```js
@@ -120,7 +126,7 @@ const read = await env.TRUMAN.run(owner, 'console.log(read("answer"))', { implem
 
 `evaluate` returns `{output, decision}`. `run` uses one SQLite-backed Durable Object per owner and returns a full receipt. `destroy(owner)` deletes the owner's files and snapshots. Both script methods accept `{ implementation?, workUnits?, metered? }`. The service grants no host tools. Each script runs at the storage location. The inner decision's `local` field is relative to that location.
 
-The deployed profile uses QuickJS for an unclassified program. For a supplied `workUnits` estimate it switches to V8 near 55,000 integer steps, [calibrated](bench/calibrate.mjs) with a specific [loop](bench/edge-worker.mjs) on hosted Workers. Different work needs its own calibration. Source length does not predict runtime. Use `metered: true` to require interpreter metering. An incompatible V8 pin fails.
+The deployed profile uses QuickJS for an unclassified program. For a supplied `workUnits` estimate it switches to V8 near 55,000 integer steps, [calibrated](bench/calibrate.mjs) from the historical [loop measurements](../eval/stack/edge.json) comparing QuickJS against fresh V8. The crossover does not apply to bundled code or reusable Workers. Different work needs its own calibration. Source length does not predict runtime. Use `metered: true` to require interpreter metering. An incompatible V8 pin fails.
 
 To add this service as a candidate in the application's outer router, use `bindingClient(env.TRUMAN, "v8")` or `bindingClient(env.TRUMAN, "quickjs")` from `@truman/box/cloudflare` as the client in `scriptHandler`. Set `local: false` and use the matching implementation. The adapter checks the returned decision. Cancelling an RPC stops the caller's wait and cannot undo a remote commit.
 

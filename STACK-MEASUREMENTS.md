@@ -1,6 +1,6 @@
 # Truman stack measurements
 
-Truman has three useful execution choices. Ship known, repeated computations as Rust. Compile them to Wasm when you need a portable boundary. Give an agent a metered QuickJS program for short, changing work. Use a fresh V8 Dynamic Worker for sustained JavaScript when its platform limits match the application's requirements.
+Ship reviewed tasks with an ordinary Worker as JavaScript or compiled Rust/Wasm. Use a separate sandbox for programs supplied at runtime. QuickJS supports interpreter limits inside a regular Worker. A fresh V8 Dynamic Worker gives each program fresh globals and incurs a creation for each execution. A script's estimated duration alone cannot decide which isolation model is appropriate.
 
 The useful property is that an app can keep its files on one device, send only the arguments of an approved operation elsewhere, and make that decision per call. The results show several large improvements on specific operations. They give no basis for claiming a universal 10× speedup over Cloudflare, native code or a tuned fixed engine.
 
@@ -58,7 +58,28 @@ We [calibrated](boxes/bench/selection.mjs) one work measure using 11 trials at 2
 
 Automatic reduced mean latency by 16.2% relative to the better fixed engine in this mix. Its median advantage was 1.9%. At one million steps automatic took 8.631 ms and fixed QuickJS took 197.202 ms. The 22.8× ratio describes that one loop. An unrelated program has no reliable step count unless the app supplies one. [Selection results](eval/stack/selection.json)
 
-### Hosted Cloudflare
+### Ordinary Workers and dynamic loading on local workerd
+
+Across [run one](eval/stack/local-workers-1.json) and [run two](eval/stack/local-workers-2.json), bundled JavaScript or bundled Rust/Wasm had the lowest median of the execution paths in all six cases. The small cases are near the overhead of the control. Absolute times shifted under load. These are local batch latencies with no Cloudflare requests.
+
+The [driver](boxes/bench/edge.mjs) rotates eight modes for 24 measured rounds after two warmups in each process on an Apple M5 Max. It sends one local RPC per serial batch and validates each item against an independent result outside the timer. Each pair below shows the two runs' **median milliseconds per batch**. The JSON also includes samples, p95 and first use of each program on an initialized host. First use is a single observation and includes setup effects.
+
+| Input | Items | Control | Bundled JS | Rust/Wasm | Stable ID | Fresh direct | QuickJS | Fresh sandbox | Auto |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| tiny | 16 | 1.00 / 1.65 | 0.83 / 1.45 | 1.15 / 1.90 | 1.29 / 1.91 | 34.42 / 46.32 | 10.61 / 15.75 | 46.36 / 59.35 | 11.83 / 15.11 |
+| sum | 16 | 1.04 / 1.75 | 0.96 / 1.40 | 1.20 / 1.94 | 1.33 / 2.51 | 34.21 / 43.70 | 13.03 / 16.42 | 45.51 / 55.92 | 12.68 / 17.36 |
+| 16384 | 16 | 1.29 / 1.85 | 1.15 / 1.89 | 1.71 / 2.88 | 3.66 / 4.46 | 42.08 / 52.99 | 41.71 / 48.53 | 51.06 / 63.60 | 41.92 / 45.99 |
+| 32768 | 16 | 1.27 / 1.90 | 1.54 / 2.30 | 1.63 / 2.13 | 4.79 / 6.00 | 41.11 / 55.50 | 67.73 / 78.93 | 52.12 / 68.53 | 67.34 / 78.25 |
+| 100000 | 8 | 1.28 / 1.91 | 1.73 / 2.42 | 1.57 / 2.36 | 6.03 / 7.41 | 25.24 / 32.14 | 88.31 / 97.72 | 31.13 / 40.06 | 29.99 / 38.49 |
+| 1000000 | 2 | 1.38 / 1.82 | 2.98 / 3.95 | 1.70 / 2.49 | 12.03 / 12.90 | 9.97 / 12.24 | 201.99 / 222.26 | 11.17 / 13.42 | 11.66 / 13.13 |
+
+- **Trusted code.** The [probe](boxes/bench/edge-worker.mjs) calls a bundled function or instantiates a compiled [Rust module](boxes/bench/kernel.rs) for each input. The module uses direct exports and linear memory. Both omit the deployed catalog's HTTP, authentication and general JSON interface. The control constructs inputs and returns placeholders. No control time is subtracted.
+- **Loader comparison.** Stable and fresh direct run identical pure JS modules, inputs, limits and diagnostic fields through `.get()` and `.load()`. Only the loader strategy changes. The three versioned IDs represent the constant, sum and loop. Loop lengths are inputs. Reuse was faster in all 240 paired rounds across the first five rows, but only 9 of 48 at one million steps. Avoid generalizing this synthetic loop into a routing threshold.
+- **Untrusted code.** QuickJS and fresh sandbox use the full Truman script interface with JSON input, files and captured output. Auto exercises the current two-engine profile. That profile cannot choose a bundled function or stable loader. The trusted functions lack the same sandbox guarantees. Sharing globals across arbitrary scripts could leak data even if their source is identical.
+
+Each run executed 1,927 items per mode including first use and warmups. The stable loader observed three isolate starts and fresh direct observed 1,927. A cached isolate may be evicted. [Cloudflare counts](https://developers.cloudflare.com/dynamic-workers/pricing/) the same stable ID and code once per day and each fresh load separately. The [offline model](boxes/bench/worker-usage.mjs) estimates **creation fees only**, assuming one day per report and exhausted free quota. Stable would incur $0.006, fresh direct and fresh sandbox $3.854 each, and auto $0.52 for 260 V8 selections. Bundled JS, Wasm and QuickJS incur no Dynamic Worker creation fee. Request charges, CPU and storage are excluded. These estimates are independent of isolate restarts and are never used as spending authorization.
+
+### Hosted Cloudflare (historical)
 
 The [private Worker](boxes/cloudflare/worker.mjs) was deployed without a public URL or a fetch handler. We timed calls from outside because a [Workers clock](https://developers.cloudflare.com/workers/runtime-apis/performance/) can stand still during CPU work. Wrangler established a remote binding. The client reused one RPC connection per experiment. All displayed times include network and proxy delay. None measure billed CPU. We excluded earlier per-call connections because they timed connection setup and produced errors at shutdown. The persistent runs closed cleanly.
 
@@ -75,7 +96,7 @@ To reduce the effect of the network we made one RPC to an ephemeral private call
 | 100,000 steps | 8 | 12.86 | 283.52 | 219.18 | V8 48 / 51 |
 | 1,000,000 steps | 2 | 13.23 | 572.71 | 87.62 | V8 51 / 51 |
 
-#### Which default shipped?
+#### Scope of the historical calibration
 
 The local profile switched to V8 near 19,100 steps. It switched too soon in the hosted batch. We [fit each engine](boxes/bench/calibrate.mjs) by ordinary least squares on the four numeric loop lengths in the [batch report](eval/stack/edge.json). For this fit only, subtract the median control from each engine's median and divide by the item count. The fitted costs are 5.70 + 0.000274 × steps for QuickJS and 19.81 + 0.0000177 × steps for V8. Those estimates cross near 55,000. The model describes this workload on this service. Neither source length nor payload bytes are a general instruction count.
 
@@ -249,5 +270,5 @@ BENCH_N=301 cargo run --locked --release -p truman-box --example measure
 - Linux memory measurements use `BENCH_N=7 node boxes/bench/residency.mjs`. Fresh-process startup uses `python3 scripts/measure-startup.py --samples 31` with GNU time. For the paired test add `--baseline` with the path to the earlier release build of `truman-box` from commit `1f6bb43`.
 - The [OpenCL demo](demos/vector/README.md) needs an OpenCL GPU and its driver. Use `cargo build --locked --release --manifest-path demos/vector/Cargo.toml` and `python3 scripts/measure-vector.py --samples 31 --resident 201`.
 - A two-device placement test uses an authenticated eight-slot host on loopback, an SSH forward and `TRUMAN_BENCH_RELAY` and `TRUMAN_BENCH_KEY` on the client. The relay value must be a loopback HTTP origin. The Pi used Node 24 on ARM64. Single-job runs used 101 rounds.
-- Run `BENCH_N=1 node boxes/bench/local-service.mjs` for a local smoke check or add `--holdout` for the independent sizes. Run `BENCH_N=1 node boxes/bench/edge.mjs` for local batches. Both use Miniflare and workerd on loopback. They write `target/local-service.json`, `target/local-service-holdout.json` or `target/local-batch.json`.
+- Run `BENCH_N=1 node boxes/bench/local-service.mjs` for a local smoke check or add `--holdout` for the independent sizes. Run `BENCH_N=24 node boxes/bench/edge.mjs` twice in separate processes for the comparison above, saving each report before the next run. The benchmark needs rustc on PATH with the wasm32-unknown-unknown target. Use one measured round for a smoke check. Both use Miniflare and workerd on loopback. They write `target/local-service.json`, `target/local-service-holdout.json` or `target/local-batch.json`.
 - Hosted measurements above are historical. Local timings exclude the hosted network and service binding. Use `node boxes/bench/calibrate.mjs eval/stack/edge.json` to reproduce the shipped coefficients offline from the recorded data.

@@ -1,13 +1,16 @@
-// Service-binding calls can finish without advancing a hosted clock. Use an external timer.
+// Run from the repository root. Measure the complete local RPC from outside workerd.
 import assert from "node:assert/strict";
-import { writeFile, mkdir } from "node:fs/promises";
-import { localWorker } from "../test/platforms.mjs";
+import { execFileSync } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { arch, cpus, loadavg, platform } from "node:os";
+import { openWorkerFixture } from "./worker-fixture.mjs";
+import { modes, WorkerUsage } from "./worker-usage.mjs";
 
 assert.deepEqual(process.argv.slice(2), [], "Local batch benchmark takes no service name");
-const n = Number(process.env.BENCH_N ?? 31),
-  warmups = 2;
-assert(Number.isInteger(n) && n > 0 && n <= 1001);
-const modes = ["control", "quickjs", "v8", "auto"];
+const n = Number(process.env.BENCH_N ?? 24);
+assert(Number.isSafeInteger(n) && n > 0 && n <= 101, "BENCH_N must be 1 through 101");
+const warmups = 2;
 const cases = [
   ["tiny", 16],
   ["sum", 16],
@@ -16,16 +19,13 @@ const cases = [
   ["100000", 8],
   ["1000000", 2],
 ];
+
 function stats(samples) {
-  const a = samples.toSorted((a, b) => a - b),
-    p = (q) => +a[Math.ceil(samples.length * q) - 1].toFixed(4);
-  return {
-    n: a.length,
-    median: p(0.5),
-    p95: p(0.95),
-    mean: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(4),
-  };
+  const sorted = samples.toSorted((a, b) => a - b);
+  const p = (q) => +sorted[Math.ceil(sorted.length * q) - 1].toFixed(4);
+  return { median: p(0.5), p95: p(0.95), samples: samples.map((v) => +v.toFixed(4)) };
 }
+
 function expected(name, seed) {
   if (name === "tiny") return "42";
   if (name === "sum") return String(128 * 255 + 256 * seed);
@@ -33,58 +33,79 @@ function expected(name, seed) {
   for (let i = 0; i < Number(name); i++) value = (value * 1664525 + 1013904223) % 4294967296;
   return String(value);
 }
+
 async function measure(probe) {
+  const usage = new WorkerUsage();
   const rows = cases.map(([name, count]) => ({
     name,
     count,
     choices: {},
-    batchMs: Object.fromEntries(modes.map((k) => [k, []])),
+    batchMs: Object.fromEntries(modes.map((mode) => [mode, []])),
   }));
+  async function sample(row, round, mode, count) {
+    const { name } = row;
+    const start = performance.now();
+    const batch = await probe.sample(round, mode, name, count);
+    const wall = performance.now() - start;
+    assert.equal(batch.length, count);
+    for (const [i, item] of batch.entries()) {
+      usage.record(mode, item);
+      const reference = mode === "control" ? "0000000000" : expected(name, 50001 + round * count + i);
+      assert.equal(item.output, reference, `Wrong output: ${mode} ${name} ${round} ${i}`);
+      if (mode === "auto" && round >= warmups)
+        row.choices[item.picked] = (row.choices[item.picked] ?? 0) + 1;
+    }
+    return wall;
+  }
+
+  // Separate first use of each program from repeated calls. Loop sizes share one program.
+  const firstUseMs = {};
+  for (const row of rows.slice(0, 3)) {
+    const times = (firstUseMs[row.name] = {});
+    for (const mode of modes) times[mode] = +(await sample(row, 0, mode, 1)).toFixed(4);
+  }
   for (let r = 0; r < warmups + n; r++) {
     for (let i = 0; i < rows.length; i++) {
-      const row = rows[(r + i) % rows.length],
-        { name, count } = row;
+      const index = (r + i) % rows.length;
+      const row = rows[index];
       for (let j = 0; j < modes.length; j++) {
-        const mode = modes[(r * 2 + i + j) % modes.length];
-        const start = performance.now();
-        const batch = await probe.sample(r, mode, name, count);
-        const wall = performance.now() - start;
-        assert.equal(batch.length, count);
-        for (const [index, { picked, output }] of batch.entries()) {
-          if (mode === "control") {
-            assert.equal(picked, "control");
-            assert.equal(output, "0000000000");
-            continue;
-          }
-          assert(["v8", "quickjs"].includes(picked));
-          assert.equal(output, expected(name, 50001 + r * count + index));
-          if (mode !== "auto") assert.equal(picked, mode);
-          else if (r >= warmups) row.choices[picked] = (row.choices[picked] ?? 0) + 1;
-        }
-        if (r >= warmups) row.batchMs[mode].push(wall);
+        const mode = modes[(r + index + j) % modes.length];
+        const ms = await sample(row, r, mode, row.count);
+        if (r >= warmups) row.batchMs[mode].push(ms);
       }
     }
-    if (r === 0 || r % 5 === 0) console.error("Validated round", r, "of", n + warmups);
   }
   for (const row of rows) {
-    row.fasterPinnedRounds = { quickjs: 0, v8: 0 };
-    for (let i = 0; i < n; i++)
-      row.fasterPinnedRounds[row.batchMs.quickjs[i] < row.batchMs.v8[i] ? "quickjs" : "v8"]++;
-    for (const mode of modes) row.batchMs[mode] = stats(row.batchMs[mode]);
+    const times = row.batchMs;
+    row.stableFasterThanFreshDirect = times.stable.filter((ms, i) => ms < times["fresh-direct"][i]).length;
+    for (const mode of modes) times[mode] = stats(times[mode]);
   }
-  return {
-    method:
-      "Outside wall clock per batch including one local Miniflare RPC. A local workerd probe evaluates each item serially. Control constructs inputs and returns placeholders without calling the service. Rotating cases and modes. Each output verified independently. No public routes.",
-    n,
-    warmups,
-    rows,
-  };
+  const accounting = usage.report();
+  const calls = (warmups + n) * cases.reduce((sum, [, count]) => sum + count, 0) + 3;
+  for (const mode of modes) assert.equal(accounting.byMode[mode].executions, calls);
+  assert.equal(accounting.byMode.stable.creations, 3);
+  assert.equal(accounting.byMode["fresh-direct"].observedBoots, calls);
+  return { n, warmups, firstUseMs, rows, accounting };
 }
+
+const web = createRequire(new URL("../../web/package.json", import.meta.url));
 await mkdir("target", { recursive: true });
-const worker = await localWorker('export {default,WorkspaceDO} from "../bench/edge-worker.mjs";');
+const worker = await openWorkerFixture();
 try {
-  const result = await measure(await worker.getWorker());
+  const result = {
+    method: "Local workerd. One host RPC per serial batch, including input construction and return. First use is one item per program on an initialized host. Rotating sizes and modes. No baseline subtraction. Creation model includes first use and warmups.",
+    environment: {
+      platform: platform(), arch: arch(), cpu: cpus()[0].model, node: process.version,
+      rust: execFileSync("rustc", ["-V"], { encoding: "utf8" }).trim(),
+      miniflare: web("miniflare/package.json").version,
+      workerd: web("workerd/package.json").version,
+      startLoad: loadavg(),
+    },
+    ...(await measure(await worker.getWorker())),
+    endLoad: loadavg(),
+  };
   await writeFile("target/local-batch.json", JSON.stringify(result, null, 2) + "\n");
+  console.table(result.accounting.byMode);
 } finally {
   await worker.dispose();
 }

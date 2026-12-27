@@ -108,6 +108,14 @@ test("private service binding evaluates a job and partitions durable files by ap
     assert.equal(out.output, "42");
     assert.equal(out.decision.implementation, implementation);
   }
+  // Identical source must not let a prior invocation retain another owner's input.
+  const code = 'console.log(globalThis.previous ?? "clean"); globalThis.previous = read("input.json")';
+  for (const implementation of ["quickjs", "v8"]) {
+    for (const input of ["first", "second"]) {
+      const result = await service.evaluate({ code, input }, { implementation });
+      assert.equal(result.output, "clean");
+    }
+  }
   const candidates = ["quickjs", "v8"].map((implementation) =>
     scriptHandler(
       { target: "cloudflare", implementation, local: false, memoryMiB: 128 },

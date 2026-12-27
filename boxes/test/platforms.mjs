@@ -47,7 +47,7 @@ export async function browserSession() {
   }
 }
 
-export async function localWorker(main) {
+export async function localWorker(main, extraWasm = {}) {
   const { Miniflare, convertV4MiniflareOptions } = requireWeb("miniflare");
   const folder = fileURLToPath(new URL("../dist/", import.meta.url));
   const bundle = await build({
@@ -67,12 +67,17 @@ export async function localWorker(main) {
     bundle: true,
     format: "esm",
     platform: "browser",
-    external: ["cloudflare:workers", "./quickjs.wasm", "./router.wasm"],
+    external: [
+      "cloudflare:workers", "./quickjs.wasm", "./router.wasm",
+      ...Object.keys(extraWasm).map((name) => "./" + name),
+    ],
     target: "es2023",
   });
   const modules = [{ type: "ESModule", path: "entry.js", contents: bundle.outputFiles[0].text }];
   for (const name of ["quickjs.wasm", "router.wasm"])
     modules.push({ type: "CompiledWasm", path: name, contents: await readFile(folder + name) });
+  for (const [path, contents] of Object.entries(extraWasm))
+    modules.push({ type: "CompiledWasm", path, contents });
   const mf = new Miniflare(
     convertV4MiniflareOptions({
       host: "127.0.0.1",
@@ -81,6 +86,13 @@ export async function localWorker(main) {
         {
           compatibilityDate: "2026-09-01",
           bindings: { PARENT_ONLY: "fixture-secret" },
+          outboundService: (request) => {
+            // The residency benchmark reads challenges from a loopback observer.
+            const url = new URL(request.url);
+            if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || request.method !== "GET")
+              throw Error("Local Worker fixtures only support loopback GETs");
+            return fetch(url, { redirect: "error" });
+          },
           workerLoaders: { LOADER: {} },
           durableObjects: { BOX: { className: "WorkspaceDO", useSQLite: true } },
           modules,
