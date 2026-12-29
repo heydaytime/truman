@@ -82,7 +82,14 @@ services+=("$!")
 LOCAL_SESSION="$session" target/debug/truman-playground &
 services+=("$!")
 for url in http://127.0.0.1:8788/health http://127.0.0.1:8790/settings; do
-  curl -fsS --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 "$url" >/dev/null
+  deadline=$((SECONDS + 120))
+  until curl -fs --max-time 5 "$url" >/dev/null; do
+    for pid in "${services[@]}"; do
+      kill -0 "$pid" || { echo "Playground process $pid exited during startup" >&2; exit 1; }
+    done
+    (( SECONDS < deadline )) || { echo "Timed out waiting for $url" >&2; exit 1; }
+    sleep 1
+  done
 done
 node --test web/playground.test.mjs
 SUITE
