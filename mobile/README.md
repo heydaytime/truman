@@ -4,11 +4,15 @@
 
 The [UniFFI adapter](src/lib.rs) exposes typed calls for invoice de-duplication, route optimization and local agent log analysis. All three tasks also have a JSON interface. Build the mobile libraries and deploy the [same task catalog](../README.md) together. An installed app requests an exact task digest from a server. Keep that digest available for the lifetime of the corresponding app version.
 
-For a coordinated release, build one verified `dist/` bundle and append `--prebuilt` to each platform build command below. This embeds the same task identifiers on both platforms without recompiling Wasm. Use native sources from that release.
+Start from one Linux `dist/` catalog with invoices, itinerary and triage. On Linux, `./truman test` creates a development catalog and runs the mobile Rust tests. For a release, follow the [signing procedure](../deploy/README.md#release-gate) before generating bindings. Every mobile build requires `--prebuilt` and verifies the catalog. No mobile command rebuilds Wasm. Run the commands below from the repository root.
 
 ## Swift
 
-On Apple silicon with Xcode and the Rust targets `aarch64-apple-ios`, `aarch64-apple-ios-sim` and `wasm32-unknown-unknown`, `./mobile/build.sh apple` builds the release XCFramework and runs the Swift tests on macOS. Add the local Swift package at `mobile/apple` and link its `Truman` product. Included slices support ARM64 iOS 15+, iOS Simulator and macOS 13+.
+1. On Linux, run `./mobile/build.sh swift --prebuilt`. UniFFI reads the Linux host library and writes `Truman.swift`, `TrumanFFI.h` and `TrumanFFI.modulemap` to `mobile/target/swift/`.
+2. Run `scripts/handoff.py export mobile` on Linux. Transfer the archive to the Mac and obtain its SHA-256 digest through a trusted channel. From a Mac checkout at the same Git commit, run `scripts/handoff.py import mobile FILE SHA256` to import the catalog and generated files.
+3. On Apple silicon with Xcode and the Rust targets `aarch64-apple-ios` and `aarch64-apple-ios-sim`, run `./mobile/build.sh apple --prebuilt`. It verifies the commit, catalog and imported bindings, compiles the native libraries, builds the release XCFramework and runs the macOS Swift tests.
+
+Add the local Swift package at `mobile/apple` and link its `Truman` product. Included slices support ARM64 iOS 15+, iOS Simulator and macOS 13+.
 
 ```swift
 import Truman
@@ -25,9 +29,11 @@ print(result.decision.target, result.value.totalDuplicateCents)
 
 ## Kotlin
 
-`./mobile/build.sh android` targets Android API 24+ on arm64-v8a and x86_64. The build uses JDK 21, Gradle 9.4.1, Android SDK 36, NDK 28.2.13676358 and Rust targets `aarch64-linux-android`, `x86_64-linux-android` and `wasm32-unknown-unknown`. Set `ANDROID_HOME` to the SDK root. `ANDROID_NDK_HOME` and `GRADLE` override the NDK path and Gradle executable.
+Use Linux x86_64 with JDK 21 and the Android command-line tools. `ANDROID_HOME` defaults to `~/Android/Sdk`. Run `scripts/setup.sh android` to provision Gradle 9.4.1, Android SDK 36, NDK 28.2.13676358 and Rust targets `aarch64-linux-android` and `x86_64-linux-android`. Both Android entry points use [the shared environment](../scripts/android-env.sh) to select the cached Gradle executable and SDK.
 
-The build runs the Kotlin binding tests on the JVM. An app importing `mobile/android/build/outputs/aar/truman-release.aar` as a local file also needs `implementation("net.java.dev.jna:jna:5.19.1@aar")`. Declare the Android `INTERNET` permission in the app when enabling remote calls.
+Run `./mobile/build.sh prepare --prebuilt` with dependency downloads available to assemble the library and cache the JVM and emulator test inputs. This step runs no tests. Repeat it when dependencies change or the cache is cleared. Then `./mobile/build.sh android --prebuilt` generates the Kotlin bindings, builds the Android API 24+ library for arm64-v8a and x86_64 and runs the JVM tests with Cargo and Gradle offline.
+
+An app importing `mobile/android/build/outputs/aar/truman-release.aar` as a local file also needs `implementation("net.java.dev.jna:jna:5.19.1@aar")`. Declare the Android `INTERNET` permission in the app when enabling remote calls.
 
 ```kotlin
 import dev.truman.sdk.*
@@ -83,7 +89,10 @@ Build the task with the root CLI, add its crate as a path dependency in `mobile/
 
 ## Device tests
 
-After building a platform, `./mobile/test-device.sh apple <simulator-udid>` runs XCTest on that booted simulator. The test target exercises automatic and pinned remote calls against an ephemeral, authenticated Wasmtime host on loopback. `./mobile/test-device.sh android <emulator-serial>` runs the Android instrumentation suite on that booted emulator, including the same local tests that run on the JVM. The Android test APK stays offline.
+After building the corresponding platform, run the suite on a booted device.
+
+- On the Mac, `./mobile/test-device.sh apple <simulator-udid>` rechecks the mobile handoff before running XCTest. The tests exercise automatic and pinned remote calls against an ephemeral, authenticated Wasmtime host on loopback.
+- On Linux, `./mobile/test-device.sh android <emulator-serial>` runs the Android instrumentation suite with Gradle offline, including the same local tests that run on the JVM. The test APK stays offline.
 
 ### Evaluation on macOS
 

@@ -2,8 +2,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH"
+unset CARGO_TARGET_DIR
+case "$(uname -s):${1:-}" in
+  Linux:test|Linux:serve-boxes|Linux:bundle|Linux:deploy) source scripts/linux-env.sh ;;
+  Linux:*|Darwin:verify|Darwin:bundle) ;;
+  *) echo "Run portable Truman work on t3-box." >&2; exit 1 ;;
+esac
 case "${1:-}" in
-  new|build|sign|verify|plan) exec cargo run --quiet --locked -p truman-cli -- "$@" ;;
+  build)
+       source_commit=$(git rev-parse HEAD)
+       if [[ -n $(git status --porcelain --untracked-files=all) ]]; then source_commit=dirty; fi
+       cargo run --quiet --locked -p truman-cli -- "$@"
+       exec scripts/handoff.py record catalog "$source_commit" ;;
+  new|sign|verify|plan) exec cargo run --quiet --locked -p truman-cli -- "$@" ;;
   box) shift; exec cargo run --quiet --release --locked -p truman-box -- "$@" ;;
   serve-boxes) [[ $# == 1 ]] || exit 2
        env -u TRUMAN_BOX_CREDENTIALS npm run build --prefix boxes
