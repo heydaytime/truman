@@ -30,3 +30,12 @@ androidComponents {
         variant.androidTest?.sources?.kotlin?.addStaticSourceDirectory("src/test/kotlin")
     }
 }
+
+// Resolve the JVM classpath and the emulator runner (including UTP) without launching either.
+tasks.register("prepareOfflineTests") {
+    inputs.files(tasks.named<Test>("testDebugUnitTest").get().classpath)
+    inputs.files(tasks.named("connectedDebugAndroidTest").get().inputs.files)
+    doLast {
+        logger.lifecycle("Prepared ${inputs.files.files.size} Android test inputs")
+    }
+}

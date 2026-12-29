@@ -20,6 +20,10 @@ The catalog includes [agent trace analysis](examples/triage/src/lib.rs), [invoic
 
 The [application example](boxes/examples/application.mjs) runs a local task, an authenticated server task and an agent with a restricted tool. The [pilot](PILOT.md) and [earlier measurements](MEASUREMENTS.md) cover the catalog clients.
 
+## Development hosts
+
+Use the Truman project on T3 Box for normal work. Each T3 worktree keeps its own build outputs. The Linux launcher selects Node 24 and the Rust toolchain pinned in this repository. The Mac project Truman · Apple consumes a verified Linux export for [native mobile checks](mobile/README.md) or a [Darwin bundle](deploy/README.md). Only the native tools and simulator fixture run there.
+
 ## Playground
 
 With rustup, the pinned toolchain, the `wasm32-unknown-unknown` target, Bash, OpenSSL and curl, `./truman demo` builds the three tasks and starts the [playground](http://127.0.0.1:8790). It runs an authenticated Wasmtime host on port 8788 and two loopback gateways on 8791 and 8790. The first release build compiles Wasmtime. The launcher owns the demo processes.
@@ -134,6 +138,8 @@ Choose bounded, reviewed, side-effect-free tasks. Local code and results are und
 
 ## Verification
 
-With the Rust toolchain, rustfmt, Clippy, the Wasm target and Node 24, install development dependencies with `npm ci --prefix web` and `npm ci --ignore-scripts --prefix boxes`. Install Chromium with `web/node_modules/.bin/playwright install chromium --only-shell` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. `./truman test` runs formatting, strict Clippy, workspace tests, a clean consumer build, tamper checks, cross-language SQLite tests, CPU checks, Chromium and local workerd. It creates a new development catalog. Run it before signing. CI additionally exercises Redis restart, the mobile Rust bridge and a standalone signed host and gateway. There are separate [mobile tests](mobile/README.md) and [GPU checks](demos/vector/README.md).
+On Linux with Git, rustup, a C toolchain, Python 3, Node 24, OpenSSL, curl, Redis, iproute2 and util-linux, run `scripts/setup.sh` once per checkout and after lockfile changes. CI also installs Chromium system dependencies. Run `./truman test` in a worktree with its own `target/` and `dist/`. It downloads nothing and requires a private network namespace with loopback. It replaces the development catalog, so run it before signing.
+
+The same command runs locally and in CI. It checks QuickJS bytes, formatting, strict Clippy, workspace tests, Redis restart, an isolated consumer build, artifact tampering, SQLite interoperability, CPU vector search, Chromium, local workerd, the Rust mobile bridge, standalone signed services and offline playground launch. [Native mobile checks](mobile/README.md) and [OpenCL checks](demos/vector/README.md) require their respective SDKs or hardware.
 
 With the playground running, `node --test web/playground.test.mjs` verifies routing, result agreement, private mode and offline reload. `node web/measure.mjs target/results.json` records timings and validates every output. Both use generated data and refuse to run if the playground has a cloud backend. Start the playground without `TRUMAN_CLOUD_URL`. See [methods and results](MEASUREMENTS.md).

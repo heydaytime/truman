@@ -9,47 +9,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    env:
-      WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: rustup target add wasm32-unknown-unknown
-      - run: rustup component add clippy rustfmt
-      - run: npm ci --prefix web
-      - run: npm ci --ignore-scripts --prefix boxes
-      - run: node boxes/vendor/quickjs/verify.mjs
-      - run: web/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Install Linux test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iproute2 redis-server
+      - run: scripts/setup.sh
+      - run: web/node_modules/.bin/playwright install-deps chromium
       - run: ./truman test
-      - name: Exercise shared quotas across replicas and Redis restart
-        run: |
-          if ! command -v redis-server; then
-            sudo apt-get update
-            sudo apt-get install -y redis-server
-          fi
-          cargo test --locked -p truman-gateway --test http redis_replication_and_restart -- --ignored --exact
-      - name: Verify signed services from a standalone directory
-        run: |
-          cargo build --locked -p truman-cli -p truman-host -p truman-gateway -p truman-box
-          mkdir -p target/smoke/bin
-          cp -R dist target/smoke/
-          cp target/debug/{truman,truman-host,truman-gateway,truman-box} target/smoke/bin/
-          cd target/smoke
-          pin=$(openssl rand -base64 32 | bin/truman sign)
-          TRUMAN_RELEASE_PUBLIC_KEY="$pin" node ../../scripts/check-bundle.mjs
-      - name: Check the mobile bridge and agent trace limits
-        run: cargo test --manifest-path mobile/Cargo.toml --locked --tests
-      - name: Check the local playground and offline launch
-        run: |
-          cargo build --locked -p truman-host -p truman-playground
-          export LOCAL_SESSION=$(openssl rand -hex 32)
-          TRUMAN_TOKEN="$LOCAL_SESSION" target/debug/truman-host dist &
-          host=$!
-          target/debug/truman-playground &
-          demo=$!
-          trap 'kill "$host" "$demo" 2>/dev/null || true' EXIT
-          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8788/health
-          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8790/settings
-          node --test web/playground.test.mjs
