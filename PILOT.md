@@ -8,7 +8,7 @@ The synthetic support agent completed 4,800 runs. The failure rate rose from 2.0
 
 The example starts with 1,613,370 bytes of generated JSONL. The optional remote task body is 415 bytes, a 99.974% reduction relative to the raw trace. Headers, responses and app downloads are excluded. The saving comes from a developer-defined projection that discards everything except counts. A hand-built pipeline can make the same reduction. Truman supplies the local execution boundary, routing, task versioning and transport.
 
-[Recorded samples](eval/trace.json) were collected in headless Chromium on a shared M5 Max Studio. The benchmark read an in-memory blob, ran 48 blocks of 100 records and checked every count, the 250,442 tokens in failed runs and the split location. Each path had three warm-ups followed by 21 rotating trials with warm clients. Timing excludes app startup, sample generation and chart rendering.
+[Recorded samples](eval/trace.json) were collected in headless Chromium on a shared Mac with an M5 Max. The benchmark read an in-memory blob, ran 48 blocks of 100 records and checked every count, the 250,442 tokens in failed runs and the split location. Each path had three warm-ups followed by 21 rotating trials with warm clients. Timing excludes app startup, sample generation and chart rendering.
 
 | Path | Median | p95 | Task input sent |
 | --- | ---: | ---: | ---: |

@@ -165,7 +165,7 @@ The [placement sweep](boxes/bench/placement.mjs) uses exact route planning. It c
 | Mac, 8 | 0.51 | 1.10 | 19.97 | 0.55 |
 | Mac, 16 | 6.47 | 7.97 | 34.15 | 6.63 |
 
-There were 201 rounds per size on [Linux](eval/stack/placement-linux.json) and 101 on the [Mac](eval/stack/placement-studio.json). The Mac chose the device for all 606 automatic calls. Direct HTTPS used the deployed authenticated catalog, distinct from the script service. This is a reason to avoid routine offload on a fast machine. The planner itself costs time, especially for sub-millisecond work.
+There were 201 rounds per size on [Linux](eval/stack/placement-linux.json) and 101 on the [Mac](eval/stack/placement-mac.json). The Mac chose the device for all 606 automatic calls. Direct HTTPS used the deployed authenticated catalog, distinct from the script service. This is a reason to avoid routine offload on a fast machine. The planner itself costs time, especially for sub-millisecond work.
 
 On the Pi, the remote was a separate physical Mac reached through an authenticated loopback SSH relay. The CPU and network were not reserved. We ran five independent sessions of 101 rounds per size. Each latency column below is the median of the five session statistics. Counts are totals. [Session 1](eval/stack/placement-pi.json) · [2](eval/stack/placement-pi-2.json) · [3](eval/stack/placement-pi-3.json) · [4](eval/stack/placement-pi-4.json) · [5](eval/stack/placement-pi-5.json)
 
@@ -229,7 +229,7 @@ We built the Apple XCFramework and Android AAR from the same signed task package
 | 2,000 invoices, prepared JSON | 2.077 | 1.732 | 90.167 |
 | 16-point local route | 4.502 | 3.218 | 4.283 |
 
-[Medians of 11 calls](eval/stack/mobile.json) after one warmup. The [Swift](mobile/apple/Tests/TrumanTests/TrumanTests.swift) and [Kotlin](mobile/android/src/androidTest/kotlin/dev/truman/sdk/TrumanBatchTest.kt) tests used release Rust and debug test runners. JSON excludes input creation and verifies the total in the output string. Typed calls also construct the returned records. The Kotlin bulk path warrants profiling on physical hardware. Host load varied substantially, including during the Android run. These numbers cannot predict handset latency or battery use. See the [earlier simulator runs](mobile/README.md#evaluation-on-mac-studio) for variation.
+[Medians of 11 calls](eval/stack/mobile.json) after one warmup. The [Swift](mobile/apple/Tests/TrumanTests/TrumanTests.swift) and [Kotlin](mobile/android/src/androidTest/kotlin/dev/truman/sdk/TrumanBatchTest.kt) tests used release Rust and debug test runners. JSON excludes input creation and verifies the total in the output string. Typed calls also construct the returned records. The Kotlin bulk path warrants profiling on physical hardware. Host load varied substantially, including during the Android run. These numbers cannot predict handset latency or battery use. See the [earlier simulator runs](mobile/README.md#evaluation-on-macos) for variation.
 
 Seven Swift tests and seven JVM tests passed on macOS. Eight XCTest cases passed on the simulator, including calls to a private Wasmtime host. Eight Android instrumentation tests passed on the emulator offline.
 

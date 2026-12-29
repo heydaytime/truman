@@ -85,7 +85,7 @@ Build the task with the root CLI, add its crate as a path dependency in `mobile/
 
 After building a platform, `./mobile/test-device.sh apple <simulator-udid>` runs XCTest on that booted simulator. The test target exercises automatic and pinned remote calls against an ephemeral, authenticated Wasmtime host on loopback. `./mobile/test-device.sh android <emulator-serial>` runs the Android instrumentation suite on that booted emulator, including the same local tests that run on the JVM. The Android test APK stays offline.
 
-### Evaluation on Mac Studio
+### Evaluation on macOS
 
 Seven macOS Swift tests, seven JVM Kotlin tests and three mobile Rust integration tests passed. The iPhone 18 Pro simulator on iOS 27.2 passed eight XCTest cases, including the agent log tests. A 3-point route ran locally, a 16-point route went to the real Wasmtime process and both forced invoice destinations returned identical results. This test set an explicit device cost per work unit to exercise placement. An Android 17 ARM foldable emulator passed eight instrumented tests, including agent logs, task validation, adaptive history reset and a denied remote override. Both SDKs were built with release Rust libraries and exercised from debug test targets.
 

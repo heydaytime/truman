@@ -16,12 +16,12 @@ Each cell is median / p95 wall time in milliseconds. A burst ends after all six 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Linux · 16 stops | 51.7 / 67.5 | 27.0 / 60.9 | 21.0 / 94.4 | 13.3 / 67.9 | 16.1 / 45.1 |
 | Linux · 10,000 invoices | 53.4 / 72.3 | 52.8 / 79.0 | 156.2 / 184.3 | 25.2 / 38.7 | 28.6 / 35.7 |
-| Studio · 16 stops | 28.1 / 29.0 | 23.2 / 24.1 | 16.9 / 27.0 | 5.1 / 5.4 | 5.3 / 5.5 |
-| Studio · 10,000 invoices | 27.8 / 29.3 | 27.9 / 30.1 | 36.1 / 37.4 | 9.1 / 9.4 | 9.0 / 9.9 |
+| Mac · 16 stops | 28.1 / 29.0 | 23.2 / 24.1 | 16.9 / 27.0 | 5.1 / 5.4 | 5.3 / 5.5 |
+| Mac · 10,000 invoices | 27.8 / 29.3 | 27.9 / 30.1 | 36.1 / 37.4 | 9.1 / 9.4 | 9.0 / 9.9 |
 
-On Linux, one-worker auto sent 58 of 126 route requests to the server and six-worker auto sent six. Both kept all invoice calls local. On Studio the corresponding route counts were 21 and zero, and invoice counts were two and zero. These mixed results include the cost of the scheduler. The two tasks have different bottlenecks. A 16-stop search sends only 264 bytes and does exponential work. A 10,000-invoice call sends 606,684 bytes.
+On Linux, one-worker auto sent 58 of 126 route requests to the server and six-worker auto sent six. Both kept all invoice calls local. On the Mac the corresponding route counts were 21 and zero, and invoice counts were two and zero. These mixed results include the cost of the scheduler. The two tasks have different bottlenecks. A 16-stop search sends only 264 bytes and does exponential work. A 10,000-invoice call sends 606,684 bytes.
 
-### One request at a time on Studio
+### One request at a time on the Mac
 
 Cloudflare includes the real Worker, network round trip and local customer gateway. The choice to use a gateway affects these times. They are end-to-end measurements for this app and network, not Worker CPU time.
 
@@ -38,7 +38,7 @@ Automatic placement stayed local for all measured single requests on both machin
 
 ### Method and samples
 
-- [Linux samples](eval/linux.json) use a Ryzen 5 7600 and headless Chromium build 1228. [Mac Studio samples](eval/studio.json) use M5 Max and headless Chromium build 1248. Linux used loopback only. Both were shared machines. The Mac had particularly variable background load. Measurements were collected separately, with no CPU pinning.
+- [Linux samples](eval/linux.json) use a Ryzen 5 7600 and headless Chromium build 1228. [Mac samples](eval/mac.json) use M5 Max and headless Chromium build 1248. Linux used loopback only. Both were shared machines. The Mac had particularly variable background load. Measurements were collected separately, with no CPU pinning.
 - With the [playground](README.md) running, `node web/measure.mjs target/results.json` exercises generated data. Two warm-up rounds precede 21 recorded rounds per case, rotating mode order. The two runs validated 4,914 measured calls plus warm-ups. The harness checks invoice pairs and amounts, checks route feasibility and distance, then compares every result with the direct reference. [Independent tests](examples/itinerary/tests/optimal.rs) check optimality on small inputs.
 - The JSON samples preserve timings rounded to 0.0001 ms and the count and serialized bytes of remote inputs per trial. These exclude headers, responses and initial asset downloads. Each row reports the median and nearest-rank p95, the second slowest of just 21 trials. Tails are noisy.
 - `direct` and `pool` are one and six manual browser workers. `device`, `home` and `cloudflare` pin a Truman client. `auto` shares that client's timing history, including pinned observations. `static` disables learning and queue adjustment. `parallel` uses a separate auto client with six workers. This is a warm mixed-use experiment, not isolated cold-start learning. It excludes client startup and module compilation.
@@ -46,7 +46,7 @@ Automatic placement stayed local for all measured single requests on both machin
 
 ## Native versus Wasmtime on the server
 
-The [host harness](scripts/measure-host.py) starts fresh release processes on Studio with both tasks registered. Each process handles a 16-stop route over authenticated loopback HTTP with keep-alive. It bypasses the customer gateway. Results use three processes per cell, each with three warm-ups and 21 recorded batches. RSS columns are medians of process readings in MiB. The timing columns pool the 63 measurements per cell.
+The [host harness](scripts/measure-host.py) starts fresh release processes on the Mac with both tasks registered. Each process handles a 16-stop route over authenticated loopback HTTP with keep-alive. It bypasses the customer gateway. Results use three processes per cell, each with three warm-ups and 21 recorded batches. RSS columns are medians of process readings in MiB. The timing columns pool the 63 measurements per cell.
 
 | Host | Requests per batch | Median / p95 ms | Ready RSS | Peak RSS | End RSS |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -72,9 +72,9 @@ A Raspberry Pi 5 ran the [native comparison](examples/compare/src/main.rs) using
 
 | Pi destination | Median / p95 ms for 16 stops | Network path |
 | --- | ---: | --- |
-| [Studio Wasmtime](eval/pi-studio.txt) | 14.85 / 36.50 | SSH tunnel |
-| [Linux Wasmtime](eval/pi-linux-wasmtime.txt) | 20.35 / 90.21 | SSH relays through Studio |
-| [Linux linked Rust](eval/pi-linux-native.txt) | 12.99 / 60.74 | SSH relays through Studio |
+| [Mac Wasmtime](eval/pi-mac.txt) | 14.85 / 36.50 | SSH tunnel |
+| [Linux Wasmtime](eval/pi-linux-wasmtime.txt) | 20.35 / 90.21 | SSH relays through the Mac |
+| [Linux linked Rust](eval/pi-linux-native.txt) | 12.99 / 60.74 | SSH relays through the Mac |
 
 These runs used ephemeral direct host credentials and bypassed the gateway. Tunnels add latency. To reproduce with an app gateway, the release `truman-compare` binary reads a short-lived grant from stdin and takes its origin as the first argument. The itinerary manifest must be present under `dist/`.
 
