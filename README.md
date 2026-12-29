@@ -138,7 +138,7 @@ Choose bounded, reviewed, side-effect-free tasks. Local code and results are und
 
 ## Verification
 
-On Linux with Git, rustup, a C toolchain, Python 3, Node 24, OpenSSL, curl, Redis, iproute2 and util-linux, run `scripts/setup.sh` once per checkout and after lockfile changes. CI also installs Chromium system dependencies. Run `./truman test` in a worktree with its own `target/` and `dist/`. It downloads nothing and requires a private network namespace with loopback. It replaces the development catalog, so run it before signing.
+On Linux with Git, rustup, a C toolchain, Python 3.11+, Node 24, OpenSSL, curl, Redis, iproute2 and util-linux, run `scripts/setup.sh` once per checkout and after lockfile changes. CI also installs Chromium system dependencies. Run `./truman test` in a worktree with its own `target/` and `dist/`. It downloads nothing and requires a private network namespace with loopback. It replaces the development catalog, so run it before signing.
 
 The same command runs locally and in CI. It checks QuickJS bytes, formatting, strict Clippy, workspace tests, Redis restart, an isolated consumer build, artifact tampering, SQLite interoperability, CPU vector search, Chromium, local workerd, the Rust mobile bridge, standalone signed services and offline playground launch. [Native mobile checks](mobile/README.md) and [OpenCL checks](demos/vector/README.md) require their respective SDKs or hardware.
 

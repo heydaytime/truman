@@ -2,9 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH"
+unset CARGO_TARGET_DIR
 case "$(uname -s):${1:-}" in
-  Darwin:verify|Darwin:bundle) ;;
-  *) source scripts/linux-env.sh ;;
+  Linux:test|Linux:serve-boxes|Linux:bundle|Linux:deploy) source scripts/linux-env.sh ;;
+  Linux:*|Darwin:verify|Darwin:bundle) ;;
+  *) echo "Run portable Truman work on t3-box." >&2; exit 1 ;;
 esac
 case "${1:-}" in
   build)

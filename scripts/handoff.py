@@ -10,9 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
-os.chdir(Path(__file__).resolve().parents[1])
 target = Path("target")
-target.mkdir(exist_ok=True)
 payload = {"mobile": Path("mobile/target/swift"), "bundle": target / "portable"}
 
 
@@ -115,6 +113,9 @@ def main(action, kind, *args):
     print(kind, revision, digest(catalog / "catalog.json"))
 
 
-if len(sys.argv) < 3 or sys.argv[1] not in ("record", "export", "import", "verify"):
-    sys.exit("Usage: scripts/handoff.py export|import|verify mobile|bundle [FILE SHA256]")
-main(*sys.argv[1:])
+if __name__ == "__main__":
+    os.chdir(Path(__file__).resolve().parents[1])
+    target.mkdir(exist_ok=True)
+    if len(sys.argv) < 3 or sys.argv[1] not in ("record", "export", "import", "verify"):
+        sys.exit("Usage: scripts/handoff.py export|import|verify mobile|bundle [FILE SHA256]")
+    main(*sys.argv[1:])

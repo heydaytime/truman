@@ -57,6 +57,7 @@ cargo test --locked --workspace
 cargo test --locked -p truman-gateway --test http redis_replication_and_restart -- --ignored --exact
 scripts/test-package.sh
 ./truman build
+python3 -B scripts/test-handoff.py
 cargo build --locked -p truman-cli -p truman-box -p truman-host -p truman-gateway -p truman-playground
 npm test --prefix boxes
 node --test crates/box/tests/interop.mjs
