@@ -15,8 +15,9 @@
 
 ## Where work runs
 
-- Start Truman work in the pinned Truman project on the T3 box. Keep agents,
-  searches, edits (including Swift), worktrees, Git delivery, tests, Android,
+- Read-only inspection elsewhere is fine at a verified matching revision.
+  Start development in the pinned Truman project on the T3 box. Keep agents,
+  edits (including Swift), worktrees, Git delivery, tests, Android,
   benchmarks, packaging and portable builds there. Use a separate T3 worktree
   for each writer. Never mirror a checkout or move caches between hosts.
 - The Mac project Truman · Apple handles only native Apple builds and tests,
